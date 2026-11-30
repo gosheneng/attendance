@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.11.30l-->
+<!DOCTYPE html><!--v:2026.11.30m-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.11.30l';
+const APP_VER='2026.11.30m';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -5582,6 +5582,22 @@ function aPre(){const all=(S.prework||[]).slice().sort((a,b)=>preStage(a)-preSta
   L.forEach(x=>{h+=`<tr class="click${prePaid(x)?' isdone':''}" onclick="pwForm('${x.id}')"><td>${esc(x.date||'')}</td><td>${esc(x.kind||'')}</td><td>${esc([x.client,x.plant].filter(Boolean).join(' · '))}</td><td style="max-width:260px;white-space:normal"><b>${esc(x.title)}</b></td><td>${esc(x.reqBy||'')}</td><td style="text-align:right">${won(x.amount)}</td><td style="text-align:right">${won(x.cost)}</td><td><span class="chip ${PRE_ST[x.status]||''}">${esc(x.status)}</span></td><td>${x.po?esc(x.po):'<span class="chip st-pend">발주대기</span>'}</td><td>${prePaid(x)?`<span class="chip st-ok">입금완료</span> <span class="mute">${esc(x.payDate)}${x.payAmt!==''&&x.payAmt!=null&&Number(x.payAmt)!==Number(x.amount)?' · '+won(x.payAmt)+'원':''}</span>`:x.po?'<span class="chip st-bad">입금대기</span>':'<span class="mute">-</span>'}</td><td>${preAge(x)}</td></tr>`;});
   return h+'</table></div></div>';}
 function preTab(k){ui.preF=k;render();}
+/* 선작업·자재 선구입: 발주처·공장(부서)·요청자(직책)·연락처를 「발주처 담당자」에서 골라 한 번에 채움 (2026-11-30 요청 — 등록 안 된 사람은 못 적음) */
+let PW_CT=[],PW_CTK=-1;
+function pwCtInfo(c,d,r,t){return `발주처 <b>${esc(c||'-')}</b> · 부서 ${esc(d||'-')} · 요청자 <b>${esc(r||'-')}</b> · 연락처 ${esc(t||'-')}`;}
+function pwCt(inp){const box=document.getElementById('pw_ctbox');if(!box)return;const q=inp.value.trim(),nq=v=>String(v||'').replace(/\s+/g,' ').trim().toLowerCase(),cur=[g0('pw_client'),g0('pw_plant'),g0('pw_req')].filter(Boolean).join(' · '),Q=q===cur?'':nq(q);
+  const L=(S.tcont||[]).filter(o=>!o.hide).map(o=>({o,t:[o.client,o.dept,tcLabel(o)].filter(Boolean).join(' · ')})).filter(x=>!Q||nq(x.t+' '+(x.o.tel||'')+' '+(x.o.email||'')).indexOf(Q)>=0).sort((a,b)=>a.t.localeCompare(b.t,'ko'));
+  PW_CT=L.slice(0,60);PW_CTK=Q&&PW_CT.length?0:-1;
+  box.innerHTML=PW_CT.length?PW_CT.map((x,i)=>`<div class="aci${i===PW_CTK?' on':''}" onmousedown="event.preventDefault();pwCtPick(${i})">${esc(x.t)} <span class="mute" style="font-size:12px">${esc(x.o.tel||'')}</span></div>`).join(''):`<div class="aci mute">「${esc(q)}」에 맞는 담당자가 없습니다 — 「발주처 담당자」 메뉴에서 먼저 등록하세요</div>`;
+  box.style.display='block';}
+function g0(id){const e=document.getElementById(id);return e?e.value:'';}
+function pwCtPick(i){const x=PW_CT[i];if(!x)return;const o=x.o,set=(id,v)=>{document.getElementById(id).value=v||'';};
+  set('pw_client',o.client);set('pw_plant',o.dept);set('pw_req',tcLabel(o));set('pw_tel',o.tel);
+  const q=document.getElementById('pw_ctq');q.value=x.t;q.style.borderColor='#2f6fd6';q.style.fontWeight='600';document.getElementById('pw_ctinfo').innerHTML=pwCtInfo(o.client,o.dept,tcLabel(o),o.tel);document.querySelectorAll('#modal .pw_err').forEach(e=>e.remove());pwCtHide();}
+function pwCtHide(){const b=document.getElementById('pw_ctbox');if(b)b.style.display='none';const q=document.getElementById('pw_ctq');if(q)q.value=[g0('pw_client'),g0('pw_plant'),g0('pw_req')].filter(Boolean).join(' · ');}
+function pwCtKey(e){const box=document.getElementById('pw_ctbox');if(!box||box.style.display==='none'||!PW_CT.length)return;const it=box.querySelectorAll('.aci');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();PW_CTK=((PW_CTK<0?-1:PW_CTK)+(e.key==='ArrowDown'?1:-1)+PW_CT.length)%PW_CT.length;it.forEach((d,j)=>d.classList.toggle('on',j===PW_CTK));it[PW_CTK].scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();pwCtPick(PW_CTK<0?0:PW_CTK);}else if(e.key==='Escape')box.style.display='none';}
 function pwForm(id,grp){   /* 2026-11-30 요청: 구분→발생일→발주처→공장→요청자(직책)→연락처→내용→연결 공사. 상태·금액·발주·입금·메모 칸은 화면에서 뺌(저장돼 있던 값은 그대로 유지) */
   const x0=id?(S.prework||[]).find(o=>o.id===id):null;if(id&&!x0)return;
   const mat=x0?x0.kind==='자재 선구입':grp==='mat';
@@ -5592,17 +5608,18 @@ function pwForm(id,grp){   /* 2026-11-30 요청: 구분→발생일→발주처�
   <div class="grid2" style="margin-top:12px">
   <label class="f"><span>구분</span><select id="pw_kind" onchange="document.getElementById('pw_dl').textContent=this.value==='자재 선구입'?'발생일 (구입일)':'발생일 (작업일)'" ${KS.length<2?'disabled':''}>${KS.map(k=>`<option ${k===x.kind?'selected':''}>${k}</option>`).join('')}</select></label>
   <label class="f"><span id="pw_dl">${mat?'발생일 (구입일)':'발생일 (작업일)'}</span><input id="pw_date" type="date" value="${esc(x.date||'')}"></label>
-  <label class="f"><span>발주처</span><input id="pw_client" value="${esc(x.client||'')}" placeholder="현대제철"></label>
-  <label class="f"><span>공장</span><input id="pw_plant" value="${esc(x.plant||'')}" placeholder="냉연1"></label>
-  <label class="f"><span>요청자 (직책)</span><input id="pw_req" value="${esc(x.reqBy||'')}" placeholder="예: 홍길동 과장"></label>
-  <label class="f"><span>연락처</span><input id="pw_tel" inputmode="tel" value="${esc(x.reqTel||'')}" placeholder="010-0000-0000" oninput="this.value=krTel(this.value)"></label>
+  <div class="f" style="grid-column:1/-1"><span>발주처 담당자 <b style="color:var(--bad)">*</b> <small class="mute">(「발주처 담당자」 메뉴에 등록된 사람만 고를 수 있습니다)</small></span>
+    ${(S.tcont||[]).filter(o=>!o.hide).length?`<div style="position:relative"><input id="pw_ctq" autocomplete="off" value="${esc(x.client?[x.client,x.plant,x.reqBy].filter(Boolean).join(' · '):'')}" placeholder="🔍 발주처·부서·이름 일부 입력 (누르면 전체 목록)" onfocus="this.select();pwCt(this)" oninput="pwCt(this)" onkeydown="pwCtKey(event)" onblur="setTimeout(pwCtHide,150)" style="width:100%;box-sizing:border-box;${x.client?'border-color:#2f6fd6;font-weight:600':''}"><div id="pw_ctbox" class="acbox" style="display:none"></div></div>`:`<div class="warnbox" style="margin:2px 0">등록된 발주처 담당자가 없습니다. <button class="btn sm" type="button" onclick="closeModal();aTab('tcont')">발주처 담당자 등록하러 가기</button></div>`}
+    <input type="hidden" id="pw_client" value="${esc(x.client||'')}"><input type="hidden" id="pw_plant" value="${esc(x.plant||'')}"><input type="hidden" id="pw_req" value="${esc(x.reqBy||'')}"><input type="hidden" id="pw_tel" value="${esc(x.reqTel||'')}">
+    <div id="pw_ctinfo" class="mute" style="font-size:12.5px;margin-top:4px">${x.client?pwCtInfo(x.client,x.plant,x.reqBy,x.reqTel):''}</div></div>
   <label class="f" style="grid-column:1/-1"><span>내용 (${mat?'자재':'작업'})</span><input id="pw_title" value="${esc(x.title||'')}" placeholder="${mat?'예: 앵커볼트 선구입':'예: 2냉연 롤 교체 긴급 지원'}"></label>
   <label class="f" style="grid-column:1/-1"><span>신규 계약 시 처리할 연결 공사</span><select id="pw_pj"><option value="">— 없음 —</option>${ps.map(p=>`<option value="${p.id}" ${p.id===x.projectId?'selected':''}>${esc(pFull(p))}</option>`).join('')}</select></label></div>
   ${(x.hist||[]).length?`<div class="mute" style="font-size:12px;margin:6px 0">${x.hist.slice(-6).map(h=>esc(h.at+' '+((W(h.by)||{}).name||'')+' — '+h.text)).join('<br>')}</div>`:''}
   <div class="row" style="justify-content:flex-end;margin-top:8px">${id?`<button class="btn bad" onclick="pwDel('${id}')">삭제</button><span class="sp"></span>`:''}<button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="pwSave('${id}')">저장</button></div></div>`);
 }
 function pwSave(id){const g=k=>document.getElementById(k).value.trim(),n=k=>g(k).replace(/[^\d.-]/g,'');
-  const bad=(el,msg)=>{document.querySelectorAll('#modal .pw_err').forEach(e=>e.remove());const f=document.getElementById(el);f.style.borderColor='var(--bad)';f.focus();f.closest('label').insertAdjacentHTML('beforeend',`<b class="pw_err" style="color:var(--bad);font-size:12px">${msg}</b>`);};
+  const bad=(el,msg)=>{document.querySelectorAll('#modal .pw_err').forEach(e=>e.remove());const f=document.getElementById(el);f.style.borderColor='var(--bad)';f.focus();(f.closest('label')||f.closest('.f')||f.parentNode).insertAdjacentHTML('beforeend',`<b class="pw_err" style="color:var(--bad);font-size:12px">${msg}</b>`);};
+  if(!g('pw_client')){if(!document.getElementById('pw_ctq')){toast('「발주처 담당자」 메뉴에서 담당자를 먼저 등록하세요.');return;}return bad('pw_ctq','발주처 담당자를 목록에서 고르세요.');}
   if(!g('pw_title'))return bad('pw_title','내용(작업·자재)을 입력하세요.');
   const x=id?(S.prework||[]).find(o=>o.id===id)||{}:{},kind=g('pw_kind'),K=v=>v==null?'':v;   /* 화면에서 뺀 칸(상태·금액·발주·입금·메모)은 저장돼 있던 값을 그대로 보냄 */
   liveOnly('pre_save',{id,data:{kind,date:g('pw_date'),client:g('pw_client'),plant:g('pw_plant'),title:g('pw_title'),reqBy:g('pw_req'),reqTel:g('pw_tel'),status:x.status||(kind==='자재 선구입'?'납품완료':'작업완료'),amount:K(x.amount),cost:K(x.cost),po:K(x.po),poDate:K(x.poDate),payDate:K(x.payDate),payAmt:K(x.payAmt),projectId:g('pw_pj'),memo:K(x.memo)}});}
