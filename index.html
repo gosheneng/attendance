@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.11.28a-->
+<!DOCTYPE html><!--v:2026.11.30a-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.11.28a';
+const APP_VER='2026.11.30a';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -5609,12 +5609,35 @@ function pwSave(id){const g=k=>document.getElementById(k).value.trim(),n=k=>g(k)
   if(!g('pw_title'))return bad('pw_title','내용(작업·자재)을 입력하세요.');
   liveOnly('pre_save',{id,data:{kind:g('pw_kind'),date:g('pw_date'),client:g('pw_client'),plant:g('pw_plant'),title:g('pw_title'),reqBy:g('pw_req'),status:g('pw_st'),amount:n('pw_amt'),cost:n('pw_cost'),po:g('pw_po'),poDate:g('pw_podate'),payDate:g('pw_paydate'),payAmt:n('pw_payamt'),projectId:g('pw_pj'),memo:g('pw_memo')}});}
 async function pwDel(id){const x=(S.prework||[]).find(o=>o.id===id);if(!(await confirmBox(`<b>${esc(x.title)}</b> 항목을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`,'삭제')))return;liveOnly('pre_del',{id});}
+/* 보험 할인 사양 (2026-11-30 요청) — 항목은 설정에서 관리자가 추가·삭제 */
+const CAR_DISC_DEF=['블랙박스','차선이탈 경고·유지 보조','전방충돌 경고·자동긴급제동','후측방 경고','커넥티드카 서비스','주행거리(마일리지)','임직원 한정 운전 특약','도난방지장치'];
+const CAR_DISC_AB={'블랙박스':'블박','차선이탈 경고·유지 보조':'차선','전방충돌 경고·자동긴급제동':'충돌방지','후측방 경고':'후측방','커넥티드카 서비스':'커넥티드','주행거리(마일리지)':'마일리지','임직원 한정 운전 특약':'임직원한정','도난방지장치':'도난방지'};
+function carDiscList(){return Array.isArray(S.carDisc)?S.carDisc:CAR_DISC_DEF;}
+function carDiscAb(x){return CAR_DISC_AB[x]||String(x).slice(0,6);}
+function carDiscCell(c){const d=c.disc;if(!d||!d.at)return '<span class="mute">미입력</span>';const on=(d.on||[]).filter(x=>carDiscList().indexOf(x)>=0);
+  return (on.length?on.map(x=>`<span class="chip" style="font-size:11.5px;padding:1px 6px;margin:1px">${esc(carDiscAb(x))}</span>`).join(''):'<span class="mute">없음</span>')+(d.km?` <span class="mute" style="font-size:12px">${Number(d.km).toLocaleString()}km</span>`:'');}
+function carDiscTable(){const L=carDiscList(),cs=(S.cars||[]).filter(c=>c.active!==false).sort((a,b)=>a.plate.localeCompare(b.plate,'ko'));
+  const mk=(c,x)=>c.disc&&c.disc.at?((c.disc.on||[]).indexOf(x)>=0?'✓':'–'):'?';
+  openModal(`<div class="mbox" style="max-width:1000px"><div class="row"><h2 style="margin:0">🛡 보험 할인 사양 한눈에 보기</h2><span class="sp"></span><button class="btn sm" onclick="carDiscXls()">엑셀 받기</button> <button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
+  <p class="mute" style="margin:6px 0">✓ 있음 · – 없음 · ? 아직 입력 안 함. 차량을 누르면 바로 고칠 수 있습니다. 할인 적용 여부와 할인율은 보험사마다 다르니 견적 때 확인하세요.</p>
+  <div class="tbl-wrap"><table class="nw"><tr><th>차량번호</th><th>차종</th><th>보험사</th><th>보험 만기</th>${L.map(x=>`<th style="font-size:12px;white-space:normal;min-width:62px">${esc(x)}</th>`).join('')}<th>연간 주행거리</th><th>기타</th></tr>
+  ${cs.map(c=>`<tr class="click" onclick="cForm('${c.id}')"><td><b>${esc(c.plate)}</b></td><td>${esc(c.model||'')}</td><td>${esc(c.insCo||'')}</td><td>${esc(c.insEnd||'')}</td>${L.map(x=>{const v=mk(c,x);return `<td style="text-align:center;font-weight:700;color:${v==='✓'?'#1a7f37':v==='?'?'#b58105':'#999'}">${v}</td>`;}).join('')}<td>${c.disc&&c.disc.km?Number(c.disc.km).toLocaleString()+'km':''}</td><td style="white-space:normal;max-width:180px">${esc((c.disc&&c.disc.etc)||'')}</td></tr>`).join('')||`<tr><td colspan="${L.length+6}" class="mute">사용 중인 차량이 없습니다.</td></tr>`}</table></div></div>`);}
+function carDiscXls(){const L=carDiscList(),cs=(S.cars||[]).filter(c=>c.active!==false).sort((a,b)=>a.plate.localeCompare(b.plate,'ko'));
+  xlsxSave('차량_보험할인사양_'+today(),{title:'차량 보험 할인 사양 ('+today()+')',sheet:'보험할인사양',stamp:today()+' 출력',freezeCol:1,
+    head:['차량번호','차종','기본 운전자','보험사','보험 만기'].concat(L,['연간 주행거리(km)','기타','입력일']),
+    types:['t','t','t','t','t'].concat(L.map(()=>'t'),['n','t','t']),widths:[12,10,9,10,11].concat(L.map(()=>10),[12,20,11]),
+    rows:cs.map(c=>[c.plate,c.model||'',c.driver?W(c.driver).name:'',c.insCo||'',c.insEnd||''].concat(L.map(x=>c.disc&&c.disc.at?((c.disc.on||[]).indexOf(x)>=0?'O':'X'):'미입력'),[c.disc&&c.disc.km?Number(c.disc.km):'',(c.disc&&c.disc.etc)||'',c.disc&&c.disc.at?String(c.disc.at).slice(0,10):'']))});}
+function carDiscEdit(){const L=carDiscList().slice();
+  openModal(`<div class="mbox" style="max-width:460px"><h3 style="margin-top:0">보험 할인 사양 항목 편집</h3><p class="mute" style="margin-top:0">한 줄에 한 항목씩 적으세요. 지운 항목은 차량 화면에서 사라집니다 (차량에 체크해 둔 기록은 남습니다).</p>
+  <textarea id="cd_items" rows="10">${esc(L.join('\n'))}</textarea>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn sm" onclick="document.getElementById('cd_items').value=CAR_DISC_DEF.join('\\n')">기본 항목으로</button><span><button class="btn" onclick="closeModal()">취소</button> <button class="btn pri" onclick="carDiscEditSave()">저장</button></span></div></div>`);}
+function carDiscEditSave(){const a=document.getElementById('cd_items').value.split('\n').map(x=>x.trim()).filter(Boolean);liveOnly('car_disc_items',{items:a});}
 function aCar(){const cs=(S.cars||[]).slice().sort((a,b)=>((a.active===false)-(b.active===false))||a.plate.localeCompare(b.plate,'ko'));
-  let h=carAlertCard()+`<div class="card"><div class="row"><h3 style="margin:0">차량관리 (${cs.length}대)</h3><span class="sp"></span><button class="btn pri" onclick="cForm('')">+ 차량 등록</button></div>
+  let h=carAlertCard()+`<div class="card"><div class="row"><h3 style="margin:0">차량관리 (${cs.length}대)</h3><span class="sp"></span><button class="btn" onclick="carDiscTable()">🛡 보험 할인 사양 표</button> <button class="btn pri" onclick="cForm('')">+ 차량 등록</button></div>
   <p class="mute" style="margin:6px 0 10px">정기검사·보험 만기 30일 전부터 오늘 업무 화면에 알림이 뜹니다. 기본 운전자를 정해 두면 작업 배치에 그 사람을 넣을 때 차량이 자동으로 붙습니다.</p>
-  <div class="tbl-wrap"><table class="nw"><tr><th>차량번호</th><th>차종</th><th>기본 운전자</th><th>정기검사 만료</th><th>보험 만기</th><th>보험증권</th><th>상태</th><th>메모</th></tr>`;
-  if(!cs.length)h+=`<tr><td colspan="8" class="mute">등록된 차량이 없습니다.</td></tr>`;
-  cs.forEach(c=>{h+=`<tr class="click" onclick="cForm('${c.id}')"><td><b>${esc(c.plate)}</b></td><td>${esc(c.model)}</td><td>${c.driver?esc(W(c.driver).name):'-'}</td><td>${ddChip(c.inspDate)}</td><td>${ddChip(c.insEnd)}${c.insCo?' <span class="mute">'+esc(c.insCo)+'</span>':''}</td><td>${c.insFile?'📄 있음':'<span class="mute">없음</span>'}</td><td>${c.active===false?'<span class="chip st-draft">사용 안 함</span>':c.repair?'<span class="chip st-bad">수리 필요</span>':'<span class="chip st-ok">정상</span>'}</td><td style="max-width:220px;white-space:normal">${esc((c.memo||'').slice(0,60))}</td></tr>`;});
+  <div class="tbl-wrap"><table class="nw"><tr><th>차량번호</th><th>차종</th><th>기본 운전자</th><th>정기검사 만료</th><th>보험 만기</th><th>보험증권</th><th>보험 할인 사양</th><th>상태</th><th>메모</th></tr>`;
+  if(!cs.length)h+=`<tr><td colspan="9" class="mute">등록된 차량이 없습니다.</td></tr>`;
+  cs.forEach(c=>{h+=`<tr class="click" onclick="cForm('${c.id}')"><td><b>${esc(c.plate)}</b></td><td>${esc(c.model)}</td><td>${c.driver?esc(W(c.driver).name):'-'}</td><td>${ddChip(c.inspDate)}</td><td>${ddChip(c.insEnd)}${c.insCo?' <span class="mute">'+esc(c.insCo)+'</span>':''}</td><td>${c.insFile?'📄 있음':'<span class="mute">없음</span>'}</td><td style="white-space:normal;min-width:150px">${carDiscCell(c)}</td><td>${c.active===false?'<span class="chip st-draft">사용 안 함</span>':c.repair?'<span class="chip st-bad">수리 필요</span>':'<span class="chip st-ok">정상</span>'}</td><td style="max-width:220px;white-space:normal">${esc((c.memo||'').slice(0,60))}</td></tr>`;});
   return h+'</table></div></div>';}
 function cForm(id){const c=id?carOf(id):{plate:'',model:'',driver:'',inspDate:'',insEnd:'',insCo:'',repair:false,memo:'',active:true,repairLog:[]};
   const ws=S.workers.filter(w=>w.status==='재직'||w.id===c.driver);
@@ -5625,6 +5648,9 @@ function cForm(id){const c=id?carOf(id):{plate:'',model:'',driver:'',inspDate:''
   <label class="f"><span>보험 만기일</span><input id="cf_ins" type="date" value="${c.insEnd||''}"></label><label class="f"><span>보험사</span><input id="cf_insco" value="${esc(c.insCo||'')}"></label></div>
   <label class="row" style="gap:8px;margin:2px 0 8px"><input type="checkbox" id="cf_rep" style="width:auto" ${c.repair?'checked':''}> <b>수리 필요</b> <span class="mute">(작업 배치에서 이 차량을 고르면 경고가 나옵니다)</span></label>
   <label class="row" style="gap:8px;margin:0 0 8px"><input type="checkbox" id="cf_act" style="width:auto" ${c.active!==false?'checked':''}> 사용 중 <span class="mute">(매각·폐차하면 해제)</span></label>
+  ${(()=>{const d=c.disc||{},on=d.on||[],L=carDiscList();return `<div class="card" style="background:#f6f9ff;border-color:#d6e2f5;margin:8px 0;padding:10px 12px"><div class="row"><b>🛡 보험 할인 사양</b><span class="mute" style="font-size:12px;margin-left:6px">${d.at?'입력 '+esc(String(d.at).slice(0,10)):'아직 입력 안 함'}</span><span class="sp"></span><button class="btn sm" type="button" onclick="carDiscEdit()">항목 편집</button></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 10px;margin-top:6px">${L.map((x,i)=>`<label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" class="cf_disc" value="${esc(x)}" style="width:auto" ${on.indexOf(x)>=0?'checked':''}> ${esc(x)}</label>`).join('')}</div>
+    <div class="grid2" style="margin-top:6px"><label class="f"><span>연간 주행거리 (km, 대략)</span><input id="cf_km" inputmode="numeric" value="${esc(d.km||'')}" placeholder="예: 15000"></label><label class="f"><span>기타 할인·특약</span><input id="cf_detc" value="${esc(d.etc||'')}" placeholder="예: 법인 다수차량 할인"></label></div></div>`;})()}
   <label class="f"><span>메모</span><textarea id="cf_memo" rows="2">${esc(c.memo||'')}</textarea></label>
   ${id?`<div class="card" style="background:#fafbfc;margin:8px 0"><b>보험증권 파일</b> ${c.insFile?`<span class="mute">${esc(c.insFile.name)} · ${esc((c.insFile.at||'').slice(0,10))}</span> <button class="btn sm" onclick="cFileGet('${id}')">보기</button>`:'<span class="mute">없음</span>'}
     <div style="margin-top:6px"><input type="file" id="cf_file" accept="application/pdf,image/*" style="width:auto"> <button class="btn sm" onclick="cFileUp('${id}')">올리기</button> <span class="mute" style="font-size:12px">PDF·사진, 8MB 이하. 구글 드라이브 「전자출근부_차량서류」 폴더에 보관</span></div></div>
@@ -5632,7 +5658,7 @@ function cForm(id){const c=id?carOf(id):{plate:'',model:'',driver:'',inspDate:''
     <div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap"><input id="cf_log" placeholder="예: 브레이크 패드 교체 (○○카센터)"><button class="btn sm" onclick="cLog('${id}')">기록</button></div></div>`:'<p class="mute">저장한 뒤 보험증권 파일과 수리 기록을 넣을 수 있습니다.</p>'}
   <div class="row" style="justify-content:flex-end">${id?`<button class="btn bad" onclick="cDel('${id}')">삭제</button><span class="sp"></span>`:''}<button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="cSave('${id}')">저장</button></div></div>`);}
 function cSave(id){const g=k=>document.getElementById(k).value.trim();
-  liveOnly('car_save',{id,data:{plate:g('cf_plate'),model:g('cf_model'),driver:g('cf_drv'),inspDate:g('cf_insp'),insEnd:g('cf_ins'),insCo:g('cf_insco'),repair:document.getElementById('cf_rep').checked,active:document.getElementById('cf_act').checked,memo:g('cf_memo')}});}
+  liveOnly('car_save',{id,data:{plate:g('cf_plate'),model:g('cf_model'),driver:g('cf_drv'),inspDate:g('cf_insp'),insEnd:g('cf_ins'),insCo:g('cf_insco'),repair:document.getElementById('cf_rep').checked,active:document.getElementById('cf_act').checked,memo:g('cf_memo'),disc:{on:[...document.querySelectorAll('.cf_disc:checked')].map(e=>e.value),km:g('cf_km'),etc:g('cf_detc')}}});}
 async function cDel(id){const c=carOf(id);if(!(await confirmBox(`<b>${esc(carLabel(c))}</b> 차량을 삭제할까요?\n기록을 남기려면 삭제 대신 "사용 중"을 해제하세요.`,'삭제')))return;liveOnly('car_del',{id});}
 function cLog(id){const t=document.getElementById('cf_log').value.trim();if(!t){toast('내용을 입력하세요.');return;}liveOnly('car_log',{id,text:t},null).then(r=>{if(r)cForm(id);});}
 function cFileUp(id){const f=(document.getElementById('cf_file').files||[])[0];if(!f){toast('파일을 고르세요.');return;}if(f.size>8*1024*1024){toast('8MB 이하 파일만 올릴 수 있습니다.');return;}
@@ -7706,7 +7732,7 @@ var busyN=0;
 function busy(on){busyN+=on?1:-1;let b=document.getElementById('busy');if(!b){b=document.createElement('div');b.id='busy';b.style.cssText='position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:80;display:none;align-items:center;justify-content:center';b.innerHTML='<div style="background:#fff;border:1px solid #e1e5eb;border-radius:12px;padding:16px 22px;text-align:center"><div class="spin"></div>처리 중…</div>';document.body.appendChild(b);}b.style.display=busyN>0?'flex':'none';}
 function applyState(st){
   if(st&&st.__part){Object.keys(st).forEach(function(k){if(k!=='__part'&&k!=='me'&&k!=='perms'&&k!=='today')S[k]=st[k]||[];});return;}   /* 바뀐 부분만 반영 */
-  if(st.forms)S.forms=st.forms;else if(!st.__part)S.forms=S.forms||[];S.leaves=st.leaves||[];S.leaveCal=st.leaveCal||[];S.gisung=st.gisung||[];S.safety=st.safety||[];S.workers=st.workers;S.projects=st.projects;S.spots=st.spots;S.records=st.records;S.log=st.log||[];S.settings=st.settings;S.recFrom=st.recFrom;S.rosters=st.rosters||[];S.cars=st.cars||[];S.posts=st.posts||[];S.notices=st.notices||[];if(st.safeinfo||!st.__part)S.safeinfo=st.safeinfo||[];S.payslips=st.payslips||[];if(st.cards)S.cards=st.cards;else if(!st.__part)S.cards=[];if(st.extTodo)S.extTodo=st.extTodo;else if(!st.__part)S.extTodo=[];if(st.vendors)S.vendors=st.vendors;else if(!st.__part)S.vendors=[];if(st.stmts)S.stmts=st.stmts;else if(!st.__part)S.stmts=[];if(st.ceo)S.ceo=st.ceo;else if(!st.__part)S.ceo={};if(st.acc)S.acc=st.acc;else if(!st.__part)S.acc={};['preq','vlite','blite','bank','todos','tcont','notis'].forEach(function(k){if(st[k])S[k]=st[k];else if(!st.__part)S[k]=[];});S.prework=st.prework||[];S.compdocs=st.compdocs||[];S.buys=st.buys||[];S.taxreqs=st.taxreqs||[];
+  if(st.forms)S.forms=st.forms;else if(!st.__part)S.forms=S.forms||[];S.leaves=st.leaves||[];S.leaveCal=st.leaveCal||[];S.gisung=st.gisung||[];S.safety=st.safety||[];S.workers=st.workers;S.projects=st.projects;S.spots=st.spots;S.records=st.records;S.log=st.log||[];S.settings=st.settings;S.recFrom=st.recFrom;S.rosters=st.rosters||[];S.cars=st.cars||[];if(st.carDisc)S.carDisc=st.carDisc;S.posts=st.posts||[];S.notices=st.notices||[];if(st.safeinfo||!st.__part)S.safeinfo=st.safeinfo||[];S.payslips=st.payslips||[];if(st.cards)S.cards=st.cards;else if(!st.__part)S.cards=[];if(st.extTodo)S.extTodo=st.extTodo;else if(!st.__part)S.extTodo=[];if(st.vendors)S.vendors=st.vendors;else if(!st.__part)S.vendors=[];if(st.stmts)S.stmts=st.stmts;else if(!st.__part)S.stmts=[];if(st.ceo)S.ceo=st.ceo;else if(!st.__part)S.ceo={};if(st.acc)S.acc=st.acc;else if(!st.__part)S.acc={};['preq','vlite','blite','bank','todos','tcont','notis'].forEach(function(k){if(st[k])S[k]=st[k];else if(!st.__part)S[k]=[];});S.prework=st.prework||[];S.compdocs=st.compdocs||[];S.buys=st.buys||[];S.taxreqs=st.taxreqs||[];
   ses.uid=st.me.id;ses.setup=null;ses.setupW=null;
 }
 function failMsg(e){
