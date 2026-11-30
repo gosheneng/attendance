@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.11.30i-->
+<!DOCTYPE html><!--v:2026.11.30j-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.11.30i';
+const APP_VER='2026.11.30j';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -5573,7 +5573,7 @@ function taxNo(id){openModal(`<div class="mbox" style="max-width:440px"><h3 styl
 function aPre(){const all=(S.prework||[]).slice().sort((a,b)=>preStage(a)-preStage(b)||String(b.date).localeCompare(String(a.date)));
   const f=ui.preF||'open',L=all.filter(x=>f==='all'||(f==='open'?preOpen(x):f==='unpaid'?preUnpaid(x):prePaid(x)));
   const W0=all.filter(preOpen),U0=all.filter(preUnpaid),NP=all.filter(x=>!prePaid(x)),sum=NP.reduce((a,x)=>a+(Number(x.amount)||0),0),cost=NP.reduce((a,x)=>a+(Number(x.cost)||0),0);
-  let h=`<div class="card"><div class="row"><h3 style="margin:0">선작업 및 미수금</h3><span class="sp"></span><button class="btn pri" onclick="pwForm('')">+ 등록</button></div>
+  let h=`<div class="card"><div class="row"><h3 style="margin:0">선작업 및 미수금</h3><span class="sp"></span><button class="btn pri" onclick="pwForm('','work')">+ 선작업 등록</button> <button class="btn pri" style="background:#2f6fd6;border-color:#2f6fd6" onclick="pwForm('','mat')">+ 자재 선구입 등록</button></div>
   <p class="mute" style="margin:6px 0 10px">발주번호 없이 먼저 들어간 <b>돌발공사·선작업</b>과 <b>자재 선구입</b>을 따로 모아 둡니다. 상태는 <b>작업완료</b>(돌발공사·선작업) 또는 <b>납품완료</b>(자재)입니다. <b>발주번호</b>를 넣으면 <b>입금대기</b>로, <b>입금일</b>을 넣으면 <b>입금완료(완료)</b>로 옮겨집니다. 발주대기 30일이 넘으면 빨간색으로 표시됩니다.</p>
   <div class="row" style="gap:14px;margin-bottom:8px"><span>발주대기 <b>${W0.length}</b>건</span><span>입금대기 <b>${U0.length}</b>건</span><span>미수금 합계 <b>${won(sum)||0}</b>원</span><span class="mute">(선투입비용 ${won(cost)||0}원)</span></div>
   ${tabs([['open','발주대기',W0.length||''],['unpaid','입금대기',U0.length||''],['paid','입금완료'],['all','전체']],f,'preTab')}
@@ -5582,11 +5582,12 @@ function aPre(){const all=(S.prework||[]).slice().sort((a,b)=>preStage(a)-preSta
   L.forEach(x=>{h+=`<tr class="click${prePaid(x)?' isdone':''}" onclick="pwForm('${x.id}')"><td>${esc(x.date||'')}</td><td>${esc(x.kind||'')}</td><td>${esc([x.client,x.plant].filter(Boolean).join(' · '))}</td><td style="max-width:260px;white-space:normal"><b>${esc(x.title)}</b></td><td>${esc(x.reqBy||'')}</td><td style="text-align:right">${won(x.amount)}</td><td style="text-align:right">${won(x.cost)}</td><td><span class="chip ${PRE_ST[x.status]||''}">${esc(x.status)}</span></td><td>${x.po?esc(x.po):'<span class="chip st-pend">발주대기</span>'}</td><td>${prePaid(x)?`<span class="chip st-ok">입금완료</span> <span class="mute">${esc(x.payDate)}${x.payAmt!==''&&x.payAmt!=null&&Number(x.payAmt)!==Number(x.amount)?' · '+won(x.payAmt)+'원':''}</span>`:x.po?'<span class="chip st-bad">입금대기</span>':'<span class="mute">-</span>'}</td><td>${preAge(x)}</td></tr>`;});
   return h+'</table></div></div>';}
 function preTab(k){ui.preF=k;render();}
-function pwForm(id){const x=id?(S.prework||[]).find(o=>o.id===id):{kind:'돌발공사',date:today(),client:'',plant:'',title:'',reqBy:'',amount:'',cost:'',status:'작업완료',po:'',poDate:'',projectId:'',memo:'',hist:[]};if(!x)return;
+function pwForm(id,grp){const mat=!id&&grp==='mat',KS=id?PRE_K:mat?['자재 선구입']:PRE_K.filter(k=>k!=='자재 선구입');   /* 등록 버튼 2개: 선작업(돌발공사·선작업) / 자재 선구입 (2026-11-30 요청) */
+  const x=id?(S.prework||[]).find(o=>o.id===id):{kind:mat?'자재 선구입':'돌발공사',date:today(),client:'',plant:'',title:'',reqBy:'',amount:'',cost:'',status:mat?'납품완료':'작업완료',po:'',poDate:'',projectId:'',memo:'',hist:[]};if(!x)return;
   const ps=S.projects.filter(p=>!p.done||p.id===x.projectId);
-  openModal(`<div class="mbox" style="max-width:620px"><div class="row"><h2 style="margin:0">${id?'선작업 및 미수금':'선작업 및 미수금 등록'}</h2><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
+  openModal(`<div class="mbox" style="max-width:620px"><div class="row"><h2 style="margin:0">${id?'선작업 및 미수금':mat?'자재 선구입 등록':'선작업 등록'}</h2><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
   <div class="grid2" style="margin-top:12px">
-  <label class="f"><span>구분</span><select id="pw_kind" onchange="document.getElementById('pw_st').value=this.value==='자재 선구입'?'납품완료':'작업완료'">${PRE_K.map(k=>`<option ${k===x.kind?'selected':''}>${k}</option>`).join('')}</select></label>
+  <label class="f"><span>구분</span><select id="pw_kind" onchange="document.getElementById('pw_st').value=this.value==='자재 선구입'?'납품완료':'작업완료'">${KS.map(k=>`<option ${k===x.kind?'selected':''}>${k}</option>`).join('')}</select></label>
   <label class="f"><span>발생일 (작업·구입한 날)</span><input id="pw_date" type="date" value="${esc(x.date||'')}"></label>
   <label class="f"><span>발주처</span><input id="pw_client" value="${esc(x.client||'')}" placeholder="현대제철"></label>
   <label class="f"><span>공장</span><input id="pw_plant" value="${esc(x.plant||'')}" placeholder="냉연1"></label>
