@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.11.30k-->
+<!DOCTYPE html><!--v:2026.11.30l-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.11.30k';
+const APP_VER='2026.11.30l';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -5534,9 +5534,9 @@ function taxCtMgr(q){if(q!=null)ui.tcQ=q;closeModal();if(ui.aTab!=='tcont')aTab(
 function aTcont(){ui.tcQ=ui.tcQ||'';const A=taxContacts(),k=ui.tcQ.trim().toLowerCase(),L=A.filter(o=>!k||([o.client,o.dept,o.name,o.rank,o.email,o.tel].join(' ').toLowerCase().indexOf(k)>=0||(k.replace(/\D/g,'').length>=3&&String(o.tel||'').replace(/\D/g,'').indexOf(k.replace(/\D/g,''))>=0))).sort((a,b)=>String(a.client).localeCompare(String(b.client),'ko')||String(a.name).localeCompare(String(b.name),'ko'));
   const G={};L.forEach(o=>(G[o.client||'(발주처 없음)']=G[o.client||'(발주처 없음)']||[]).push(o));
   return `<div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">📇 발주처 담당자 관리</h3><span class="sp"></span><button class="btn pri sm" onclick="taxCtForm(-1)">+ 담당자 추가</button></div>
-  <p class="mute" style="font-size:12.5px;margin:6px 0">세금계산서 발행요청에 쓴 담당자는 자동으로 여기에 모입니다. 메일·연락처가 바뀌면 「고치기」로 바꾸세요 — 다음 요청부터 바뀐 정보가 나옵니다. (이미 보낸 요청 기록은 그대로)</p>
+  <p class="mute" style="font-size:12.5px;margin:6px 0">세금계산서 발행요청에 쓴 담당자는 자동으로 여기에 모입니다. 메일·연락처가 바뀌면 「수정」으로 바꾸세요 — 다음 요청부터 바뀐 정보가 나옵니다. (이미 보낸 요청 기록은 그대로)</p>
   <input placeholder="🔍 발주처·부서·담당자·메일" value="${esc(ui.tcQ)}" onchange="ui.tcQ=this.value;render()" style="margin-bottom:8px">
-  ${Object.keys(G).length?Object.keys(G).map(c=>`<div style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px"><b>${esc(c)}</b>${G[c].map(o=>`<div class="row" style="gap:6px;padding:4px 0;border-top:1px dashed var(--line);flex-wrap:wrap">${o.dept?`<span class="mute" style="min-width:70px">${esc(o.dept)}</span>`:''}<span style="min-width:110px"><b>${esc(o.name||'(이름 없음)')}</b>${o.rank?' '+esc(o.rank):''}</span>${o.tel?`<span class="mute">${esc(krTel(o.tel))}</span>`:''}<span>${esc(o.email||'')}</span>${o.memo?`<span class="mute" style="font-size:12px">${esc(o.memo)}</span>`:''}<span class="sp"></span><button class="btn sm" title="카톡·메신저에 붙여넣을 수 있게 복사" onclick="tcCopy(${A.indexOf(o)})">📋 복사</button>${navigator.share?`<button class="btn sm" title="카톡 등으로 바로 보내기" onclick="tcShare(${A.indexOf(o)})">📤 보내기</button>`:''}<button class="btn sm" onclick="taxCtForm(${A.indexOf(o)})">고치기</button><button class="btn sm bad" onclick="taxCtDel(${A.indexOf(o)})">삭제</button></div>`).join('')}</div>`).join(''):'<p class="mute">등록된 담당자가 없습니다.</p>'}</div>`;}
+  ${Object.keys(G).length?Object.keys(G).map(c=>`<div style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:6px"><b>${esc(c)}</b>${G[c].map(o=>`<div class="row" style="gap:6px;padding:4px 0;border-top:1px dashed var(--line);flex-wrap:wrap">${o.dept?`<span class="mute" style="min-width:70px">${esc(o.dept)}</span>`:''}<span style="min-width:110px"><b>${esc(o.name||'(이름 없음)')}</b>${o.rank?' '+esc(o.rank):''}</span>${o.tel?`<span class="mute">${esc(krTel(o.tel))}</span>`:''}<span>${esc(o.email||'')}</span>${o.memo?`<span class="mute" style="font-size:12px">${esc(o.memo)}</span>`:''}<span class="sp"></span><button class="btn sm" title="카톡·메신저에 붙여넣을 수 있게 복사" onclick="tcCopy(${A.indexOf(o)})">📋 복사</button>${navigator.share?`<button class="btn sm" title="카톡 등으로 바로 보내기" onclick="tcShare(${A.indexOf(o)})">📤 보내기</button>`:''}<button class="btn sm" onclick="taxCtForm(${A.indexOf(o)})">수정</button><button class="btn sm bad" onclick="taxCtDel(${A.indexOf(o)})">삭제</button></div>`).join('')}</div>`).join(''):'<p class="mute">등록된 담당자가 없습니다.</p>'}</div>`;}
 /* 담당자 정보 복사·보내기 (카톡·메신저용 글) */
 function tcText(o){return ['[발주처 담당자]','발주처: '+(o.client||''),o.dept?'부서: '+o.dept:'','담당자: '+[o.name,o.rank].filter(Boolean).join(' '),o.tel?'연락처: '+krTel(o.tel):'',o.email?'이메일: '+o.email:''].filter(Boolean).join('\n');}
 async function tcCopy(i){const o=taxContacts()[i];if(!o)return;const t=tcText(o);
@@ -5545,7 +5545,7 @@ async function tcCopy(i){const o=taxContacts()[i];if(!o)return;const t=tcText(o)
     if(ok)toast('복사했습니다. 카톡·메신저에 붙여넣으세요.');else openModal(`<div class="mbox" style="max-width:420px"><h3 style="margin-top:0">아래 글을 길게 눌러 복사하세요</h3><textarea rows="7" style="width:100%" readonly onfocus="this.select()">${esc(t)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" onclick="closeModal()">닫기</button></div></div>`);}}
 function tcShare(i){const o=taxContacts()[i];if(!o)return;navigator.share({text:tcText(o)}).catch(()=>{});}
 function taxCtForm(i){const o=i>=0?taxContacts()[i]:{client:'',dept:'',name:'',rank:'',email:'',tel:'',memo:''};if(!o)return;const cl=[...new Set(S.projects.map(p=>String(p.client||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
-  openModal(`<div class="mbox" style="max-width:480px"><h3 style="margin:0 0 8px">${i>=0?'담당자 정보 고치기':'담당자 추가'}</h3>
+  openModal(`<div class="mbox" style="max-width:480px"><h3 style="margin:0 0 8px">${i>=0?'담당자 정보 수정':'담당자 추가'}</h3>
   <label class="f"><span>발주처</span><input id="tc_c" list="tc_cl" value="${esc(o.client)}"><datalist id="tc_cl">${cl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
   <label class="f"><span>부서</span><input id="tc_dp" maxlength="40" value="${esc(o.dept||'')}" placeholder="예: 설비기술팀"></label>
   <div class="grid2"><label class="f"><span>이름</span><input id="tc_n" maxlength="40" value="${esc(o.name)}" placeholder="예: 김OO"></label><label class="f"><span>직급</span><input id="tc_r" maxlength="20" value="${esc(o.rank||'')}" placeholder="예: 과장"></label></div>
