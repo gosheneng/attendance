@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.11.30e-->
+<!DOCTYPE html><!--v:2026.11.30g-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.11.30e';
+const APP_VER='2026.11.30g';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -6238,7 +6238,7 @@ async function noteImp(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)r
   <p class="mute" style="font-size:12.5px;margin:6px 0">${esc(f.name)} · 어음 <b>${L.length}장</b>을 찾았습니다${L.some(x=>x.dup)?` (이미 등록된 어음번호 <b>${L.filter(x=>x.dup).length}장</b>은 체크를 뺐습니다)`:''}. 체크한 어음만 「보관」 상태로 등록됩니다. 공사는 나중에 어음을 눌러 지정할 수 있습니다.</p>
   <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:6px"><label class="f" style="margin:0"><span>수주처(받은 회사)</span><select id="ni_ctr">${['고센이엔지','씨유이엔지','선일디엔씨'].map(c=>`<option>${c}</option>`).join('')}</select></label></div>
   <div class="tbl-wrap"><table style="width:100%"><tr><th><input type="checkbox" checked onchange="document.querySelectorAll('.ni_ck:not(:disabled)').forEach(c=>c.checked=this.checked)"></th><th>어음번호</th><th>발행인(발주처)</th><th style="text-align:right">금액</th><th>발행·등록일</th><th>만기일</th><th>구분</th><th>공사(선택)</th></tr>
-  ${L.map((x,i)=>`<tr${x.dup?' style="opacity:.55"':''}><td><input type="checkbox" class="ni_ck" data-i="${i}" ${x.dup?'':'checked'}></td><td>${esc(x.no)}${x.dup?' <span class="chip st-pend">이미 있음</span>':''}</td><td>${esc(x.client)}</td><td style="text-align:right"><b>${won(x.amount)}</b></td><td>${esc(x.issue||'-')}</td><td>${esc(x.due)}</td><td style="font-size:12px">${esc(x.bank)}</td><td><input class="ni_pq" placeholder="🔍 공사 검색" oninput="pjFilt(this)" style="max-width:200px;padding:4px 8px;font-size:13px;margin-bottom:3px"><br><select class="ni_pj" data-i="${i}" style="max-width:200px"><option value="">(나중에)</option>${pjOpts('')}</select></td></tr>`).join('')}
+  ${L.map((x,i)=>`<tr${x.dup?' style="opacity:.55"':''}><td><input type="checkbox" class="ni_ck" data-i="${i}" ${x.dup?'':'checked'}></td><td>${esc(x.no)}${x.dup?' <span class="chip st-pend">이미 있음</span>':''}</td><td>${esc(x.client)}</td><td style="text-align:right"><b>${won(x.amount)}</b></td><td>${esc(x.issue||'-')}</td><td>${esc(x.due)}</td><td style="font-size:12px">${esc(x.bank)}</td><td><div style="position:relative;min-width:220px"><input class="ni_pq" autocomplete="off" placeholder="🔍 공사명 입력 (비우면 나중에)" onfocus="this.select();pjAc2(this)" oninput="pjAc2(this)" onkeydown="pjAc2Key(event,this)" onblur="setTimeout(()=>pjAc2Hide(this),150)" style="width:100%;box-sizing:border-box;padding:5px 8px;font-size:13px"><select class="ni_pj" data-noac="1" data-i="${i}" style="display:none"><option value="">(나중에)</option>${pjOpts('')}</select><div class="acbox" style="display:none;min-width:340px"></div></div></td></tr>`).join('')}
   <tr class="tot"><td colspan="3"><b>합계 ${L.length}장</b></td><td style="text-align:right"><b>${won(L.reduce((t,x)=>t+x.amount,0))}</b></td><td colspan="4"></td></tr></table></div>
   <div class="row" style="gap:6px;margin-top:10px"><span class="sp"></span><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="noteImpGo()">체크한 어음 등록</button></div></div>`);}
 async function noteImpGo(){const L=ui._ni||[],ctr=(document.getElementById('ni_ctr')||{}).value||'고센이엔지',pj={};document.querySelectorAll('.ni_pj').forEach(s=>{if(s.value)pj[s.dataset.i]=s.value;});
@@ -6247,6 +6247,53 @@ async function noteImpGo(){const L=ui._ni||[],ctr=(document.getElementById('ni_c
   try{for(const i of sel){const x=L[i];try{const r=await window.liveCall('note_save',{id:'',data:{ctr,client:x.client,projectId:pj[i]||'',no:x.no,issuer:x.issuer,bank:x.bank,amount:x.amount,issue:x.issue,due:x.due,recv:x.recv,status:'보관',memo:x.memo}});if(r&&r.error)throw new Error(r.error);if(r&&r.list)ui.noteL=r.list;ok.push(x.no);}catch(e){bad.push(x.no+' — '+(e.message||e));}}}
   finally{window.liveBusy(false);}closeModal();render();
   if(bad.length)alertBox(`어음 ${ok.length}장을 등록했습니다. <b style="color:var(--bad)">${bad.length}장은 등록하지 못했습니다.</b>`,bad);else toast(`어음 ${ok.length}장을 등록했습니다.`);}
+/* ===== 전체 공통: 공사·근로자·거래처 선택 칸을 자동완성 입력 칸으로 (2026-11-30 요청: 시스템 전체 + 앞으로 만드는 칸도 같은 방식) =====
+   공사·근로자·거래처 목록 <select>(실제 항목 6개 이상)를 찾아 위에 입력 칸을 붙이고 select는 숨김. 고르면 select 값을 바꾸고 change 이벤트를 보내 기존 동작이 그대로 돌아감.
+   예외가 필요하면 select에 data-noac="1" */
+const AC={sel:null,inp:null,box:null,items:[],k:-1};
+function acKind(sel){if(sel.dataset.noac||sel.multiple||sel.dataset.ac)return '';const v=[...sel.options].map(o=>o.value).filter(Boolean);if(v.length<6)return '';
+  const has=(arr)=>{const st=new Set((arr||[]).map(x=>x.id));return v.every(x=>st.has(x));};
+  return has(S.projects)?'pj':has(S.workers)?'w':has(S.vendors)?'v':'';}
+function acLbl(sel,o){return sel.dataset.ac==='pj'&&o.value&&P(o.value)?pFull(P(o.value)):o.text.trim();}   /* 공사는 「발주처 · 공장 · 공사명」으로 보이고 검색 */
+function acText(sel){const o=sel.options[sel.selectedIndex];return o&&o.value?acLbl(sel,o):'';}
+function acEnhance(root){(root||document).querySelectorAll('select').forEach(sel=>{const k=acKind(sel);if(!k)return;sel.dataset.ac=k;
+  const w=document.createElement('div');w.className='acwrap';w.style.cssText='position:relative;'+(sel.style.maxWidth?'max-width:'+sel.style.maxWidth+';':'')+(sel.style.width?'width:'+sel.style.width+';':'');
+  const e0=[...sel.options].find(o=>!o.value),ph=(k==='pj'?'🔍 공사명 일부 입력':k==='w'?'🔍 이름 일부 입력':'🔍 거래처명 일부 입력')+(e0&&e0.text.trim()&&!/선택/.test(e0.text)?' · 비우면 「'+e0.text.trim().replace(/^[—\-\s]+|[—\-\s]+$/g,'')+'」':'');
+  const inp=document.createElement('input');inp.type='text';inp.autocomplete='off';inp.className='acinp';inp.placeholder=ph;inp.value=acText(sel);inp.disabled=sel.disabled;inp.style.cssText='width:100%;box-sizing:border-box;padding-right:28px';
+  if(sel.value&&!sel.disabled){inp.style.borderColor='#2f6fd6';inp.style.fontWeight='600';}
+  sel.parentNode.insertBefore(w,sel);w.appendChild(inp);w.appendChild(sel);sel.style.display='none';
+  const box=document.createElement('div');box.className='acbox';box.style.display='none';w.appendChild(box);
+  inp.addEventListener('focus',()=>{inp.select();acOpen(sel,inp,box,'');});
+  inp.addEventListener('input',()=>acOpen(sel,inp,box,inp.value));
+  inp.addEventListener('keydown',ev=>acKey(ev,sel,inp,box));
+  inp.addEventListener('blur',()=>setTimeout(()=>{box.style.display='none';inp.value=acText(sel);},150));});}
+function acOpen(sel,inp,box,q){q=String(q||'').trim();const nq=v=>String(v||'').replace(/\s+/g,' ').trim().toLowerCase(),Q=q===acText(sel)?'':nq(q);
+  const all=[...sel.options].filter(o=>!o.disabled),empty=all.find(o=>!o.value),L=all.filter(o=>o.value&&(!Q||nq(acLbl(sel,o)).indexOf(Q)>=0)),A=L.slice(0,80);
+  const hl=t=>{const T=esc(t);if(!Q)return T;const i=T.toLowerCase().indexOf(esc(q).toLowerCase());return i<0?T:T.slice(0,i)+'<b style="background:#fff1a8">'+T.slice(i,i+esc(q).length)+'</b>'+T.slice(i+esc(q).length);};
+  const grp=o=>o.parentNode&&o.parentNode.tagName==='OPTGROUP'?' <span class="chip" style="font-size:11px">'+esc(o.parentNode.label.replace(/[─\s]/g,'').replace('완료된공사','완료'))+'</span>':'';
+  AC.sel=sel;AC.inp=inp;AC.box=box;AC.items=(empty&&!Q?[empty]:[]).concat(A);AC.k=Q&&A.length?(empty&&!Q?1:0):-1;
+  box.innerHTML=AC.items.map((o,i)=>`<div class="aci${i===AC.k?' on':''}${o.value?'':' mute'}" data-i="${i}">${o.value?hl(acLbl(sel,o))+grp(o):esc(o.text.trim()||'(선택 안 함)')}</div>`).join('')+(!A.length&&Q?'<div class="aci mute">「'+esc(q)+'」이(가) 들어간 항목이 없습니다</div>':'')+(L.length>80?`<div class="aci mute" style="font-size:12px">외 ${L.length-80}개 · 더 입력해 좁혀 주세요</div>`:'');
+  box.querySelectorAll('.aci[data-i]').forEach(d=>d.addEventListener('mousedown',ev=>{ev.preventDefault();acPick(sel,inp,box,AC.items[+d.dataset.i]);}));
+  box.style.display='block';}
+function acPick(sel,inp,box,o){if(!o)return;box.style.display='none';sel.value=o.value;inp.value=o.value?acLbl(sel,o):'';inp.style.borderColor=o.value?'#2f6fd6':'';inp.style.fontWeight=o.value?'600':'';inp.blur();
+  sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));}
+function acKey(e,sel,inp,box){if(box.style.display==='none'){if(e.key==='ArrowDown')acOpen(sel,inp,box,inp.value);return;}const n=AC.items.length;if(!n)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();AC.k=((AC.k<0?-1:AC.k)+(e.key==='ArrowDown'?1:-1)+n)%n;box.querySelectorAll('.aci[data-i]').forEach((d,j)=>d.classList.toggle('on',j===AC.k));const c=box.querySelector('.aci.on');if(c)c.scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();acPick(sel,inp,box,AC.items[AC.k<0?0:AC.k]);}else if(e.key==='Escape'){box.style.display='none';}}
+let acT=0;try{new MutationObserver(()=>{clearTimeout(acT);acT=setTimeout(()=>{try{acEnhance();}catch(e){}},30);}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+/* 은행 엑셀 등록 줄마다 공사 자동완성 (출퇴근 승인과 같은 방식, 2026-11-30 요청) — 고른 값은 숨은 목록(.ni_pj)에 들어감 */
+function pjAc2(inp){const w=inp.parentNode,box=w.querySelector('.acbox'),sel=w.querySelector('select');const q=inp.value.trim(),cur=sel.value?pFull(P(sel.value)):'';
+  if(!q&&sel.value){sel.value='';inp.style.borderColor='';inp.style.fontWeight='';}
+  const nq=v=>String(v||'').replace(/\s+/g,' ').trim().toLowerCase(),Q=q===cur?'':nq(q);
+  const L=S.projects.filter(p=>!Q||nq(pFull(p)+' '+(p.code||'')).indexOf(Q)>=0).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||pFull(a).localeCompare(pFull(b),'ko')),A=L.slice(0,60);
+  const hl=t=>{const T=esc(t);if(!Q)return T;const k=T.toLowerCase().indexOf(esc(q).toLowerCase());return k<0?T:T.slice(0,k)+'<b style="background:#fff1a8">'+T.slice(k,k+esc(q).length)+'</b>'+T.slice(k+esc(q).length);};
+  box.innerHTML=(A.length?A.map((p,i)=>`<div class="aci${i===0&&Q?' on':''}" data-id="${p.id}" onmousedown="event.preventDefault();pjAc2Pick(this)">${hl(pFull(p))}${p.done?' <span class="chip" style="font-size:11px">완료</span>':''}</div>`).join(''):'<div class="aci mute">「'+esc(q)+'」이(가) 들어간 공사가 없습니다</div>')+(L.length>60?`<div class="aci mute" style="font-size:12px">외 ${L.length-60}개 · 더 입력해 좁혀 주세요</div>`:'');
+  box.style.display='block';}
+function pjAc2Pick(el){const w=el.closest('div[style*="relative"]'),inp=w.querySelector('input'),sel=w.querySelector('select'),p=P(el.dataset.id);if(!p)return;sel.value=p.id;inp.value=pFull(p);inp.style.borderColor='#2f6fd6';inp.style.fontWeight='600';w.querySelector('.acbox').style.display='none';}
+function pjAc2Hide(inp){const w=inp.parentNode,sel=w.querySelector('select'),b=w.querySelector('.acbox');if(b)b.style.display='none';inp.value=sel.value?pFull(P(sel.value)):'';}
+function pjAc2Key(e,inp){const box=inp.parentNode.querySelector('.acbox');if(!box||box.style.display==='none')return;const it=[...box.querySelectorAll('.aci[data-id]')];if(!it.length)return;let k=it.findIndex(x=>x.classList.contains('on'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();k=((k<0?-1:k)+(e.key==='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((x,j)=>x.classList.toggle('on',j===k));it[k].scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();pjAc2Pick(it[k<0?0:k]);}else if(e.key==='Escape'){box.style.display='none';}}
 /* 공사 선택 칸 검색: 입력한 글자로 바로 아래 목록을 좁히고, 하나만 남으면 자동 선택 (2026-11-30 요청) */
 function pjFilt(inp){const sel=inp.parentNode.querySelector('select');if(!sel)return;const cur=sel.value,q=inp.value.trim();sel.innerHTML='<option value="">(나중에)</option>'+pjOpts(cur,q);const v=[...sel.options].filter(o=>o.value);if(q&&v.length===1)sel.value=v[0].value;else sel.value=cur&&v.some(o=>o.value===cur)?cur:'';sel.style.outline=q?(v.length?'2px solid #2f6fd6':'2px solid #c0392b'):'';}
 function pjOpts(sel,q){const nq=v=>String(v||'').replace(/\s+/g,' ').trim().toLowerCase(),Q=nq(q);const L=(S.projects||[]).filter(p=>!Q||p.id===sel||nq(p.name+' '+(p.client||'')+' '+(p.code||'')).indexOf(Q)>=0).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')),o=p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`,a=L.filter(p=>!p.done),d=L.filter(p=>p.done);return a.map(o).join('')+(d.length?`<optgroup label="── 완료된 공사 ──">${d.map(o).join('')}</optgroup>`:'');}
