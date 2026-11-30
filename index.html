@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.11.30g-->
+<!DOCTYPE html><!--v:2026.11.30h-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.11.30g';
+const APP_VER='2026.11.30h';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -5763,7 +5763,7 @@ function filtRecs(){
     if(f.proj&&!r.entries.some(e=>e.projectId===f.proj))return false;
     if(f.aff&&w.aff!==f.aff)return false;
     if(q&&!(w.name.includes(q)||(w.phone||'').includes(q)||(w.partner||'').includes(q)))return false;
-    return true;}).sort((a,b)=>(AP_RK[a.status]??2)-(AP_RK[b.status]??2)||b.date.localeCompare(a.date)||W(a.workerId).name.localeCompare(W(b.workerId).name));   /* 승인대기 → 반려 → 승인 순 (2026-11-30 요청) */
+    return true;}).sort((a,b)=>(AP_RK[a.status]??2)-(AP_RK[b.status]??2)||a.date.localeCompare(b.date)||W(a.workerId).name.localeCompare(W(b.workerId).name));   /* 승인대기 → 반려 → 승인 순, 같은 상태 안에서는 오래된 날짜부터 (2026-11-30 요청) */
 }
 const AP_RK={pending:0,rejected:1};
 /* 출퇴근 승인 › 공사 칸: 작업 배치처럼 「발주처 · 공장 · 공사명」으로 보이고, 글자를 치면 그 글자가 들어간 공사만 남김 (2026-11-30 요청) */
@@ -5794,7 +5794,7 @@ function aAppr(){
   <label class="f" style="grid-column:span 2;min-width:0"><span>공사</span><div style="position:relative"><input id="ap_pjq" autocomplete="off" value="${esc(f.proj?pFull(P(f.proj)):'')}" placeholder="🔍 공사명 일부 입력 (예: 연주) · 비우면 전체 공사" onfocus="this.select();apAc(this)" oninput="apAc(this)" onkeydown="apAcKey(event)" onblur="setTimeout(apAcHide,150)" style="width:100%;box-sizing:border-box;padding-right:30px;${f.proj?'border-color:#2f6fd6;font-weight:600':''}">${f.proj?`<button type="button" title="공사 선택 해제" onmousedown="event.preventDefault()" onclick="ui.f.proj='';render()" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:16px;cursor:pointer;color:#888">✕</button>`:''}<div id="ap_ac" class="acbox" style="display:none"></div></div></label>
   <label class="f"><span>소속</span><select onchange="ui.f.aff=this.value;render()"><option value="">전체 소속</option>${['고센이엔지','씨유이엔지','협력업체'].map(a=>`<option ${f.aff===a?'selected':''}>${a}</option>`).join('')}</select></label>
   <label class="f"><span>이름·전화 검색</span><input value="${esc(f.q)}" placeholder="입력 후 Enter" onchange="ui.f.q=this.value;render()"></label></div>
-  <div class="row"><span class="mute">${rs.length}건 · 공수 합계 ${fmtG(rs.reduce((a,r)=>a+totalG(r),0))}${pendIds.length?` · <b style="color:#b35c00">승인대기 ${pendIds.length}건 (맨 위)</b>`:''}</span><span class="sp"></span><button class="btn" title="기간·상태·공사·소속·검색어를 처음 상태로" onclick="apReset()">↺ 필터 초기화</button><button class="btn" onclick="aNew()">+ 기록 직접 추가</button><button class="btn ok" ${ui.sel.size?'':'disabled'} onclick="bulkApprove()">선택 ${ui.sel.size}건 일괄 승인</button></div></div>`;
+  <div class="row"><span class="mute">${rs.length}건 · 공수 합계 ${fmtG(rs.reduce((a,r)=>a+totalG(r),0))}${pendIds.length?` · <b style="color:#b35c00">승인대기 ${pendIds.length}건 (맨 위 · 오래된 날짜부터)</b>`:''}</span><span class="sp"></span><button class="btn" title="기간·상태·공사·소속·검색어를 처음 상태로" onclick="apReset()">↺ 필터 초기화</button><button class="btn" onclick="aNew()">+ 기록 직접 추가</button><button class="btn ok" ${ui.sel.size?'':'disabled'} onclick="bulkApprove()">선택 ${ui.sel.size}건 일괄 승인</button></div></div>`;
   h+=`<div class="card"><div class="tbl-wrap"><table><tr><th><input type="checkbox" ${pendIds.length&&pendIds.every(id=>ui.sel.has(id))?'checked':''} ${pendIds.length?'':'disabled'} onchange="tSelAll(this.checked)" title="승인대기 전체 선택"></th><th>일자</th><th>근로자</th><th>출근</th><th>퇴근</th><th>공사 · 작업내용</th><th>공수</th><th>상태</th><th></th></tr>`;
   if(!rs.length)h+=`<tr><td colspan="9" class="mute">조건에 맞는 기록이 없습니다.</td></tr>`;
   rs.forEach(r=>{const w=W(r.workerId);
