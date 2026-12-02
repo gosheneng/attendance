@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.02d-->
+<!DOCTYPE html><!--v:2026.12.02e-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.02d';
+const APP_VER='2026.12.02e';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -5736,8 +5736,12 @@ function carInsGo(id,act){const g=k=>{const e=document.getElementById(k);return 
   liveOnly('car_ins',{id,act,data:{co:g('ci_co'),tel:g('ci_tel'),start:g('ci_st'),end:g('ci_en'),fee:g('ci_fee').replace(/[^\d]/g,''),memo:g('ci_memo')}},null).then(r=>{if(r)cForm(id);});}
 async function carInsDel(id,i){const c=carOf(id),h=c&&(c.insHist||[])[i];if(!h)return;if(!(await confirmBox(`보험 이력 <b>${esc(h.co)} (${esc(h.start||'?')} ~ ${esc(h.end||'?')})</b>을(를) 지울까요?`,'삭제')))return cForm(id);
   liveOnly('car_ins',{id,act:'del',i},null).then(r=>{if(r)cForm(id);});}
-function cSave(id){const g=k=>document.getElementById(k).value.trim();
-  liveOnly('car_save',{id,data:{plate:g('cf_plate'),model:g('cf_model'),driver:g('cf_drv'),inspDate:g('cf_insp'),insEnd:g('cf_ins'),insCo:g('cf_insco'),insTel:g('cf_itel'),insFee:g('cf_ifee').replace(/[^\d]/g,''),insStart:g('cf_ist'),repair:document.getElementById('cf_rep').checked,active:document.getElementById('cf_act').checked,memo:g('cf_memo'),disc:{on:[...document.querySelectorAll('.cf_disc:checked')].map(e=>e.value),km:g('cf_km'),etc:g('cf_detc')}}});}
+async function cSave(id){const g=k=>document.getElementById(k).value.trim();let insFix=false;
+  {const o=id?carOf(id):null,nc=g('cf_insco'),ne=g('cf_ins');   /* 보험사를 바꾸거나 만기를 반년 넘게 늦추면: 새 가입인지 오타 수정인지 묻기 */
+    if(o&&o.insCo&&(nc!==o.insCo||(ne&&o.insEnd&&Date.parse(ne)-Date.parse(o.insEnd)>180*864e5))){
+      if(!(await confirmBox(`🛡 보험 정보가 바뀌었습니다.\n<b>${esc(o.insCo)}</b> (~${esc(o.insEnd||'?')}) → <b>${esc(nc||'-')}</b> (~${esc(ne||'?')})\n\n<b>새로 가입(갱신)</b>한 것이면 「새 가입」을 누르세요. 지난 계약은 이력에 남고, <b>${esc(o.insEnd||'만기일')}까지는 지난 보험사·긴급출동 번호가 계속 보입니다.</b>`,'새 가입 (지난 계약 보관)'))){
+        if(!(await confirmBox('잘못 적은 것을 고치는 것(오타 수정)인가요?\n지난 계약 이력 없이 그대로 고쳐 저장합니다.','오타 수정으로 저장')))return cForm(id);insFix=true;}}}
+  liveOnly('car_save',{id,data:{insFix,plate:g('cf_plate'),model:g('cf_model'),driver:g('cf_drv'),inspDate:g('cf_insp'),insEnd:g('cf_ins'),insCo:g('cf_insco'),insTel:g('cf_itel'),insFee:g('cf_ifee').replace(/[^\d]/g,''),insStart:g('cf_ist'),repair:document.getElementById('cf_rep').checked,active:document.getElementById('cf_act').checked,memo:g('cf_memo'),disc:{on:[...document.querySelectorAll('.cf_disc:checked')].map(e=>e.value),km:g('cf_km'),etc:g('cf_detc')}}});}
 async function cDel(id){const c=carOf(id);if(!(await confirmBox(`<b>${esc(carLabel(c))}</b> 차량을 삭제할까요?\n기록을 남기려면 삭제 대신 "사용 중"을 해제하세요.`,'삭제')))return;liveOnly('car_del',{id});}
 function cLog(id){const t=document.getElementById('cf_log').value.trim();if(!t){toast('내용을 입력하세요.');return;}liveOnly('car_log',{id,text:t},null).then(r=>{if(r)cForm(id);});}
 function cFileUp(id){const f=(document.getElementById('cf_file').files||[])[0];if(!f){toast('파일을 고르세요.');return;}if(f.size>8*1024*1024){toast('8MB 이하 파일만 올릴 수 있습니다.');return;}
