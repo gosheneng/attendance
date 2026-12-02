@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.03a-->
+<!DOCTYPE html><!--v:2026.12.03b-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2804,7 +2804,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.03a';
+const APP_VER='2026.12.03b';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3921,7 +3921,7 @@ function rosterCard(r,opt){opt=opt||{};const p=P(r.projectId)||{name:r.projectId
 /* ---------- 작업 배치 › 교육필증 출력: 투입인원 전원 기초안전교육 + 역할별 필증 (인사·노무 › 자격·교육·검진에 올린 이미지) ---------- */
 const RC_Q={안전:'안전',신호:'신호',화기:'화기',밀폐:'밀폐'};
 const RC_COLS=[['기초','기초'],['화기','화기'],['신호','신호'],['안전','안전'],['크레인','크레인'],['비계','비계'],['밀폐','밀폐감시'],['건설기초','건설업 기초안전보건교육 이수증']];
-function extFind(m){const L=(S.extppl||[]).filter(x=>x.name===String(m.name||'').trim());return L.length>1?(L.find(x=>m.co&&x.partner===m.co)||L[0]):L[0]||null;}
+function extFind(m){const nm=String(m.name||'').trim(),L=(S.extppl||[]).filter(x=>String(x.name||'').trim()===nm);return L.length>1?(L.find(x=>m.co&&x.partner===m.co)||L[0]):L[0]||null;}
 function rCertList(r){return r.members.map(m=>{const w=m.wid?W(m.wid):(m.ext?extFind(m):null),need=['기초'];[m.role,m.also].forEach(ro=>{const q=RC_Q[ro];if(q&&need.indexOf(q)<0)need.push(q);});
   const ks=RC_COLS.map(([q])=>({q,need:need.indexOf(q)>=0,has:!!(w&&w.qualFile&&w.qualFile[q]&&w.qualFile[q].id),exp:w&&w.qualExp?w.qualExp[q]||'':''})).filter(k=>k.need||k.has);
   return {m,w,ks};});}
@@ -3965,7 +3965,8 @@ function rcDlgSel(){const o={};[...document.querySelectorAll('.rc_ck:checked')].
    열 너비 30.625 ≈ 57.9mm, 행 높이 114.95pt ≈ 40.55mm, 제목 행 40.5pt ≈ 14.3mm, 바깥 굵은 선·안쪽 가는 선. 사람마다 기초안전교육 → 역할별 필증 순서 */
 const RCF={cw:57.9,rh:40.55,th:14.3,cols:3,rows:6};
 async function rcDraw(r,sel){const p=P(r.projectId)||{},seen={},bad=[],cells=[];
-  r.members.forEach(m=>{if(m.wid&&sel[m.wid]&&!seen[m.wid]){seen[m.wid]=1;RC_COLS.map(c=>c[0]).filter(q=>sel[m.wid].indexOf(q)>=0).forEach(q=>cells.push({w:W(m.wid),q}));}});
+  r.members.forEach(m=>{const k=m.wid||(m.ext&&(extFind(m)||{}).id)||'';   /* 외부 인원은 자격·교육·검진 › 외부 인원과 이름으로 연결 (2026-12-03 수정: 외부 인원 필증이 출력에서 빠지던 문제) */
+    if(k&&sel[k]&&!seen[k]){seen[k]=1;RC_COLS.map(c=>c[0]).filter(q=>sel[k].indexOf(q)>=0).forEach(q=>cells.push({w:W(k),q}));}});
   if(!cells.length)return [];const imgs=[];
   for(const c of cells){try{const im=await rcImg(c.w.id,c.q);if(im)imgs.push(im);else bad.push(c.w.name+' '+QNAME[c.q]);}catch(e){bad.push(c.w.name+' '+QNAME[c.q]);}}
   const per=RCF.cols*RCF.rows,np=Math.max(1,Math.ceil(imgs.length/per)),PW=210,PH=297,Z=Math.min((PW-8)/(RCF.cw*RCF.cols),(PH-10)/(RCF.th+RCF.rh*RCF.rows)) /* 여백 안에 꽉 차게 */,M=6*Z /* px/mm */,Wm=RCF.cw*RCF.cols,Hm=RCF.th+RCF.rh*RCF.rows,out=[],ox=(4+(PW-8-Wm*Z)/2)/Z,oy=(6+(PH-10-Hm*Z)/2)/Z;   /* A4 한 장 전체를 그림 (엑셀 인쇄: 가로·세로 가운데) */
