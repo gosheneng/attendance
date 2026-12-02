@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.02t-->
+<!DOCTYPE html><!--v:2026.12.02u-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.02t';
+const APP_VER='2026.12.02u';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -2815,7 +2815,7 @@ function vLogin(){
   ${(()=>{const e=brEnv();return e.good?'':`<div class="${e.inapp?'badbox':'warnbox'}" style="margin:10px 0">⚠ ${e.inapp?'앱 안의 브라우저(카카오톡 등)로 열려 있습니다. ⋮ 메뉴 → 「다른 브라우저로 열기」로 ':'이 사이트는 '}<b>${e.ios?'아이폰은 사파리':'안드로이드는 크롬'}</b>${e.inapp?'에서 여세요.':'에서 써야 위치·알림이 제대로 됩니다.'} <button class="linkbtn" onclick="appGuideModal()">설치 방법 보기</button></div>`;})()}
   <label class="f"><span>연락처 (휴대폰 번호 = 아이디, 숫자만)</span><input id="lg_phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01012345678" oninput="this.value=this.value.replace(/\\D/g,'')"></label>
   <label class="f"><span>비밀번호</span><input id="lg_pw" type="password" maxlength="20" placeholder="처음 로그인이면 비워 두고 로그인을 누르세요" onkeydown="if(event.key==='Enter')doLogin()"></label>
-  <label class="row" style="margin-bottom:12px"><input type="checkbox" id="lg_keep" checked> 이 휴대폰에서 로그인 유지 (QR 촬영 시 바로 출퇴근)</label>
+  <label class="row" style="margin-bottom:12px"><input type="checkbox" id="lg_keep"> 이 휴대폰에서 로그인 유지 <span class="mute" style="font-size:12px">(본인 휴대폰만 체크 · QR 촬영 시 바로 출퇴근 · 공용 PC는 체크하지 마세요)</span></label>
   <button type="button" class="btn pri" style="width:100%;padding:12px;touch-action:manipulation" onclick="doLogin()">로그인</button>
   <div class="row" style="margin-top:12px;justify-content:center"><span class="mute">처음 사용하시나요?</span><button class="btn" onclick="ses.signup=true;render()">가입 신청</button></div></div>${inAppBox()}
   ${qr||LIVE?'':`<div class="card"><h3>📷 QR 촬영 체험 (데모)</h3><p class="mute">실제로는 휴게쉼터의 QR을 휴대폰 카메라로 촬영하면 이 화면이 열립니다. 아래에서 촬영할 QR 장소를 고르세요.</p>${qrDemoBtns()}</div>`}
