@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.02v-->
+<!DOCTYPE html><!--v:2026.12.02w-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -86,6 +86,7 @@ th{background:#f7f9fb;font-weight:500;color:var(--mute);white-space:nowrap}
 .rf-x{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .rf-x>input,.rf-x>select,.rf-x>.btn{width:100%;min-width:0;margin:0}
 .rf-sub{font-size:13px;color:var(--mute);margin:12px 0 0}
+.mhcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.mhc{min-height:58px;border:1px solid var(--line);border-radius:6px;padding:3px 4px;cursor:pointer;background:#fff;min-width:0;overflow:hidden}.mhc:hover{background:#f6f9ff}.mhc.off{background:transparent;border:0;cursor:default}.mhc.fut{background:#fafafa;cursor:default;opacity:.6}.mhc.tdy{border:2px solid var(--pri)}.mhc.tsel{background:#fff6d6;border-color:#d9a441}.mhg{font-size:13px;font-weight:700;margin-top:2px;white-space:nowrap}.mhd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;vertical-align:middle}.mhl{font-size:11px;background:#efe7fb;color:#5b2d9c;border-radius:4px;padding:0 3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mhl.tlp{border:1px dashed #8e5cc8}
 .myhist td,.myhist th{padding:8px 5px;vertical-align:middle}.myhist td:nth-child(3){min-width:70px}
 .rchip button{border:none;background:none;color:var(--bad);cursor:pointer;padding:0 0 0 4px;font-size:12px}
 .reply{background:#f6f8fa;border-left:3px solid var(--pri2);padding:6px 10px;margin-top:6px;border-radius:4px;font-size:14px}
@@ -2800,7 +2801,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.02v';
+const APP_VER='2026.12.02w';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3314,11 +3315,35 @@ function vMyHist(me){
   const mon=today().slice(0,7);const mr=rs.filter(r=>r.date.startsWith(mon));
   const ap=mr.filter(r=>r.status==='approved').reduce((a,r)=>a+totalG(r),0),pe=mr.filter(r=>r.status==='pending').reduce((a,r)=>a+totalG(r),0);
   let h=`<div class="kpi"><div class="k"><span>이번 달 승인 공수</span><b>${fmtG(ap)}</b></div><div class="k"><span>승인 대기 공수</span><b>${fmtG(pe)}</b></div><div class="k"><span>이번 달 근무일</span><b>${mr.filter(r=>r.checkIn).length}일</b></div>${(()=>{if(!Number(me.rate)&&!(me.rateHist||[]).length)return '';const am=st=>Math.round(mr.filter(r=>st.indexOf(r.status)>=0).reduce((a,r)=>a+totalG(r)*rateOnC(me,r.date),0));const A=am(['approved']),B=am(['approved','pending']);return `<div class="k" style="border-color:#cfe6df;background:#f3faf7"><span>이번 달 예상 금액 (세전)</span><b style="color:var(--pri2)">${won(A)}<small>원</small></b>${pe?`<div class="kfull">승인 대기 포함 시 ${won(B)}원</div>`:''}</div>`;})()}</div>${Number(me.rate)||(me.rateHist||[]).length?`<p class="mute" style="font-size:12px;margin:-6px 2px 12px">※ 예상 금액은 승인된 공수로 계산한 금액입니다. 세금·4대보험을 빼기 전 금액이라 실제 받는 금액과 다릅니다. 실제 금액은 「내 서류 › 급여명세서」를 확인하세요.</p>`:''}`;
+  const vw=ui.mhView||'cal';
+  h+=`<div class="row" style="gap:6px;margin:6px 0"><button class="btn sm${vw==='cal'?' pri':''}" onclick="ui.mhView='cal';render()">📅 달력</button><button class="btn sm${vw==='list'?' pri':''}" onclick="ui.mhView='list';render()">📋 목록</button></div>`;
+  if(vw==='cal')return h+mhCal(me,rs);
   h+=`<div class="card" style="padding:10px"><div class="tbl-wrap"><table class="myhist"><tr><th>일자</th><th>출퇴근</th><th>공사</th><th>공수</th><th>상태</th><th></th></tr>`;
   if(!rs.length)h+=`<tr><td colspan="6" class="mute">기록이 없습니다.</td></tr>`;
   rs.forEach(r=>{h+=`<tr><td style="white-space:nowrap">${fmtDayS(r.date)}</td><td style="white-space:nowrap;font-size:13px">${r.checkIn?r.checkIn.time:'-'}<br>${r.checkOut?r.checkOut.time:'-'}</td><td>${[...new Set(r.entries.map(e=>pname(e.projectId)))].map(esc).join('<br>')||'-'}</td><td>${fmtG(totalG(r))}</td><td>${statusChip(r.status)}</td><td><div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm" onclick="openMine('${r.id}')">${editable(r)?'수정':'보기'}</button>${myDelOk(r)?`<button class="btn sm bad" onclick="delMine('${r.id}')">삭제</button>`:''}</div></td></tr>`;});
   return h+'</table></div></div>';
 }
+/* 내 근무기록 달력 (2026-12-02 요청): 날짜를 누르면 그날 기록 보기·수정·삭제, 기록 없는 지난 날(14일 이내)은 바로 작성 */
+const MH_DOT={approved:'#1e8e4a',pending:'#2f6fd6',draft:'#8a94a3',rejected:'#c0392b'};
+function mhCal(me,rs){const td=today(),mon=ui.mhMon||td.slice(0,7),[Y,M]=mon.split('-').map(Number),first=new Date(Y,M-1,1),nd=new Date(Y,M,0).getDate(),pad=first.getDay();
+  const by={};rs.forEach(r=>{(by[r.date]=by[r.date]||[]).push(r);});
+  const lvOf=ds=>(S.leaves||[]).filter(l=>l.workerId===me.id&&(l.status==='approved'||l.status==='pending')&&l.start<=ds&&(l.end||l.start)>=ds);
+  const mr=rs.filter(r=>r.date.startsWith(mon)),sumA=mr.filter(r=>r.status==='approved').reduce((a,r)=>a+totalG(r),0),sumP=mr.filter(r=>r.status==='pending').reduce((a,r)=>a+totalG(r),0);
+  const mv=n=>{const d=new Date(Y,M-1+n,1);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);};
+  let g=`<div class="card" style="padding:10px"><div class="row" style="gap:6px;align-items:center"><button class="btn sm" onclick="ui.mhMon='${mv(-1)}';ui.mhSel='';render()">◀</button><b style="font-size:16px">${Y}년 ${M}월</b><button class="btn sm" onclick="ui.mhMon='${mv(1)}';ui.mhSel='';render()" ${mon>=td.slice(0,7)?'disabled':''}>▶</button>${mon!==td.slice(0,7)?`<button class="btn sm" onclick="ui.mhMon='';ui.mhSel='';render()">이번 달</button>`:''}<span class="sp"></span><span class="mute" style="font-size:12.5px">승인 <b>${fmtG(sumA)}</b> · 대기 <b>${fmtG(sumP)}</b></span></div>
+  <div class="mhcal" style="margin-top:8px">${WEEK.map((w,i)=>`<div class="tdh" style="color:${i===0?'#c0392b':i===6?'#2f6fd6':'inherit'}">${w}</div>`).join('')}`;
+  for(let i=0;i<pad;i++)g+='<div class="mhc off"></div>';
+  for(let d=1;d<=nd;d++){const ds=mon+'-'+('0'+d).slice(-2),wd=(pad+d-1)%7,R=by[ds]||[],L=lvOf(ds),fut=ds>td;
+    const st=R.length?(R.some(r=>r.status==='rejected')?'rejected':R.some(r=>r.status==='draft')?'draft':R.some(r=>r.status==='pending')?'pending':'approved'):'';
+    g+=`<div class="mhc${ds===td?' tdy':''}${ds===ui.mhSel?' tsel':''}${fut?' fut':''}" onclick="mhPick('${ds}')"><div class="tdn" style="color:${wd===0?'#c0392b':wd===6?'#2f6fd6':'inherit'}">${d}</div>${R.length?`<div class="mhg"><span class="mhd" style="background:${MH_DOT[st]}"></span>${fmtG(R.reduce((a,r)=>a+totalG(r),0))}</div>`:''}${L.map(l=>`<div class="mhl${l.status==='pending'?' tlp':''}">🌴 ${esc(l.kind)}</div>`).join('')}</div>`;}
+  g+=`</div><div class="mute" style="font-size:12px;margin-top:6px">${Object.keys(MH_DOT).map(k=>`<span style="white-space:nowrap;margin-right:8px"><span class="mhd" style="background:${MH_DOT[k]}"></span>${STATUS[k]}</span>`).join('')} · 숫자는 공수 · 날짜를 누르면 기록을 보고 고칠 수 있습니다.</div></div>`;
+  const sel=ui.mhSel&&ui.mhSel.startsWith(mon)?ui.mhSel:'';
+  if(sel){const R=by[sel]||[];g+=`<div class="card" id="mh_sel" style="padding:10px 12px"><div class="row"><b>${fmtDay(sel)}</b><span class="sp"></span><button class="btn sm" onclick="ui.mhSel='';render()">닫기</button></div>${R.map(r=>`<div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px"><div class="row" style="gap:6px;flex-wrap:wrap">${statusChip(r.status)}<b>${fmtG(totalG(r))}공수</b><span class="mute" style="font-size:13px">출근 ${r.checkIn?esc(r.checkIn.time):'-'} · 퇴근 ${r.checkOut?esc(r.checkOut.time):'-'}</span></div><div style="font-size:13.5px;margin-top:4px">${[...new Set(r.entries.map(e=>pname(e.projectId)))].map(esc).join(', ')||'<span class="mute">공사 없음</span>'}</div>${r.status==='rejected'&&r.rejectReason?`<div style="color:var(--bad);font-size:13px;margin-top:4px">반려 사유: ${esc(r.rejectReason)}</div>`:''}<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm pri" onclick="openMine('${r.id}')">${editable(r)?'수정':'자세히 보기'}</button>${myDelOk(r)?`<button class="btn sm bad" onclick="delMine('${r.id}')">삭제</button>`:''}</div></div>`).join('')}</div>`;}
+  return g;}
+function mhPick(ds){const td=today();if(ds>td)return;const R=S.records.filter(r=>r.workerId===ses.uid&&r.date===ds);
+  if(R.length){ui.mhSel=ui.mhSel===ds?'':ds;ui.mhMon=ds.slice(0,7);render();setTimeout(()=>{const e=document.getElementById('mh_sel');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'nearest'});},50);return;}
+  if(ds<daysAgo(14)){toast('최근 14일 이내 날짜만 새로 입력할 수 있습니다. 그 전 기록은 관리자에게 요청하세요.');return;}
+  pickDay(ds);}
 /* 본인 삭제: 작성중·반려 + 직접 입력한 기록만 (QR·버튼 출퇴근은 관리자만) */
 function myDelOk(r){if(!r||!(r.status==='draft'||r.status==='rejected'))return false;const real=c=>c&&c.method!=='manual'&&c.method!=='admin'&&(c.via==='qr'||c.via==='button'||c.lat!=null);return !real(r.checkIn)&&!real(r.checkOut);}
 async function delMine(id){const r=S.records.find(x=>x.id===id);if(!r||!myDelOk(r))return;if(!(await confirmBox(`<b>${fmtDay(r.date)}</b> 근무기록(${fmtG(totalG(r))}공수)을 삭제할까요?\n\n지운 기록은 되돌릴 수 없고, 삭제한 사실은 관리자 변경 이력에 남습니다.`,'삭제')))return;
@@ -7195,9 +7220,10 @@ function aSpotSave(id){const g=k=>document.getElementById(k).value.trim();const 
   save();closeModal();render();toast('저장했습니다.');}
 
 /* ---------- 연차 관리 ---------- */
-const LV_KINDS=['연차','반차','경조휴가','공가','대체휴무','병가','기타'];   /* 경조휴가·공가·대체휴무 추가 (2026-11-27 요청) — 연차에서 빼지 않음 */
+const LV_KINDS=['연차','반차','여름휴가','경조휴가','공가','대체휴무','병가','기타'];   /* 여름휴가 추가 (2026-12-02 요청, 연차와 별도 — 차감 안 함) */
+/* 경조휴가·공가·대체휴무 추가 (2026-11-27 요청) — 연차에서 빼지 않음 */
 const LV_ADMIN_KINDS=LV_KINDS.concat(['기존사용(이관)','발생조정']);
-const LV_NODED=['병가','경조휴가','공가','대체휴무'],LV_SPEC=['경조휴가','공가','대체휴무'];
+const LV_NODED=['병가','여름휴가','경조휴가','공가','대체휴무'],LV_SPEC=['여름휴가','경조휴가','공가','대체휴무'];
 const LSTATUS={pending:'승인대기',approved:'승인',rejected:'반려',cancelled:'취소'};
 const LSTCLS={pending:'st-pend',approved:'st-ok',rejected:'st-bad',cancelled:'st-draft'};
 const lvChip=s=>`<span class="chip ${LSTCLS[s]}">${LSTATUS[s]}</span>`;
@@ -7291,7 +7317,7 @@ function vMyLeave(me){
   const L=leaveSum(me,today(),S.leaves);
   let h='';
   if(!L)return '<div class="card"><p class="mute">입사일이 등록되지 않아 연차를 계산할 수 없습니다. 관리자에게 문의하세요.</p></div>';
-  h+=`<div class="kpi"><div class="k"><span>잔여 연차</span><b style="color:var(--pri)">${fmtD(L.remain)}일</b></div><div class="k"><span>발생</span><b>${fmtD(L.accr)}일</b></div><div class="k"><span>사용</span><b>${fmtD(L.used)}일</b></div><div class="k"><span>승인 대기</span><b>${fmtD(L.pend)}일</b></div><div class="k"><span>병가 <small class="mute">(연차와 별도)</small></span><b>${fmtD(L.sick)}일${L.sickPend?` <small class="mute">+대기 ${fmtD(L.sickPend)}</small>`:''}</b></div><div class="k"><span>경조·공가·대체 <small class="mute">(연차와 별도)</small></span><b>${fmtD(L.spec)}일${L.specPend?` <small class="mute">+대기 ${fmtD(L.specPend)}</small>`:''}</b></div></div>
+  h+=`<div class="kpi"><div class="k"><span>잔여 연차</span><b style="color:var(--pri)">${fmtD(L.remain)}일</b></div><div class="k"><span>발생</span><b>${fmtD(L.accr)}일</b></div><div class="k"><span>사용</span><b>${fmtD(L.used)}일</b></div><div class="k"><span>승인 대기</span><b>${fmtD(L.pend)}일</b></div><div class="k"><span>병가 <small class="mute">(연차와 별도)</small></span><b>${fmtD(L.sick)}일${L.sickPend?` <small class="mute">+대기 ${fmtD(L.sickPend)}</small>`:''}</b></div><div class="k"><span>경조·공가·대체·여름 <small class="mute">(연차와 별도)</small></span><b>${fmtD(L.spec)}일${L.specPend?` <small class="mute">+대기 ${fmtD(L.specPend)}</small>`:''}</b></div></div>
   <p class="mute" style="margin-top:-6px">연차 기간 ${L.start} ~ ${ymdAdd(L.end,0,0,-1)} · ${L.n===0?'입사 1년 미만 (1개월 개근마다 1일 발생, 최대 11일)':'근속 '+L.n+'년차'}${L.adj?` · 조정 ${L.adj>0?'+':''}${fmtD(L.adj)}일 포함`:''}</p>`;
   const t=today();
   h+=`<div class="card"><h3>연차 사용 신청</h3>
@@ -7301,7 +7327,7 @@ function vMyLeave(me){
   <label class="f" id="lv_ew"><span>사용 종료일</span><input id="lv_e" type="date" value="${t}" onchange="lvCalc()"></label></div>
   ${halfBox('lv',{kind:'연차'})}
   <label class="f"><span>휴가 사유 (선택)</span><input id="lv_reason" maxlength="200"></label>
-  <p class="mute" style="margin-top:0">사용일수는 토·일을 빼고 계산합니다. 공휴일이 끼어 있으면 직접 고쳐 주세요. 반차는 0.5일이며, 기타는 연차에서 차감됩니다. 병가·경조휴가·공가(예비군·민방위 등)·대체휴무는 연차에서 빼지 않고 따로 집계합니다.</p>
+  <p class="mute" style="margin-top:0">사용일수는 토·일을 빼고 계산합니다. 공휴일이 끼어 있으면 직접 고쳐 주세요. 반차는 0.5일이며, 기타는 연차에서 차감됩니다. 병가·여름휴가·경조휴가·공가(예비군·민방위 등)·대체휴무는 연차에서 빼지 않고 따로 집계합니다.</p>
   <div class="row"><span class="sp"></span><button class="btn pri" onclick="lvApply()">신청하기</button></div></div>`;
   h+=leaveCalCard();
   const mine=(S.leaves||[]).filter(l=>l.workerId===me.id).sort((a,b)=>b.start.localeCompare(a.start));
@@ -7435,6 +7461,9 @@ window.addEventListener('load',()=>{if(location.hash==='#privacy')setTimeout(()=
 let LANG_SAVED=(()=>{try{return !!localStorage.getItem(LANG_KEY);}catch(e){return false;}})();   /* 관리자 화면 영어는 직접 고른 경우에만 */
 /* [한국어, 베트남어, 영어] */
 const I18=[
+["📅 달력", "📅 Lịch", "📅 Calendar"],["📋 목록", "📋 Danh sách", "📋 List"],["이번 달", "Tháng này", "This month"],["자세히 보기", "Xem chi tiết", "View details"],["공사 없음", "Không có công trình", "No project"],
+["· 숫자는 공수 · 날짜를 누르면 기록을 보고 고칠 수 있습니다.", "· Số là công · Bấm vào ngày để xem và sửa bản ghi.", "· Numbers are work units · Tap a date to view or edit the record."],
+["최근 14일 이내 날짜만 새로 입력할 수 있습니다. 그 전 기록은 관리자에게 요청하세요.", "Chỉ nhập mới được trong 14 ngày gần đây. Ngày trước đó, hãy nhờ quản lý.", "You can only add records for the last 14 days. For earlier dates, ask a manager."],
 ["세부 내역", "Chi tiết", "Details"],["계산 방법", "Cách tính", "Calculation"],["지급액 계", "Tổng thu nhập", "Total pay"],["공제액 계", "Tổng khấu trừ", "Total deductions"],["실수령액(원)", "Thực nhận (KRW)", "Net pay (KRW)"],["임금 항목", "Khoản lương", "Pay item"],["지급 금액", "Số tiền", "Amount"],["공제 항목", "Khoản khấu trừ", "Deduction"],["공제 금액", "Số tiền", "Amount"],["구분", "Hạng mục", "Item"],["산출식 또는 산출방법", "Công thức tính", "Formula"],["📄 원본 PDF", "📄 Bản gốc PDF", "📄 Original PDF"],["성명", "Họ tên", "Name"],["부서", "Bộ phận", "Department"],["직위", "Chức vụ", "Position"],["입사일", "Ngày vào làm", "Hire date"],["지 급", "Thu nhập", "Pay"],["공 제", "Khấu trừ", "Deductions"],["세무사무소에서 작성한 급여 지급명세서입니다. 궁금한 점은 관리자에게 문의하세요.", "Phiếu lương do văn phòng thuế lập. Nếu có thắc mắc, hãy hỏi quản lý.", "Payslip prepared by the tax office. Ask your manager if you have questions."],["테스트", "Thử", "Test"],["휴대폰 알림을 켰습니다. 「테스트」 버튼으로 확인해 보세요.", "Đã bật thông báo. Hãy thử bằng nút \"Thử\".", "Notifications are on. Try the \"Test\" button."],["테스트 알림을 보내지 못했습니다", "Không gửi được thông báo thử", "Could not send the test notification"],
 ["「다친 곳 없이 마쳤습니다」에 체크해야 퇴근됩니다. 다쳤으면 관리자에게 연락하세요.", "Phải đánh dấu \"không bị thương\" mới chấm công ra được. Nếu bị thương, hãy liên hệ quản lý.", "You must tick \"no injuries\" to clock out. If you are injured, contact your manager."],["체크해야 퇴근됩니다. 다친 곳이 있으면 관리자에게 바로 연락하세요. (관리자가 대신 퇴근 처리합니다)", "Phải đánh dấu mới chấm công ra được. Nếu bị thương, hãy liên hệ ngay với quản lý. (Quản lý sẽ chấm công ra giúp bạn)", "You must tick this to clock out. If you are injured, contact your manager right away. (Your manager will clock you out.)"],["「✅ 오늘 다친 곳 없이 안전하게 작업을 마쳤습니다」에 체크해야 퇴근됩니다. 다친 곳이 있으면 관리자에게 바로 연락하세요. (관리자가 대신 퇴근 처리합니다)", "Phải đánh dấu \"✅ Hôm nay tôi đã làm việc an toàn\" mới chấm công ra được. Nếu bị thương, hãy liên hệ ngay với quản lý. (Quản lý sẽ chấm công ra giúp bạn)", "You must tick \"✅ I finished today's work safely\" to clock out. If you are injured, contact your manager right away. (Your manager will clock you out.)"],
 ["✅ 오늘 다친 곳 없이 안전하게 작업을 마쳤습니다", "✅ Hôm nay tôi đã làm việc an toàn, không bị thương", "✅ I finished today's work safely with no injuries"],["다친 곳이 있으면 관리자에게 바로 연락하세요.", "Nếu bị thương, hãy liên hệ ngay với quản lý.", "If you are injured, contact your manager right away."],["다친 곳 없이 마쳤으면 「✅ 오늘 다친 곳 없이 안전하게 작업을 마쳤습니다」에 체크합니다. 다친 곳이 있으면 관리자에게 바로 연락하세요.", "Nếu không bị thương, hãy đánh dấu \"✅ Hôm nay tôi đã làm việc an toàn\". Nếu bị thương, hãy liên hệ ngay với quản lý.", "If you were not injured, tick \"✅ I finished today's work safely\". If you are injured, contact your manager right away."],
@@ -7579,7 +7608,7 @@ const I18=[
 ['오전 / 오후','Sáng / Chiều','AM / PM'],
 ['반차 시간','Giờ nghỉ nửa ngày','Half-day hours'],
 ['공사 선택','Chọn công trình','Select project'],
-['병가','Nghỉ ốm','Sick leave'],['경조휴가','Nghỉ hiếu hỷ','Family event leave'],['공가','Nghỉ công vụ (dự bị quân…)','Official leave (reserve training etc.)'],['대체휴무','Nghỉ bù','Compensatory day off'],['경조·공가·대체','Hiếu hỷ·công vụ·nghỉ bù','Family·official·comp.'],
+['병가','Nghỉ ốm','Sick leave'],['경조휴가','Nghỉ hiếu hỷ','Family event leave'],['공가','Nghỉ công vụ (dự bị quân…)','Official leave (reserve training etc.)'],['대체휴무','Nghỉ bù','Compensatory day off'],['여름휴가','Nghỉ hè','Summer vacation'],['경조·공가·대체·여름','Hiếu hỷ·công vụ·nghỉ bù·nghỉ hè','Family·official·comp.·summer'],
 ['기타','Khác','Other'],
 ['기존사용(이관)','Đã dùng trước (chuyển sổ)','Previously used (migrated)'],
 ['발생조정','Điều chỉnh','Adjustment'],
@@ -7587,7 +7616,7 @@ const I18=[
 ['사용 시작일','Ngày bắt đầu','Start date'],
 ['사용 종료일','Ngày kết thúc','End date'],
 ['휴가 사유 (선택)','Lý do (không bắt buộc)','Reason (optional)'],
-['사용일수는 토·일을 빼고 계산합니다. 공휴일이 끼어 있으면 직접 고쳐 주세요. 반차는 0.5일이며, 기타는 연차에서 차감됩니다. 병가·경조휴가·공가(예비군·민방위 등)·대체휴무는 연차에서 빼지 않고 따로 집계합니다.','Số ngày không tính thứ Bảy, Chủ nhật. Nếu có ngày lễ hãy tự sửa. Nghỉ nửa ngày = 0,5 ngày; loại khác trừ vào phép năm; nghỉ ốm, hiếu hỷ, công vụ, nghỉ bù được tính riêng, không trừ phép năm.','Weekends are excluded. Adjust manually for public holidays. Half day = 0.5; other leave is deducted from annual leave; sick, family event, official and compensatory leave are counted separately.'],
+['사용일수는 토·일을 빼고 계산합니다. 공휴일이 끼어 있으면 직접 고쳐 주세요. 반차는 0.5일이며, 기타는 연차에서 차감됩니다. 병가·여름휴가·경조휴가·공가(예비군·민방위 등)·대체휴무는 연차에서 빼지 않고 따로 집계합니다.','Số ngày không tính thứ Bảy, Chủ nhật. Nếu có ngày lễ hãy tự sửa. Nghỉ nửa ngày = 0,5 ngày; loại khác trừ vào phép năm; nghỉ ốm, nghỉ hè, hiếu hỷ, công vụ, nghỉ bù được tính riêng, không trừ phép năm.','Weekends are excluded. Adjust manually for public holidays. Half day = 0.5; other leave is deducted from annual leave; sick, summer, family event, official and compensatory leave are counted separately.'],
 ['신청하기','Gửi đơn','Submit request'],
 ['신청','Gửi','Submit'],
 ['내 연차 신청 내역','Đơn nghỉ phép của tôi','My leave requests'],
