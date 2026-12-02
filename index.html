@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.03b-->
+<!DOCTYPE html><!--v:2026.12.03c-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2804,7 +2804,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.03b';
+const APP_VER='2026.12.03c';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3921,7 +3921,9 @@ function rosterCard(r,opt){opt=opt||{};const p=P(r.projectId)||{name:r.projectId
 /* ---------- 작업 배치 › 교육필증 출력: 투입인원 전원 기초안전교육 + 역할별 필증 (인사·노무 › 자격·교육·검진에 올린 이미지) ---------- */
 const RC_Q={안전:'안전',신호:'신호',화기:'화기',밀폐:'밀폐'};
 const RC_COLS=[['기초','기초'],['화기','화기'],['신호','신호'],['안전','안전'],['크레인','크레인'],['비계','비계'],['밀폐','밀폐감시'],['건설기초','건설업 기초안전보건교육 이수증']];
-function extFind(m){const nm=String(m.name||'').trim(),L=(S.extppl||[]).filter(x=>String(x.name||'').trim()===nm);return L.length>1?(L.find(x=>m.co&&x.partner===m.co)||L[0]):L[0]||null;}
+function extFind(m){const nm=String(m.name||'').trim();let L=(S.extppl||[]).filter(x=>String(x.name||'').trim()===nm);
+  if(!L.length){const C=(S.extppl||[]).filter(x=>String(x.name||'').trim().replace(/(\d{4}|[A-Z])$/,'')===nm);   /* 동명이인(이름+번호 뒤 4자리): 하나뿐이거나 업체가 맞을 때만 */
+    const byCo=m.co?C.filter(x=>x.partner===m.co):[];L=C.length===1?C:byCo.length===1?byCo:[];}return L.length>1?(L.find(x=>m.co&&x.partner===m.co)||L[0]):L[0]||null;}
 function rCertList(r){return r.members.map(m=>{const w=m.wid?W(m.wid):(m.ext?extFind(m):null),need=['기초'];[m.role,m.also].forEach(ro=>{const q=RC_Q[ro];if(q&&need.indexOf(q)<0)need.push(q);});
   const ks=RC_COLS.map(([q])=>({q,need:need.indexOf(q)>=0,has:!!(w&&w.qualFile&&w.qualFile[q]&&w.qualFile[q].id),exp:w&&w.qualExp?w.qualExp[q]||'':''})).filter(k=>k.need||k.has);
   return {m,w,ks};});}
@@ -3994,7 +3996,7 @@ async function rCertPv(id){const r=(S.rosters||[]).find(x=>x.id===id);if(!r)retu
   const L=await rcBuild([{r,sel}]);ui._rcL=L;const b=document.getElementById('rc_pv');if(b)b.innerHTML=rcPvHtml(L);const pb=document.getElementById('rc_pb');if(pb)pb.disabled=!L.length;}
 async function rCertGroup(id){if(!ui._rcL||!ui._rcL.length)await rCertPv(id);if(ui._rcL&&ui._rcL.length)rcPrint(ui._rcL);}
 /* 여러 카드 일괄: 카드마다 기본 선택(기초 + 역할별) */
-function rcPick(id,on){ui.rcSel=ui.rcSel||{};if(on)ui.rcSel[id]=1;else delete ui.rcSel[id];const n=Object.keys(ui.rcSel).length,e=document.getElementById('rc_bn');if(e)e.textContent=n;}
+function rcPick(id,on){ui.rcSel=ui.rcSel||{};if(on)ui.rcSel[id]=1;else delete ui.rcSel[id];const n=Object.keys(ui.rcSel).length;['rc_bn','rc_bn2'].forEach(k=>{const e=document.getElementById(k);if(e)e.textContent=n;});}
 function rcPickAll(d,on){ui.rcSel={};if(on)rostersOn(d).forEach(r=>ui.rcSel[r.id]=1);render();}
 async function rCertBatch(d){const ids=Object.keys(ui.rcSel||{}).filter(id=>rostersOn(d).some(r=>r.id===id));if(!ids.length){toast('카드를 먼저 체크하세요.');return;}if(!LIVE){toast('시제품에서는 필증 이미지를 불러올 수 없습니다.');return;}
   const items=ids.map(id=>{const r=rostersOn(d).find(x=>x.id===id);return {r,sel:rcDefSel(r)};}).filter(it=>Object.keys(it.sel).length);
@@ -4048,7 +4050,7 @@ function aRoster(){const t=today();const d=ui.rDate||nextWork(t);ui.rDate=d;cons
   const isLv=w=>typeof leaveOn==='function'&&leaveOn(w.id,d);
   const sel=ui.rSel;const tgt=k=>sel&&(k==='any'||sel.k===k)?' target':'';
   let h=`<div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">작업 배치</h3><button class="btn sm" onclick="ui.rDate=addDaysC('${d}',-1);ui.rSel=null;render()">◀</button><input type="date" value="${d}" style="width:auto" onchange="ui.rDate=this.value;ui.rSel=null;render()"><button class="btn sm" onclick="ui.rDate=addDaysC('${d}',1);ui.rSel=null;render()">▶</button><span class="sp"></span>
-  ${rs.some(r=>r.status==='임시')?`<button class="btn ok" onclick="rPublish('${d}')">임시 ${rs.filter(r=>r.status==='임시').length}건 모두 공개</button>`:''}${rs.length?`<span class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" onclick="rcPickAll('${d}',${rs.every(r=>(ui.rcSel||{})[r.id])?0:1})">${rs.every(r=>(ui.rcSel||{})[r.id])?'☑ 선택 해제':'☐ 카드 전체 선택'}</button><button class="btn" onclick="rCertBatch('${d}')">🪪 선택 카드 교육필증 (<span id="rc_bn">${rs.filter(r=>(ui.rcSel||{})[r.id]).length}</span>)</button></span>`:''}<button class="btn" onclick="rCopy('${d}')">이전 명단 복사</button><button class="btn pri" onclick="rForm('','${d}')">+ 공사 투입 추가</button></div>
+  ${rs.some(r=>r.status==='임시')?`<button class="btn ok" onclick="rPublish('${d}')">임시 ${rs.filter(r=>r.status==='임시').length}건 모두 공개</button>`:''}${rs.length?`<span class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" onclick="rcPickAll('${d}',${rs.every(r=>(ui.rcSel||{})[r.id])?0:1})">${rs.every(r=>(ui.rcSel||{})[r.id])?'☑ 선택 해제':'☐ 카드 전체 선택'}</button><button class="btn" onclick="rCertBatch('${d}')">🪪 선택 카드 교육필증 (<span id="rc_bn">${rs.filter(r=>(ui.rcSel||{})[r.id]).length}</span>)</button><button class="btn bad" onclick="rDelMany('${d}')">🗑 선택 카드 삭제 (<span id="rc_bn2">${rs.filter(r=>(ui.rcSel||{})[r.id]).length}</span>)</button></span>`:''}<button class="btn" onclick="rCopy('${d}')">이전 명단 복사</button><button class="btn pri" onclick="rForm('','${d}')">+ 공사 투입 추가</button></div>
   ${(()=>{const k=ackSum(rs);return k.n?`<div class="${k.miss.length?'warnbox':'infobox'}" style="margin:8px 0 0">👀 근로자 확인 <b>${k.a}/${k.n}명</b>${k.miss.length?` · 미확인: ${esc(k.miss.join(', '))} <span class="mute">(확인할 때까지 1시간마다 재알림, 최대 5번)</span>`:' · 모두 확인했습니다 ✔'}</div>`:'';})()}<p class="mute" style="margin:8px 0 0">${fmtDay(d)} · 공사 ${rs.length}건 · ${Object.keys(used).length}명 투입 · 미배치 ${off.length}명. 이름 옆 <b style="color:var(--ok)">✔</b>는 근로자가 확인함, <b style="color:var(--bad)">⏳</b>는 아직 미확인입니다. <b>사람·차량을 끌어서</b> 공사의 역할 칸(관리·안전·신호·화기·밀폐·작업)에 놓으세요. 안전·신호·화기·밀폐는 근로자관리에서 자격을 체크한 사람만 들어가고, <b>신호·화기는 「+겸직」으로 한 사람이 함께</b> 맡을 수 있습니다 (휴대폰은 <b>눌러서 고른 뒤 놓을 칸을 누르기</b>). 한 사람은 하루에 한 공사에만 들어가며(<b>관리는 여러 공사 중복 가능</b>), 다른 공사로 옮기면 원래 공사에서 자동으로 빠집니다.</p>
   ${sel?`<div class="infobox" style="margin-bottom:0">선택됨: <b>${esc(sel.k==='m'?W(sel.id).name:carLabel(carOf(sel.id)))}</b> — 놓을 칸을 누르세요. <button class="btn sm" onclick="ui.rSel=null;render()">선택 취소</button></div>`:''}</div>
   <div class="rboard"><div class="card rpool rzone${tgt('any')}" data-to="" data-role="" onclick="rZone(event,'','','any')"><h4 style="margin:0 0 6px">미배치 인원 (${off.length})</h4><div class="dzone">${off.map(w=>rChipM({wid:w.id,name:w.name+(isLv(w)?' (휴가)':'')},'',w.quals)).join('')||'<span class="mute" style="font-size:calc(13px*var(--fs,1))">모두 배치됨</span>'}</div>
@@ -4192,6 +4194,11 @@ async function rPublish(d,id){const L=rostersOn(d).filter(r=>r.status==='임시'
   if(L.some(r=>!r.projectId)){toast('공사가 정해지지 않은 명단이 있습니다. 「수정」에서 공사를 고르세요.');return;}
   if(!(await confirmBox(`임시저장된 명단 <b>${L.length}건</b>을 공개할까요?\n공개하면 모든 근로자 화면의 「투입현황」에 보입니다.`,'공개')))return;
   liveOnly('roster_publish',id?{ids:[id]}:{date:d});}
+/* 선택한 투입 카드 한꺼번에 삭제 (2026-12-03 요청) */
+async function rDelMany(d){const L=rostersOn(d).filter(r=>(ui.rcSel||{})[r.id]);if(!L.length){toast('삭제할 카드를 먼저 체크하세요.');return;}
+  const pub=L.filter(r=>r.status!=='임시').length;
+  if(!(await confirmBox(`${fmtDay(d)} 투입 카드 <b>${L.length}건</b>을 삭제할까요?<div style="margin-top:6px;font-size:calc(13px*var(--fs,1))">${L.map(r=>'· '+esc(pname(r.projectId))+(r.status==='임시'?' <span class="mute">(임시)</span>':'')).join('<br>')}</div>${pub?`<div class="note" style="margin-top:6px">공개된 카드 ${pub}건은 배치된 근로자에게 삭제 알림이 갑니다.</div>`:''}`,'삭제')))return;
+  ui.rcSel={};liveOnly('roster_delMany',{ids:L.map(r=>r.id)});}
 async function rDel(id){const r=(S.rosters||[]).find(x=>x.id===id);if(!r)return;if(!(await confirmBox(`${fmtDay(r.date)} <b>${esc(pname(r.projectId))}</b> 명단을 삭제할까요?`,'삭제')))return;liveOnly('roster_del',{id});}
 async function rCopy(d){const prev=[...new Set((S.rosters||[]).filter(x=>x.date<d).map(x=>x.date))].sort().pop();
   if(!prev){toast('복사할 이전 명단이 없습니다.');return;}
@@ -7000,6 +7007,7 @@ function xForm(id){const w=id?(S.extppl||[]).find(x=>x.id===id):null;if(id&&!w)r
   <label class="f" style="margin-top:8px"><span>이름 *</span><input id="xf_n" maxlength="20" value="${esc(w?w.name:'')}"></label>
   <label class="f"><span>외주 업체 *</span><input id="xf_c" maxlength="40" list="xf_cl" value="${esc(w?w.partner:'')}" placeholder="예: ○○기공"><datalist id="xf_cl">${cos.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
   <label class="f"><span>연락처</span><input id="xf_p" inputmode="tel" value="${esc(w?w.phone:'')}" placeholder="010-0000-0000"></label>
+  <div class="mute" style="font-size:calc(12.5px*var(--fs,1));margin:-4px 0 8px">👥 같은 이름이 이미 있으면 연락처를 꼭 넣으세요. 이름 뒤에 휴대폰 번호 뒤 4자리가 자동으로 붙습니다 (예: 이상민5678).</div>
   <label class="f"><span>주민등록번호 <span class="mute" style="font-size:calc(12px*var(--fs,1))">(모르면 비워 두세요 · 암호화 보관)</span></span><input id="xf_r" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="${w&&w.rrnMask?esc(w.rrnMask)+' (바꿀 때만 새로 입력)':'000000-0000000'}"></label>
   ${w&&w.rrnMask?'<label class="row" style="gap:6px;font-size:calc(13px*var(--fs,1))"><input type="checkbox" id="xf_rc" style="width:auto"> 저장된 주민등록번호 지우기</label>':''}
   <div class="row" style="gap:6px;margin-top:10px">${w?`<button class="btn bad" onclick="xDel('${w.id}')">삭제</button>`:''}<span class="sp"></span><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="xSave('${id}')">${w?'저장':'등록 후 필증 올리기'}</button></div></div>`);setTimeout(()=>{const e=document.getElementById('xf_n');if(e&&!w)e.focus();},50);}
