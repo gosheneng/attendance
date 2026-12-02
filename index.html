@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.02k-->
+<!DOCTYPE html><!--v:2026.12.02l-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.02k';
+const APP_VER='2026.12.02l';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -7355,7 +7355,10 @@ function expLeaveCsv(){const rows=[['소속','형태','이름','입사일','근�
   saveFile(`연차대장_${today()}.csv`,csv(rows));}
 
 /* ---------- 변경 이력 / 2단계 ---------- */
-function aLog(){const ls=S.log.slice().reverse().slice(0,400);
+/* 변경 이력: 속도를 위해 처음 화면에는 싣지 않고, 이 메뉴를 열 때 서버에서 읽어 옴 (2026-12-02) */
+function aLog(){if(LIVE){if(!ui._logL||Date.now()-(ui._logAt||0)>60000){if(!ui._logBusy){ui._logBusy=1;window.liveCall('log_get',{}).then(r=>{if(r&&r.error)throw new Error(r.error);ui._logL=r.log||[];ui._logAt=Date.now();}).catch(e=>{ui._logL=ui._logL||[];toast(e.message||'변경 이력을 읽지 못했습니다.');}).finally(()=>{ui._logBusy=0;if(ui.aTab==='log')render();});}
+    if(!ui._logL)return '<div class="card"><p class="mute">변경 이력을 불러오는 중…</p></div>';}}
+  const ls=(LIVE?ui._logL:S.log).slice().reverse().slice(0,400);
   return `<div class="card"><h3>변경 이력 (최근 ${ls.length}건)</h3><p class="mute">승인·반려·수정·삭제·입사·퇴사 등 관리자 처리 내역이 모두 남습니다. 각 출근 기록의 상세 이력은 기록 상세 화면에서 볼 수 있습니다.</p><div class="tbl-wrap"><table><tr><th>일시</th><th>처리자</th><th>구분</th><th>내용</th></tr>${ls.map(l=>`<tr><td style="white-space:nowrap">${esc(l.at)}</td><td>${esc(l.byName||W(l.by).name)}</td><td><span class="chip">${esc(l.kind)}</span></td><td style="white-space:pre-line">${esc(l.text)}</td></tr>`).join('')}</table></div></div>`;}
 function aNext(){return `<div class="card"><h3>2단계 — 근로계약서 · 급여명세서 (예정)</h3><div class="infobox">1단계(전자 출근부)를 실제 운영해 보며 데이터가 안정되면 추가합니다. 아래는 계획안이며, 세부 기준은 확정 전에 함께 정합니다.</div>
 <h3 style="margin-top:14px">근로계약서</h3><ul class="plan"><li>상용직 / 일용직 / 협력업체 구분별 계약서 양식 (회사 양식 또는 표준근로계약서 항목 기준)</li><li>근로자 정보·임금 조건을 불러와 자동 작성 → 근로자 휴대폰에서 확인 후 화면 서명</li><li>서명 완료본 보관, 근로자 본인 앱에서 언제든 조회·PDF 저장 / 관리자 일괄 출력</li></ul>
