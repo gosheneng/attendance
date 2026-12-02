@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.02x-->
+<!DOCTYPE html><!--v:2026.12.02y-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2804,7 +2804,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.02x';
+const APP_VER='2026.12.02y';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3050,7 +3050,7 @@ function vWorker(me){
   const rej=S.records.filter(r=>r.workerId===me.id&&r.status==='rejected').length;
   h+=tabs([['notice','공지',ntMine().filter(n=>!n.read).length||''],['crew','작업 배치'],['today','출퇴근']].concat([['hist','내 근무기록',rej||''],['leave','연차·휴가'],['docs','내 서류',((me.hreq||[]).some(r=>r.status==='반려')?'!':'')||((S.payslips||[]).some(x=>x.wid===me.id&&!x.seen)?'N':'')],['safe','🦺 안전정보',(S.safeinfo||[]).filter(x=>!x.read).length||''],['board','건의함'],['help','사용방법']]),(ui.wTab==='past'||ui.wTab==='todo')?'today':ui.wTab,'wTab');
   if(ui.wTab==='notice')h+=vNoticeW();
-  else if(ui.wTab==='today'||ui.wTab==='todo')h+=wGuideCard()+safeBanner()+bdayWorker(me)+qualBanner(me)+vDay(true);
+  else if(ui.wTab==='today'||ui.wTab==='todo')h+=wGuideCard()+missBanner(me)+safeBanner()+bdayWorker(me)+qualBanner(me)+vDay(true);
   else if(ui.wTab==='crew')h+=vCrew();
   else if(ui.wTab==='safe')h+=vSafeW();
   else if(ui.wTab==='board')h+=vBoard();
@@ -3856,7 +3856,7 @@ function notiDest(x){const tg=String(x.tag||''),me=W(ses.uid)||{};
   if(tg==='hq'+ses.uid)return {w:'docs'};
   const t=notiTab(x);if(t&&isStaff(me))return {a:t};if(isStaff(me)&&/^nt/.test(tg))return {a:'ntview'};
   const k=Object.keys(NOTI_W).sort((a,b)=>b.length-a.length).find(k=>tg.indexOf(k)===0&&!(k==='lv'&&tg.indexOf('lvreq')===0));return k?{w:NOTI_W[k]}:null;}
-function notiGo(id){const x=(S.notis||[]).find(o=>o.id===id);if(!x)return;if(!x.read)notiRead(id,0);const d=notiDest(x);
+function notiGo(id){const x=(S.notis||[]).find(o=>o.id===id);if(!x)return;if(!x.read)notiRead(id,0);{const m=/^miss(\d{4}-\d{2}-\d{2})$/.exec(String(x.tag||''));if(m){closeModal();if(isStaff(W(ses.uid)||{}))ui.asWorker=true;window.scrollTo(0,0);if(S.records.some(r=>r.workerId===ses.uid&&r.date===m[1])){ui.wTab='hist';ui.mhSel=m[1];ui.mhMon=m[1].slice(0,7);render();}else pickDay(m[1]);return;}}const d=notiDest(x);
   if(d&&d.a){ui.asWorker=false;closeModal();aTab(d.a);return;}
   if(d&&d.w){closeModal();if(isStaff(W(ses.uid)||{}))ui.asWorker=true;if(d.w==='crew'){const m=/^ros(\d{4}-\d{2}-\d{2})/.exec(String(x.tag||''));ui.crewDate=m?m[1]:'';}if(d.w==='docs')ui.docTab=/^hq/.test(String(x.tag||''))?'health':'pay';ui.wTab=d.w;window.scrollTo(0,0);render();return;}
   notiBox();toast('이 알림은 이동할 메뉴가 없습니다.');}
@@ -4001,6 +4001,11 @@ async function rCertBatch(d){const ids=Object.keys(ui.rcSel||{}).filter(id=>rost
   openModal(`<div class="mbox" style="max-width:980px"><div class="row" style="gap:6px"><h3 style="margin:0">🪪 교육 필증 일괄 미리보기</h3><span class="sp"></span><button class="btn" onclick="closeModal()">닫기</button><button class="btn pri" id="rc_bp" disabled onclick="rcPrint(ui._rcB||[])">🖨️ 출력</button></div><p class="mute" style="font-size:calc(12.5px*var(--fs,1));margin:4px 0">카드 ${items.length}개 · 투입인원 전원 기초안전교육 + 역할별 필증 (필증 출력 양식, 카드마다 따로 장을 나눔). 사람·필증을 바꾸려면 카드의 「🪪 필증」에서 따로 고르세요.</p><div id="rc_bpv"><p class="mute">필증 이미지를 불러오는 중…</p></div></div>`);
   const L=await rcBuild(items);ui._rcB=L;const b=document.getElementById('rc_bpv');if(b)b.innerHTML=L.length?rcPvHtml(L):'<p class="mute">불러온 필증이 없습니다.</p>';const pb=document.getElementById('rc_bp');if(pb)pb.disabled=!L.length;}
 /* ---------- 근로자: 투입현황 ---------- */
+/* 📝 출근 기록 없음 안내 (서버가 아침 6시에 보낸 'miss날짜' 알림 기준): 그 날 기록을 아직 안 썼으면 맨 위에 표시 */
+function missBanner(w){if(!w||w.id!==ses.uid)return '';const ds=[...new Set((S.notis||[]).filter(x=>/^miss\d{4}-\d{2}-\d{2}$/.test(String(x.tag||''))).map(x=>String(x.tag).slice(4)))]
+    .filter(d=>d>=daysAgo(14)&&d<today()&&!S.records.some(r=>r.workerId===w.id&&r.date===d)).sort();
+  if(!ds.length)return '';
+  return `<div class="card" style="border-left:4px solid var(--bad)"><h3 style="margin:0 0 6px">📝 출근 기록이 없는 날이 있습니다</h3><p class="mute" style="margin:0 0 8px">작업 배치가 있었는데 출근 기록이 없습니다. 근무하셨다면 날짜를 눌러 기록을 입력해 주세요. (14일 이내)</p><div class="row" style="gap:6px;flex-wrap:wrap">${ds.map(d=>`<button class="btn pri" onclick="pickDay('${d}')">📝 ${d.slice(5).replace('-','/')}(${WEEK[dow(d)]}) 기록 입력</button>`).join('')}</div></div>`;}
 function qualBanner(w){const L=qualAlerts(w);if(!L.length)return '';
   return `<div class="card" style="border-left:4px solid ${L.some(x=>x.lv!=='soon')?'var(--bad)':'var(--warn)'}"><h3 style="margin:0 0 6px">🔔 자격·교육·검진 알림</h3>${L.map(x=>`<div style="margin:3px 0">${x.lv==='soon'?'⏰':'⚠'} ${esc(x.t)}</div>`).join('')}<p class="mute" style="margin:6px 0 0;font-size:calc(12.5px*var(--fs,1))">${L.some(x=>!x.h)?'갱신 교육을 받고 이수증을 관리자에게 제출하세요. ':''}${L.some(x=>x.h)?'기한 안에 건강검진을 받고, 받은 날짜를 관리자에게 알려 주세요.':''}</p>${L.some(x=>x.h)&&LIVE&&w.id===ses.uid?`<button class="btn sm pri" style="margin-top:6px" onclick="myHealthUp()">📷 건강검진표 올리기</button>`:''}</div>`;}
 /* 그 날짜의 1공수 단가 (단가 이력 반영) */
@@ -7464,6 +7469,8 @@ window.addEventListener('load',()=>{if(location.hash==='#privacy')setTimeout(()=
 let LANG_SAVED=(()=>{try{return !!localStorage.getItem(LANG_KEY);}catch(e){return false;}})();   /* 관리자 화면 영어는 직접 고른 경우에만 */
 /* [한국어, 베트남어, 영어] */
 const I18=[
+["📝 출근 기록이 없는 날이 있습니다", "📝 Có ngày chưa có chấm công", "📝 Some days have no check-in record"],
+["작업 배치가 있었는데 출근 기록이 없습니다. 근무하셨다면 날짜를 눌러 기록을 입력해 주세요. (14일 이내)", "Bạn được phân công nhưng chưa có giờ vào. Nếu đã làm việc, hãy bấm vào ngày để nhập bản ghi. (trong 14 ngày)", "You were assigned but have no check-in. If you worked, tap the date to enter the record. (within 14 days)"],
 ["📅 달력", "📅 Lịch", "📅 Calendar"],["📋 목록", "📋 Danh sách", "📋 List"],["이번 달", "Tháng này", "This month"],["자세히 보기", "Xem chi tiết", "View details"],["공사 없음", "Không có công trình", "No project"],
 ["· 숫자는 공수 · 날짜를 누르면 기록을 보고 고칠 수 있습니다.", "· Số là công · Bấm vào ngày để xem và sửa bản ghi.", "· Numbers are work units · Tap a date to view or edit the record."],
 ["최근 14일 이내 날짜만 새로 입력할 수 있습니다. 그 전 기록은 관리자에게 요청하세요.", "Chỉ nhập mới được trong 14 ngày gần đây. Ngày trước đó, hãy nhờ quản lý.", "You can only add records for the last 14 days. For earlier dates, ask a manager."],
@@ -7878,6 +7885,7 @@ const IO=k=>k==='출근'?L2('vào ca','clock in'):L2('tan ca','clock out');
 const QN_V={기초안전교육:['Đào tạo an toàn cơ bản','Basic safety training'],안전:['An toàn','Safety'],신호수:['Người ra tín hiệu','Signal person'],화기감시:['Giám sát lửa','Fire watch'],밀폐감시:['Giám sát không gian kín','Confined-space watch'],'무선크레인 운전':['Vận hành cẩu điều khiển từ xa','Remote crane operation'],일반건강검진:['Khám sức khỏe tổng quát','General health checkup'],특수건강검진:['Khám sức khỏe đặc biệt','Special health checkup'],'배치전 건강검진':['Khám sức khỏe trước bố trí','Pre-placement checkup']};
 const QN_L=(k,l)=>(QN_V[k]||[k,k])[l==='vi'?0:1];
 const I18R=[
+[/^📝 (\d{2}\/\d{2})\((.)\) 기록 입력$/,(m)=>L2(`📝 Nhập bản ghi ${m[1]}`,`📝 Enter record ${m[1]}`)],
 [/^테스트 알림을 보냈습니다 \((\d+)대\)\. 몇 초 안에 휴대폰에 알림이 뜹니다\.$/,(m)=>L2(`Đã gửi thông báo thử (${m[1]} máy). Vài giây nữa sẽ hiện trên điện thoại.`,`Test notification sent (${m[1]} device${m[1]==='1'?'':'s'}). It will appear on your phone in a few seconds.`)],
 [/^(\d{4})\. (\d{1,2})월분( NEW)?$/,(m)=>L2(`Tháng ${m[2]}/${m[1]}${m[3]||''}`,`${MON[m[2]-1]} ${m[1]}${m[3]||''}`)],[/^💰 (\d{4})년 (\d{1,2})월 급여명세서$/,(m)=>L2(`💰 Phiếu lương tháng ${m[2]}/${m[1]}`,`💰 Payslip ${MON[m[2]-1]} ${m[1]}`)],[/^([\d,]+)원$/,(m)=>L2(m[1]+' ₩',m[1]+' KRW')],
 [/^(.+) 님, 생일 축하합니다!$/,(m)=>L2(`Chúc mừng sinh nhật ${m[1]}!`,`Happy birthday, ${m[1]}!`)],
