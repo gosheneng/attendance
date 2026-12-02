@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.02u-->
+<!DOCTYPE html><!--v:2026.12.02v-->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2631,7 +2631,7 @@ const ui={wTab:'crew',pastDate:'',aTab:'dash',asWorker:true,
   month:today().slice(0,7),mAff:'',inclPend:true,wf:{status:'재직',aff:'',q:''}};
 let draft=null,draftOrig=null,modalResolve=null;
 
-const W=id=>S.workers.find(w=>w.id===id)||{name:'(삭제됨)',aff:'',type:''};
+const W=id=>S.workers.find(w=>w.id===id)||(S.extppl||[]).find(x=>x.id===id)||{name:'(삭제됨)',aff:'',type:''};   /* 외부 인원(자격·필증만)도 찾음 */
 const P=id=>S.projects.find(p=>p.id===id);
 const pname=id=>(P(id)||{name:id?'(삭제된 공사)':'(미선택)'}).name;
 /* 근로자용 공사 표시: 발주처 · 공장명 · 공사명 */
@@ -2800,7 +2800,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.02u';
+const APP_VER='2026.12.02v';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3893,12 +3893,13 @@ function rosterCard(r,opt){opt=opt||{};const p=P(r.projectId)||{name:r.projectId
 /* ---------- 작업 배치 › 교육필증 출력: 투입인원 전원 기초안전교육 + 역할별 필증 (인사·노무 › 자격·교육·검진에 올린 이미지) ---------- */
 const RC_Q={안전:'안전',신호:'신호',화기:'화기',밀폐:'밀폐'};
 const RC_COLS=[['기초','기초'],['화기','화기'],['신호','신호'],['안전','안전'],['크레인','크레인'],['비계','비계'],['밀폐','밀폐감시'],['건설기초','건설업 기초안전보건교육 이수증']];
-function rCertList(r){return r.members.map(m=>{const w=m.wid?W(m.wid):null,need=['기초'];[m.role,m.also].forEach(ro=>{const q=RC_Q[ro];if(q&&need.indexOf(q)<0)need.push(q);});
+function extFind(m){const L=(S.extppl||[]).filter(x=>x.name===String(m.name||'').trim());return L.length>1?(L.find(x=>m.co&&x.partner===m.co)||L[0]):L[0]||null;}
+function rCertList(r){return r.members.map(m=>{const w=m.wid?W(m.wid):(m.ext?extFind(m):null),need=['기초'];[m.role,m.also].forEach(ro=>{const q=RC_Q[ro];if(q&&need.indexOf(q)<0)need.push(q);});
   const ks=RC_COLS.map(([q])=>({q,need:need.indexOf(q)>=0,has:!!(w&&w.qualFile&&w.qualFile[q]&&w.qualFile[q].id),exp:w&&w.qualExp?w.qualExp[q]||'':''})).filter(k=>k.need||k.has);
   return {m,w,ks};});}
 function rCertDlg(id){const r=(S.rosters||[]).find(x=>x.id===id);if(!r)return;const L=rCertList(r),p=P(r.projectId)||{};
-  const rows=L.map((x,i)=>`<tr><td><b>${esc(x.m.name||(x.w&&x.w.name)||'')}</b>${x.m.ext?' <small class="mute">(외부)</small>':''}<div class="mute" style="font-size:12px">${esc([x.m.role,x.m.also].filter(Boolean).join('·'))}</div></td><td>${x.m.ext||!x.w?'<span class="mute">외부 인원 — 필증 없음</span>':x.ks.map((k,j)=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0;white-space:nowrap"><input type="checkbox" class="rc_ck" data-w="${x.w.id}" data-q="${k.q}" ${k.has?(k.need?'checked':''):'disabled'}>${QNAME[k.q]}${k.has?(k.exp&&k.exp<r.date?' <b style="color:var(--bad)">만료 '+esc(k.exp)+'</b>':''):' <b style="color:var(--bad)">✖ 없음</b>'}</label>`).join('')}</td></tr>`).join('');
-  const miss=L.reduce((a,x)=>a+(x.m.ext||!x.w?0:x.ks.filter(k=>k.need&&!k.has).length),0);
+  const rows=L.map((x,i)=>`<tr><td><b>${esc(x.m.name||(x.w&&x.w.name)||'')}</b>${x.m.ext?' <small class="mute">(외부)</small>':''}<div class="mute" style="font-size:12px">${esc([x.m.role,x.m.also].filter(Boolean).join('·'))}</div></td><td>${!x.w?'<span class="mute">외부 인원 — 자격·교육·검진 › 외부 인원에 등록하면 필증이 나옵니다</span>':x.ks.map((k,j)=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0;white-space:nowrap"><input type="checkbox" class="rc_ck" data-w="${x.w.id}" data-q="${k.q}" ${k.has?(k.need?'checked':''):'disabled'}>${QNAME[k.q]}${k.has?(k.exp&&k.exp<r.date?' <b style="color:var(--bad)">만료 '+esc(k.exp)+'</b>':''):' <b style="color:var(--bad)">✖ 없음</b>'}</label>`).join('')}</td></tr>`).join('');
+  const miss=L.reduce((a,x)=>a+(!x.w?0:x.ks.filter(k=>k.need&&!k.has).length),0);
   openModal(`<div class="mbox" style="max-width:900px"><h3 style="margin:0 0 4px">🪪 교육 필증</h3><div class="mute" style="font-size:13px;margin-bottom:8px">${fmtDay(r.date)} · ${esc(p.name||'')}${r.location?' · '+esc(r.location):''}<br>투입인원 전원 기초안전교육 + 역할별 필증(안전·신호·화기·밀폐)이 미리 체크됩니다. 그 밖에 가진 필증도 골라 넣을 수 있습니다.</div>
   ${miss?`<div class="note" style="color:var(--bad);margin-bottom:6px">필증 이미지가 없는 항목 ${miss}건 — 「인사·노무 › 자격·교육·검진」에서 올리면 출력됩니다.</div>`:''}
   <div class="tbl-wrap"><table style="width:100%"><tr><th style="width:30%">이름·역할</th><th>출력할 필증</th></tr>${rows}</table></div>
@@ -3930,7 +3931,7 @@ const RC_IMG={};
 async function rcImg(wid,q){const w=W(wid),f=w&&w.qualFile&&w.qualFile[q];if(!f||!f.id)return null;const k=wid+'|'+q+'|'+f.id;if(RC_IMG[k])return RC_IMG[k];
   const g=await window.liveCall('qual_fileGet',{id:wid,q});if(!g||!g.b64||!/^image\//.test(g.mime||''))return null;
   return RC_IMG[k]=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src='data:'+g.mime+';base64,'+g.b64;});}
-function rcDefSel(r){const o={};rCertList(r).forEach(x=>{if(x.m.ext||!x.w)return;const qs=x.ks.filter(k=>k.need&&k.has).map(k=>k.q);if(qs.length&&!o[x.w.id])o[x.w.id]=qs;});return o;}
+function rcDefSel(r){const o={};rCertList(r).forEach(x=>{if(!x.w)return;const qs=x.ks.filter(k=>k.need&&k.has).map(k=>k.q);if(qs.length&&!o[x.w.id])o[x.w.id]=qs;});return o;}
 function rcDlgSel(){const o={};[...document.querySelectorAll('.rc_ck:checked')].forEach(c=>{(o[c.dataset.w]=o[c.dataset.w]||[]).push(c.dataset.q);});return o;}
 /* 필증 출력 양식(필증_출력.xlsx «필증 출력» 시트) 그대로: A4 세로 · 맨 위 「교육 필증」(돋움 20) · 3열×6행 칸에 필증 1장씩 (한 장 18개, 넘으면 다음 장)
    열 너비 30.625 ≈ 57.9mm, 행 높이 114.95pt ≈ 40.55mm, 제목 행 40.5pt ≈ 14.3mm, 바깥 굵은 선·안쪽 가는 선. 사람마다 기초안전교육 → 역할별 필증 순서 */
@@ -4066,7 +4067,7 @@ function rForm(id,d){const r=id?(S.rosters||[]).find(x=>x.id===id):null;
   <label class="f"><span>작업위치</span><input id="rf_loc" value="${esc(RF.location)}" placeholder="예: 소결공장 3층"></label></div>
   <label class="f" style="margin-top:0"><span>👷 외부 인원 공수 담당 <span class="mute" style="font-size:12px">(이 공사 외부 인원의 공수를 확인·수정하는 관리자 1명)</span></span><select id="rf_gsm"><option value="">— 지정 안 함 (월간 출근부 담당자) —</option>${S.workers.filter(w=>w.role!=='worker'&&w.status!=='퇴사').sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')).map(w=>`<option value="${w.id}" ${w.id===RF.gsMgr?'selected':''}>${esc(w.name)}${w.rank?' '+esc(w.rank):''}</option>`).join('')}</select></label>
   <h4 style="margin:6px 0">투입인원 <span id="rf_cnt" class="mute"></span></h4><div id="rf_mem"></div>
-  <div class="rf-sub">외부 인원 (출근부에 없는 사람)</div><div class="rf-x"><input id="rf_xn" placeholder="외부 인원 이름"><input id="rf_xc" placeholder="소속(선택)"><select id="rf_xr" onchange="document.getElementById('rf_xqw').style.display=RQ.indexOf(this.value)>=0?'':'none'">${ROLES.map(r=>`<option ${r==='작업'?'selected':''}>${r}</option>`).join('')}</select><button type="button" class="btn" onclick="rfExt()">+ 외부 인원 추가</button></div>
+  <div class="rf-sub">외부 인원 (출근부에 없는 사람)</div><div class="rf-x"><input id="rf_xn" placeholder="외부 인원 이름" list="xp_dl" onchange="xpPick(this.value,'rf_xc')"><input id="rf_xc" placeholder="소속(선택)">${xpDl()}<select id="rf_xr" onchange="document.getElementById('rf_xqw').style.display=RQ.indexOf(this.value)>=0?'':'none'">${ROLES.map(r=>`<option ${r==='작업'?'selected':''}>${r}</option>`).join('')}</select><button type="button" class="btn" onclick="rfExt()">+ 외부 인원 추가</button></div>
   <label class="row" id="rf_xqw" style="gap:6px;display:none;font-size:13px;margin-top:4px"><input type="checkbox" id="rf_xq" style="width:auto"> 이 외부 인원의 해당 자격(자격증·교육 이수)을 확인했습니다</label>
   <h4 style="margin:10px 0 6px">차량</h4><div id="rf_veh"></div>
   <label class="f" style="margin-top:8px"><span>전달내용 (준비물·주의사항)</span><textarea id="rf_note" rows="3" placeholder="예: M24 스패너 필요">${esc(RF.note)}</textarea></label>
@@ -4130,8 +4131,10 @@ function rDriverPick(cid,to,from){const r=(S.rosters||[]).find(x=>x.id===to);con
   <div style="display:flex;flex-direction:column;gap:6px">${ROLES.map(ro=>ms.filter(m=>m.role===ro).map(m=>`<button class="btn${m.wid===cur?' pri':''}" style="text-align:left" onclick="closeModal();rMove('v','${cid}','${to}','','${from}','${m.wid}')">${esc(m.name)} <span class="mute" style="font-size:12px">${ro}${m.wid===c.driver?' · 기본 운전자':''}</span></button>`).join('')).join('')}</div>
   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal();render()">취소</button></div></div>`);}
 /* 외부 인원 (전자출근부에 없는 사람) */
+function xpDl(){return `<datalist id="xp_dl">${(S.extppl||[]).map(x=>`<option value="${esc(x.name)}">${esc(x.partner)}</option>`).join('')}</datalist>`;}
+function xpPick(n,cid){const x=(S.extppl||[]).find(o=>o.name===String(n).trim()),c=document.getElementById(cid);if(x&&c&&!c.value)c.value=x.partner;}
 function rExtForm(rid){openModal(`<div class="mbox" style="max-width:440px"><h3 style="margin-top:0">외부 인원 추가</h3><p class="mute" style="margin-top:0">전자출근부에 등록되지 않은 사람(타 업체·일시 투입 등)을 이름으로 적습니다. 출퇴근 기록은 남지 않습니다.</p>
-  <label class="f"><span>이름 *</span><input id="xe_n" maxlength="20"></label><label class="f"><span>소속 (선택)</span><input id="xe_c" maxlength="30" placeholder="예: ○○기공"></label>
+  <label class="f"><span>이름 *</span><input id="xe_n" maxlength="20" list="xp_dl" onchange="xpPick(this.value,'xe_c')">${xpDl()}</label><label class="f"><span>소속 (선택)</span><input id="xe_c" maxlength="30" placeholder="예: ○○기공"></label>
   <label class="f"><span>역할</span><select id="xe_r" onchange="document.getElementById('xe_qw').style.display=RQ.indexOf(this.value)>=0?'':'none'">${ROLES.map(r=>`<option ${r==='작업'?'selected':''}>${r}</option>`).join('')}</select></label>
   <label class="row" id="xe_qw" style="gap:6px;display:none"><input type="checkbox" id="xe_q" style="width:auto"> 이 사람의 해당 자격(자격증·교육 이수)을 확인했습니다</label>
   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="rExtSave('${rid}')">추가</button></div></div>`);}
@@ -6236,9 +6239,9 @@ function qVals(pre){const quals=[...document.querySelectorAll('.'+pre+'_q:checke
 /* 목록에서 자격·만료일 바로 편집 */
 function qEdit(id){const w=W(id);openModal(`<div class="mbox" style="max-width:480px"><div class="row"><h3 style="margin:0">${esc(w.name)} — 자격·교육·검진</h3><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
   <div class="row" style="gap:8px;margin:8px 0 4px;flex-wrap:wrap"><label class="btn pri sm" style="cursor:pointer">📷 이수증 사진으로 자동 입력<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="qOcr('${id}',this)"></label><span class="mute" style="font-size:12px">여러 장 한 번에 가능 · 읽은 결과를 아래 칸에 채운 뒤, 확인하고 저장</span></div><div id="qe_ocr"></div>${qFileLinks(w)}
-  <p class="mute" style="margin:6px 0 10px"><b>⬇</b> = 등록된 필증 내려받기. <b>📷</b> = 그 항목 필증 사진 첨부(새로 교육받으면 새 사진으로 갱신 → 만료일 자동 변경, 작업 배치 단체 필증에도 새 사진). 보유한 자격에 체크하고 유효기간 만료일을 넣으세요. 만료 2주 전부터 근로자 화면에 알림이 뜨고, 만료되면 작업 배치 해당 칸에 넣을 수 없습니다. (만료일을 비우면 기한 없음)</p>${qRows(w,'qe')}${hRows(w)}
+  <p class="mute" style="margin:6px 0 10px"><b>⬇</b> = 등록된 필증 내려받기. <b>📷</b> = 그 항목 필증 사진 첨부(새로 교육받으면 새 사진으로 갱신 → 만료일 자동 변경, 작업 배치 단체 필증에도 새 사진). 보유한 자격에 체크하고 유효기간 만료일을 넣으세요. 만료 2주 전부터 근로자 화면에 알림이 뜨고, 만료되면 작업 배치 해당 칸에 넣을 수 없습니다. (만료일을 비우면 기한 없음)</p>${qRows(w,'qe')}${w.ext?'':hRows(w)}
   <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="qEditSave('${id}')">저장</button></div></div>`);}
-function qEditSave(id){const v=qVals('qe'),health=hVals();if(health===null)return;if(!LIVE){const w=W(id);w.quals=v.quals.join(',');w.qualExp=v.exp;w.health=health;save();closeModal();render();return;}liveOnly('setQuals',{id,quals:v.quals,exp:v.exp,files:QE_FILES,health,hfiles:HE_FILES});}
+function qEditSave(id){const v=qVals('qe'),health=hVals();if(health===null)return;if(!LIVE){const w=W(id);w.quals=v.quals.join(',');w.qualExp=v.exp;w.health=health;save();closeModal();render();return;}liveOnly('setQuals',{id,quals:v.quals,exp:v.exp,files:QE_FILES,health:W(id).ext?null:health,hfiles:W(id).ext?{}:HE_FILES});}
 /* 건강검진 입력칸: 받은 날짜만 (결과는 넣지 않음) */
 function hRows(w){HE_FILES={};const hf=w.qualFile||{},ks=isSuper()?HK.filter(([k])=>hf['h_'+k]&&hf['h_'+k].id):[];return `<h4 style="margin:14px 0 4px;border-top:1px solid var(--line);padding-top:10px">🩺 건강검진 <span class="mute" style="font-weight:400;font-size:12px">검진 날짜로 기한을 계산합니다 · 기한 3주 전부터 근로자 화면에 알림</span></h4>
   <div class="row" style="gap:8px;margin:4px 0 6px;flex-wrap:wrap"><span class="mute" style="font-size:12px">검진 종류마다 <b>📷</b>로 결과표를 찍어 올리면 검진일이 자동으로 바뀝니다(여러 장 가능). 새로 검진받으면 다시 📷로 올리면 갱신됩니다. <b>⬇</b> = 결과표 내려받기(민감정보라 <b>전체 관리자</b>만)</span></div><div id="he_ocr"></div>
@@ -6933,7 +6936,35 @@ function qCell(w,q){const st=qState(w,q),e=qExpOf(w,q);if(st==='none')return `<s
   return `<span class="chip ${st==='expired'?'st-bad':st==='soon'?'st-pend':'st-ok'}">${st==='expired'?'만료 '+(-n)+'일':!e?'기한 없음':n===0?'오늘 만료':n+'일 남음'}</span>${e?`<div class="mute" style="font-size:11.5px">~${e}</div>`:''}`;}
 function hCell(w,k){const d=hDate(w,k);if(!d)return `<span class="mute">-</span>`;const st=hState(w,k),e=hExp(w,k),du=hDue(w,k);
   return `<div style="font-size:12.5px">${d}</div>${e?`<span class="chip ${st==='expired'?'st-bad':st==='soon'?'st-pend':'st-ok'}" title="${du?'권장 '+du+' · ':''}기한 ${e}">${st==='expired'?'기한 지남 '+(-ddays(e))+'일':ddays(e)===0?'오늘 기한':ddays(e)+'일 남음'}</span><div class="mute" style="font-size:11px">~${e}</div>`:''}${(w.qualFile||{})['h_'+k]&&isSuper()?`<button class="linkbtn" style="font-size:11.5px" onclick="qFileGet('${w.id}','h_${k}')">📎 결과표${((w.qualFile['h_'+k].ids||[]).length>1)?' '+w.qualFile['h_'+k].ids.length+'장':''}</button>`:''}${du&&st==='ok'&&du<=today()?`<div class="mute" style="font-size:11px">권장 시기 지남(${du})</div>`:''}`;}
-function aQuals(){return hReqCard()+aQuals0();}
+function aQuals(){const ex=ui.qTab==='ext',nx=(S.extppl||[]).length;return hReqCard()+`<div class="row" style="gap:6px;margin-bottom:10px"><button class="btn${ex?'':' pri'}" onclick="ui.qTab='';render()">👷 직접고용 (근로자 관리)</button><button class="btn${ex?' pri':''}" onclick="ui.qTab='ext';render()">🏗 외부 인원 (외주 업체) ${nx?'· '+nx+'명':''}</button></div>`+(ex?aQualsExt():aQuals0());}
+/* 외부 인원(외주 업체 소속): 출퇴근·급여 없이 자격·교육 필증만 관리 → 작업 배치 「교육 필증」 출력에 같이 나옴 (2026-12-02 요청) */
+function aQualsExt(){const f=ui.xf||(ui.xf={q:'',co:'',only:''}),q=(f.q||'').trim(),all=S.extppl||[];
+  const bad=w=>QUALS.some(x=>{const st=qState(w,x);return st==='soon'||st==='expired';})||!hasQ(w,'기초');
+  const cos=[...new Set(all.map(x=>x.partner).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  const ws=all.filter(w=>(!f.co||w.partner===f.co)&&(!q||w.name.includes(q))&&(!f.only||bad(w))).sort((a,b)=>String(a.partner).localeCompare(String(b.partner),'ko')||a.name.localeCompare(b.name,'ko'));
+  const nExp=all.reduce((a,w)=>a+QUALS.filter(x=>qState(w,x)==='expired').length,0),nSoon=all.reduce((a,w)=>a+QUALS.filter(x=>qState(w,x)==='soon').length,0);
+  let h=`<div class="kpi"><div class="k"><span>외부 인원</span><b>${all.length}명</b></div><div class="k"><span>외주 업체</span><b>${cos.length}곳</b></div><div class="k"><span>만료</span><b style="color:${nExp?'var(--bad)':'inherit'}">${nExp}건</b></div><div class="k"><span>곧 만료 (2주)</span><b style="color:${nSoon?'var(--warn)':'inherit'}">${nSoon}건</b></div></div>`;
+  h+=`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><select data-noac style="width:auto" onchange="ui.xf.co=this.value;render()"><option value="">전체 외주 업체</option>${cos.map(c=>`<option value="${esc(c)}" ${f.co===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  <label class="row" style="gap:4px;white-space:nowrap"><input type="checkbox" style="width:auto" ${f.only?'checked':''} onchange="ui.xf.only=this.checked?'1':'';render()"> 확인 필요만 보기</label>
+  <input style="width:160px" placeholder="이름 검색" value="${esc(f.q)}" onchange="ui.xf.q=this.value;render()"><span class="sp"></span><button class="btn pri" onclick="xForm('')">+ 외부 인원 등록</button></div>
+  <p class="mute" style="font-size:12.5px;margin:8px 0 0">외주 업체 소속 인원의 교육 필증·자격증만 관리합니다 (출퇴근·급여 없음). 작업 배치에서 외부 인원을 <b>같은 이름</b>으로 넣으면 「🪪 교육 필증」 출력에 이 필증이 함께 나옵니다.</p>
+  <div class="tbl-wrap" style="margin-top:10px"><table class="nw"><tr><th>외주 업체</th><th>이름</th><th>연락처</th><th>주민번호</th>${QUALS.map(x=>`<th title="${QNAME[x]}">${QNAME[x]}</th>`).join('')}<th>관리</th></tr>`;
+  if(!ws.length)h+=`<tr><td colspan="${QUALS.length+5}" class="mute">${all.length?'해당하는 사람이 없습니다.':'아직 등록된 외부 인원이 없습니다. 「+ 외부 인원 등록」을 누르세요.'}</td></tr>`;
+  ws.forEach(w=>{h+=`<tr><td>${esc(w.partner)}</td><td><button class="linkbtn" style="font-weight:700" onclick="qEdit('${w.id}')">${esc(w.name)}</button></td><td>${esc(w.phone||'')}</td><td>${esc(w.rrnMask||'')}</td>${QUALS.map(x=>`<td style="text-align:center">${qCell(w,x)}</td>`).join('')}<td style="white-space:nowrap"><button class="btn sm pri" onclick="qEdit('${w.id}')">자격·필증</button> <button class="btn sm" onclick="xForm('${w.id}')">정보 수정</button></td></tr>`;});
+  return h+`</table></div></div>`;}
+function xForm(id){const w=id?(S.extppl||[]).find(x=>x.id===id):null;if(id&&!w)return;const cos=[...new Set((S.extppl||[]).map(x=>x.partner).concat((S.vendors||S.vlite||[]).map(v=>v.name)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  openModal(`<div class="mbox" style="max-width:460px"><div class="row"><h3 style="margin:0">${w?'외부 인원 정보 수정':'+ 외부 인원 등록'}</h3><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
+  <label class="f" style="margin-top:8px"><span>이름 *</span><input id="xf_n" maxlength="20" value="${esc(w?w.name:'')}"></label>
+  <label class="f"><span>외주 업체 *</span><input id="xf_c" maxlength="40" list="xf_cl" value="${esc(w?w.partner:'')}" placeholder="예: ○○기공"><datalist id="xf_cl">${cos.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+  <label class="f"><span>연락처</span><input id="xf_p" inputmode="tel" value="${esc(w?w.phone:'')}" placeholder="010-0000-0000"></label>
+  <label class="f"><span>주민등록번호 <span class="mute" style="font-size:12px">(모르면 비워 두세요 · 암호화 보관)</span></span><input id="xf_r" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="${w&&w.rrnMask?esc(w.rrnMask)+' (바꿀 때만 새로 입력)':'000000-0000000'}"></label>
+  ${w&&w.rrnMask?'<label class="row" style="gap:6px;font-size:13px"><input type="checkbox" id="xf_rc" style="width:auto"> 저장된 주민등록번호 지우기</label>':''}
+  <div class="row" style="gap:6px;margin-top:10px">${w?`<button class="btn bad" onclick="xDel('${w.id}')">삭제</button>`:''}<span class="sp"></span><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="xSave('${id}')">${w?'저장':'등록 후 필증 올리기'}</button></div></div>`);setTimeout(()=>{const e=document.getElementById('xf_n');if(e&&!w)e.focus();},50);}
+async function xSave(id){const g=k=>(document.getElementById(k)||{}).value||'';if(!g('xf_n').trim()){toast('이름을 입력하세요.');return;}if(!g('xf_c').trim()){toast('외주 업체를 입력하세요.');return;}
+  const rd=g('xf_r').replace(/\D/g,'');if(rd&&rd.length!==13){toast('주민등록번호는 13자리로 입력하세요. (모르면 비워 두세요)');return;}if(!LIVE){toast('시제품에서는 저장되지 않습니다.');return;}
+  const r=await liveOnly('ext_save',{id,data:{name:g('xf_n'),partner:g('xf_c'),phone:g('xf_p'),rrn:rd,rrnClear:!!(document.getElementById('xf_rc')||{}).checked}},null);
+  if(r&&r.id&&!id){ui.qTab='ext';qEdit(r.id);}}
+async function xDel(id){const w=(S.extppl||[]).find(x=>x.id===id);if(!w)return;if(!(await confirmBox(`<b>${esc(w.name)}</b> (${esc(w.partner)})을(를) 외부 인원 목록에서 뺄까요?\n저장된 주민등록번호는 지워집니다.`,'삭제')))return xForm(id);liveOnly('ext_del',{id},null);}
 function aQuals0(){const f=ui.qf||(ui.qf={q:'',aff:'',only:''});const q=(f.q||'').trim();
   const all=S.workers.filter(w=>w.status==='재직'&&w.role!=='admin');
   const bad=w=>QUALS.some(x=>{const st=qState(w,x);return st==='soon'||st==='expired';})||hAlerts(w).length>0||!hasQ(w,'기초');
@@ -7992,7 +8023,7 @@ var busyN=0;
 function busy(on){busyN+=on?1:-1;let b=document.getElementById('busy');if(!b){b=document.createElement('div');b.id='busy';b.style.cssText='position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:80;display:none;align-items:center;justify-content:center';b.innerHTML='<div style="background:#fff;border:1px solid #e1e5eb;border-radius:12px;padding:16px 22px;text-align:center"><div class="spin"></div>처리 중…</div>';document.body.appendChild(b);}b.style.display=busyN>0?'flex':'none';}
 function applyState(st){
   if(st&&st.__part){Object.keys(st).forEach(function(k){if(k!=='__part'&&k!=='me'&&k!=='perms'&&k!=='today')S[k]=st[k]||[];});return;}   /* 바뀐 부분만 반영 */
-  if(st.forms)S.forms=st.forms;else if(!st.__part)S.forms=S.forms||[];S.leaves=st.leaves||[];S.leaveCal=st.leaveCal||[];S.gisung=st.gisung||[];S.safety=st.safety||[];S.workers=st.workers;S.projects=st.projects;S.spots=st.spots;S.records=st.records;S.log=st.log||[];S.settings=st.settings;S.recFrom=st.recFrom;S.rosters=st.rosters||[];S.cars=st.cars||[];if(st.carDisc)S.carDisc=st.carDisc;S.posts=st.posts||[];S.notices=st.notices||[];if(st.safeinfo||!st.__part)S.safeinfo=st.safeinfo||[];S.payslips=st.payslips||[];if(st.cards)S.cards=st.cards;else if(!st.__part)S.cards=[];if(st.extTodo)S.extTodo=st.extTodo;else if(!st.__part)S.extTodo=[];if(st.vendors)S.vendors=st.vendors;else if(!st.__part)S.vendors=[];if(st.stmts)S.stmts=st.stmts;else if(!st.__part)S.stmts=[];if(st.ceo)S.ceo=st.ceo;else if(!st.__part)S.ceo={};if(st.acc)S.acc=st.acc;else if(!st.__part)S.acc={};['preq','vlite','blite','bank','todos','tcont','notis','sysreq','dashLay','clidocs'].forEach(function(k){if(st[k])S[k]=st[k];else if(!st.__part)S[k]=[];});S.prework=st.prework||[];S.compdocs=st.compdocs||[];S.buys=st.buys||[];S.taxreqs=st.taxreqs||[];
+  if(st.forms)S.forms=st.forms;else if(!st.__part)S.forms=S.forms||[];S.leaves=st.leaves||[];S.leaveCal=st.leaveCal||[];S.gisung=st.gisung||[];S.safety=st.safety||[];S.workers=st.workers;S.projects=st.projects;S.spots=st.spots;S.records=st.records;S.log=st.log||[];S.settings=st.settings;S.recFrom=st.recFrom;S.rosters=st.rosters||[];S.cars=st.cars||[];if(st.carDisc)S.carDisc=st.carDisc;S.posts=st.posts||[];S.notices=st.notices||[];if(st.safeinfo||!st.__part)S.safeinfo=st.safeinfo||[];S.payslips=st.payslips||[];if(st.cards)S.cards=st.cards;else if(!st.__part)S.cards=[];if(st.extTodo)S.extTodo=st.extTodo;else if(!st.__part)S.extTodo=[];if(st.vendors)S.vendors=st.vendors;else if(!st.__part)S.vendors=[];if(st.stmts)S.stmts=st.stmts;else if(!st.__part)S.stmts=[];if(st.ceo)S.ceo=st.ceo;else if(!st.__part)S.ceo={};if(st.acc)S.acc=st.acc;else if(!st.__part)S.acc={};['preq','vlite','blite','bank','todos','tcont','notis','sysreq','dashLay','clidocs','extppl'].forEach(function(k){if(st[k])S[k]=st[k];else if(!st.__part)S[k]=[];});S.prework=st.prework||[];S.compdocs=st.compdocs||[];S.buys=st.buys||[];S.taxreqs=st.taxreqs||[];
   ses.uid=st.me.id;ses.setup=null;ses.setupW=null;
 }
 function failMsg(e){
