@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.04b-->
+<!DOCTYPE html><!--v:2026.12.04c-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2804,7 +2804,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.04b';
+const APP_VER='2026.12.04c';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -6620,7 +6620,7 @@ function noteLoad(force){if(!LIVE){ui.noteL=ui.noteL||[];return;}if(ui._noteLd||
   window.liveCall('note_list',{}).then(r=>{if(r&&r.error)throw new Error(r.error);ui.noteL=r.list||[];}).catch(e=>{ui.noteL=ui.noteL||[];window.liveFail(e);}).finally(()=>{ui._noteLd=0;if(ui.aTab==='notes')render();});}
 const noteDd=d=>d?Math.round((Date.parse(d+'T00:00:00')-Date.parse(today()+'T00:00:00'))/864e5):null;
 function aNotes(){noteLoad();const L0=ui.noteL;if(!L0)return '<div class="card"><p class="mute">불러오는 중…</p></div>';
-  const f=ui.noteF||(ui.noteF={st:'보관',ctr:'',q:''}),q=f.q.trim().toLowerCase();
+  const f=ui.noteF||(ui.noteF={st:'',ctr:'',q:''})   /* 처음 들어오면 전체 (2026-12-04 요청) */,q=f.q.trim().toLowerCase();
   const L=L0.filter(x=>(!f.st||x.status===f.st)&&(!f.ctr||x.ctr===f.ctr)&&(!q||[x.client,x.pname,x.no,x.issuer,x.bank,x.memo].join(' ').toLowerCase().indexOf(q)>=0)).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
   const keep=L0.filter(x=>x.status==='보관'),soon=keep.filter(x=>noteDd(x.due)<=30),ym=today().slice(0,7),disc=L0.filter(x=>x.status==='할인'&&String(x.discDate).slice(0,7)===ym);
   const sm=a=>a.reduce((t,x)=>t+(Number(x.amount)||0),0),tile=(t,v,s,c)=>`<div style="flex:1;min-width:150px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;${c?'border-left:4px solid '+c:''}"><div class="mute" style="font-size:calc(12.5px*var(--fs,1))">${t}</div><div style="font-size:calc(20px*var(--fs,1));font-weight:700">${v}</div><div class="mute" style="font-size:calc(12px*var(--fs,1))">${s}</div></div>`;
