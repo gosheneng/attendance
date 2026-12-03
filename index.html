@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.03t-->
+<!DOCTYPE html><!--v:2026.12.03u-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2804,7 +2804,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.03t';
+const APP_VER='2026.12.03u';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3291,7 +3291,7 @@ function entriesEditor(es,ns,ed){
     <label class="f"><span>공수 (0.5 단위)</span><select onchange="entSet('${ns}',${i},'gongsu',this.value)"><option value="">— 공수 선택 —</option>${GS_OPTS.concat(entryG(e)&&GS_OPTS.indexOf(String(entryG(e)))<0?[String(entryG(e))]:[]).map(g=>`<option value="${g}" ${String(entryG(e))===g?'selected':''}>${g} 공수</option>`).join('')}</select></label>
     <label class="f" style="margin-bottom:0"><span>작업내용</span><textarea rows="2" placeholder="예: 열연 2호기 롤 레벨 측정" onchange="entSet('${ns}',${i},'desc',this.value)">${esc(e.desc)}</textarea></label></div>`;
   });
-  return h+`<button class="btn" onclick="entAdd('${ns}')">+ 작업 추가 (다른 공사)</button>`;
+  return h+`<button class="btn" style="display:block;width:100%;margin-top:4px;padding:14px 10px;font-size:calc(16px*var(--fs,1));font-weight:800;color:#1f5fa8;background:#eef4ff;border:2px dashed #2f6fd6;border-radius:12px" onclick="entAdd('${ns}')">${es.length?'+ 작업 추가 (다른 공사)':'+ 오늘 한 작업 적기'}</button><div class="mute" style="text-align:center;font-size:calc(12.5px*var(--fs,1));margin:4px 0 2px">${es.length?'오전·오후 다른 공사를 했으면 눌러서 한 줄 더 적으세요':'눌러서 공사·공수·작업내용을 적으세요'}</div>`;   /* 잘 안 보인다는 의견 (2026-12-03) → 크게·눈에 띄게 */
 }
 /* 근로자용 시각 선택: 24시간 · 10분 단위 (기존 값이 10분 단위가 아니면 그 값도 보여 줌) */
 function tPick(v,cb,o){o=o||{};const[h0,m0]=String(v||o.def||'').split(':');const dis=o.dis?'disabled':'';const hh=[],mm=['00','10','20','30','40','50'];for(let i=0;i<24;i++)hh.push(String(i).padStart(2,'0'));
@@ -7991,7 +7991,7 @@ const I18=[
 ['퇴근하지 않은 근무가 있습니다. 야간·연속 근무를 마치는 중이면 퇴근할 근무일을 고르세요.','Có ca làm chưa tan ca. Nếu đang kết thúc ca đêm/ca liên tục, hãy chọn ngày làm cần tan ca.','You have a shift without clock-out. If finishing a night/continuous shift, pick the work date to clock out.'],
 ['어디서나 버튼을 누르면 지금 시각과 위치가 기록됩니다. (위치가 꺼져 있어도 기록됩니다)','Bấm nút ở bất cứ đâu để ghi giờ và vị trí hiện tại. (Vẫn ghi khi tắt vị trí)','Tap the button anywhere to record the time and location. (Recorded even if location is off)'],
 ['공수 (0.5 단위)','Công (đơn vị 0.5)','Man-days (0.5 steps)'],['— 공수 선택 —','— Chọn công —','— Select man-days —'],['공수','Công','Man-days'],['공수 합계','Tổng công','Total man-days'],
-['+ 작업 추가 (다른 공사)','+ Thêm công việc (công trình khác)','+ Add task (another project)'],['이번 달 승인 공수','Công đã duyệt tháng này','Approved man-days this month'],['승인 대기 공수','Công chờ duyệt','Man-days pending'],
+['+ 작업 추가 (다른 공사)','+ Thêm công việc (công trình khác)','+ Add task (another project)'],['+ 오늘 한 작업 적기','+ Ghi công việc hôm nay','+ Enter today\'s work'],['눌러서 공사·공수·작업내용을 적으세요','Bấm để ghi công trình, số công và nội dung công việc','Tap to enter project, man-days and work details'],['오전·오후 다른 공사를 했으면 눌러서 한 줄 더 적으세요','Nếu buổi sáng/chiều làm công trình khác, hãy bấm để ghi thêm một dòng','If you worked on another project (e.g. morning/afternoon), tap to add another line'],['이번 달 승인 공수','Công đã duyệt tháng này','Approved man-days this month'],['승인 대기 공수','Công chờ duyệt','Man-days pending'],
 ['출퇴근','Chấm công','Attendance'],['📅 출근 날짜','📅 Ngày vào ca','📅 Clock-in date'],['출근 날짜','Ngày vào ca','Clock-in date'],['퇴근 날짜','Ngày tan ca','Clock-out date'],
 ['💡 지난 날짜를 신청하려면?','💡 Muốn đăng ký ngày đã qua?','💡 Need to submit a past day?'],['💡 지난 날짜 신청','💡 Đăng ký ngày đã qua','💡 Past day'],['출장·버튼 누락 등은 위 날짜를 바꿔 입력하세요 (최근 14일)','Công tác, quên bấm…: đổi ngày ở trên rồi nhập (14 ngày gần nhất)','Business trip, missed button, etc.: change the date above (last 14 days)'],['📝 수기 신청 중','📝 Đang đăng ký thủ công','📝 Manual entry'],['출장·버튼 누락 등 지난 날은 위 「📅 출근 날짜」를 눌러 날짜를 바꿔 입력하세요 (최근 14일)','Ngày đã qua (công tác, quên bấm…): bấm «📅 Ngày vào ca» ở trên để đổi ngày rồi nhập (trong 14 ngày gần nhất)','For past days (business trip, missed button, etc.) tap «📅 Clock-in date» above to change the date (last 14 days)'],['지난 날짜는 출퇴근 시각을 직접 입력하고 관리자 승인을 받습니다. 반려된 기록도 날짜를 골라 고칩니다.','Ngày đã qua: tự nhập giờ vào/ra ca và chờ quản lý duyệt. Bản ghi bị từ chối cũng chọn ngày để sửa.','For past days, enter clock-in/out times yourself and get manager approval. Rejected records are also fixed by picking the date.'],['📝 지난 날짜 수기 신청 중','📝 Đang đăng ký thủ công ngày đã qua','📝 Submitting a past day manually'],['기본은 오늘(한국 날짜). 출장·버튼 누락 등 지난 날은 날짜를 바꿔 입력하세요 (최근 14일)','Mặc định là hôm nay (giờ Hàn Quốc). Ngày đã qua (công tác, quên bấm…) thì đổi ngày để nhập (trong 14 ngày gần nhất)','Defaults to today (Korea time). For past days (business trip, missed button, etc.) change the date and enter times (last 14 days)'],
 ['지난 날짜는 출퇴근 시각을 직접 입력하고 관리자 승인을 받습니다. 반려된 기록도 날짜를 골라 고칩니다.','Ngày đã qua: nhập giờ vào/tan ca bằng tay và chờ quản lý duyệt. Bản ghi bị trả lại cũng sửa bằng cách chọn ngày.','For past days, enter clock-in/out times manually for admin approval. Returned records are also fixed by picking the date.'],
