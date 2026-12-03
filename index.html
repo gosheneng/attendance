@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.04c-->
+<!DOCTYPE html><!--v:2026.12.04e-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -96,15 +96,18 @@ th{background:#f7f9fb;font-weight:500;color:var(--mute);white-space:nowrap}
 .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:calc(12px*var(--fs,1));background:var(--chip);white-space:nowrap;margin:1px 2px 1px 0}
 .st-draft{background:#eef0f3;color:#55606e}.st-pend{background:#e6effb;color:var(--pri2)}.st-ok{background:#e3f4ea;color:var(--ok)}.st-bad{background:#fbe7e7;color:var(--bad)}
 .c-in{background:#e3f4ea;color:var(--ok)}.c-out{background:#fff0dc;color:var(--warn)}.c-man{background:#eef0f3;color:#55606e}
-input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #cfd6df;border-radius:8px;width:100%;background:#fff;color:var(--ink)}
-input:disabled,select:disabled,textarea:disabled{background:#f3f5f8}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #b8c1cc;border-radius:8px;width:100%;background:#eef1f5;color:var(--ink)}   /* 입력칸은 회색 바탕 → 어디에 적는지 뚜렷하게 (2026-12-04 요청) */
+input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--pri2);outline:2px solid rgba(27,120,110,.18);outline-offset:0}
+input::placeholder,textarea::placeholder{color:#9aa3ae}
+input[readonly]{background:#e2e6ec;color:#555}
+input:disabled,select:disabled,textarea:disabled{background:#e2e6ec;color:#777}
 input[type=checkbox]{width:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .g2fixed{grid-template-columns:1fr 1fr!important}
 .codocs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.codoc{border:1px solid var(--line);border-radius:12px;padding:12px}.codoc.sel{border-color:var(--bad);background:#fff5f5}
-label.f{display:block;font-size:calc(13px*var(--fs,1));color:var(--mute);margin-bottom:10px}
-label.f>span{display:block;margin-bottom:4px}
+label.f{display:block;font-size:calc(13px*var(--fs,1));color:var(--ink);margin-bottom:10px}   /* 칸 이름은 진하게 (2026-12-04 요청) */
+label.f>span{display:block;margin-bottom:4px;font-weight:600}label.f>span .mute,label.f>span.mute{font-weight:400}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .entry{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fafbfc}
 .frz{max-height:72vh;overflow:auto;position:relative}.frz table{border-collapse:separate;border-spacing:0}
@@ -2804,7 +2807,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.04c';
+const APP_VER='2026.12.04e';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -6439,6 +6442,9 @@ function ptnCnt(){const n=document.querySelectorAll('.pb_w:checked').length,e=do
 async function ptnBulkGo(){const ids=[...document.querySelectorAll('.pb_w:checked')].map(e=>e.value),to=((document.getElementById('pb_to')||{}).value||'').trim();if(!ids.length){toast('바꿀 사람을 고르세요.');return;}if(!to){toast('바꿀 업체명을 넣으세요.');return;}
   if(ptnNames().indexOf(to)<0&&!(await confirmBox(`「${to}」은(는) 매입업체 정보에 등록된 외주 업체가 아닙니다. 그래도 바꿀까요?`,'바꾸기')))return;
   if(!(await confirmBox(`${ids.length}명의 외주 업체명을 「${to}」(으)로 바꿀까요?`,'바꾸기')))return;liveOnly('worker_partner',{ids,partner:to});}
+/* 근로자관리: 알림(푸시) 켜짐 표시 (2026-12-04 요청) — 서버가 기기 목록(폰/PC)을 줌. 옛 서버면 '-' */
+function wPushChip(w){if(!Array.isArray(w.push))return '<span class="mute">-</span>';if(!w.push.length)return '<span class="chip c-out" title="알림을 켠 기기가 없습니다 — 근로자 화면 「알림 켜기」">🔕 OFF</span>';
+  const n=k=>w.push.filter(x=>x===k).length;return `<span class="chip st-ok" title="알림 켠 기기: ${w.push.map(esc).join(', ')}">🔔 ON</span> <span class="mute" style="font-size:calc(11.5px*var(--fs,1))">${[n('폰')?'폰'+(n('폰')>1?n('폰'):''):'',n('PC')?'PC'+(n('PC')>1?n('PC'):''):''].filter(Boolean).join('·')}</span>`;}
 function aWorkers(){
   const f=ui.wf;const q=(f.q||'').trim();
   const ws=S.workers.filter(w=>(!f.status||w.status===f.status)&&(!f.aff||w.aff===f.aff)).sort(wSort);   /* 정렬: 직급 > 이름 > 입사일 */
@@ -6447,9 +6453,9 @@ function aWorkers(){
   h+=`<div class="card"><div class="row"><select style="width:auto" onchange="ui.wf.status=this.value;render()">${[['재직','재직자'],['퇴사','퇴사자'],['가입반려','가입 반려'],['','전체']].map(([v,l])=>`<option value="${v}" ${f.status===v?'selected':''}>${l}</option>`).join('')}</select>
   <select style="width:auto" onchange="ui.wf.aff=this.value;render()"><option value="">전체 소속</option>${['고센이엔지','씨유이엔지','협력업체'].map(a=>`<option value="${a}" ${f.aff===a?'selected':''}>${a==='협력업체'?'외주 업체':a}</option>`).join('')}</select>
   <span class="mute" style="font-size:calc(12.5px*var(--fs,1))">자격·교육·건강검진은 「자격·교육·검진」 메뉴에서 관리합니다</span><input id="wf_q" type="search" style="width:220px;border:2px solid var(--pri2)" placeholder="🔍 이름·전화·직급·직군 검색" value="${esc(f.q)}" oninput="wFilt(this.value)" autocomplete="off"><span class="sp"></span><button class="btn" onclick="ptnBulk()">🤝 외주 업체명 일괄 변경</button><button class="btn pri" onclick="aWorkerForm('')">+ 신규 입사자 등록</button></div>
-  <div class="tbl-wrap" style="margin-top:10px"><table class="nw"><tr><th>소속</th><th>부서</th><th>형태</th><th>입사일</th><th>직군</th><th>직급</th><th>이름</th><th>주민등록번호</th><th>전화번호</th><th style="text-align:right">1공수 단가</th><th>퇴사일</th><th>상태</th><th>동의 현황</th><th>권한</th><th>관리</th></tr>`;
-  h+=`<tr id="wf_none" style="display:${ws.length?'none':''}"><td colspan="15" class="mute">해당하는 근로자가 없습니다.</td></tr>`;
-  ws.forEach(w=>{h+=`<tr class="wf_r" data-s="${esc([w.name,w.phone,String(w.phone||'').replace(/\D/g,''),w.partner||'',w.rank||'',w.jobType||'',w.empNo||'',w.dept||''].join(' ').toLowerCase())}"><td>${esc(affLabel(w))}</td><td>${w.dept?esc(w.dept):'<span class="mute">-</span>'}</td><td>${w.type}</td><td>${w.join}</td><td>${w.jobType?`<span class="chip ${w.jobType==='사무직'?'st-ok':''}">${esc(w.jobType)}</span>`:'<span class="mute">-</span>'}</td><td>${w.rank?esc(w.rank):'<span class="mute">-</span>'}</td><td><b>${esc(w.name)}</b>${w.empNo?` <span class="mute" style="font-size:calc(12px*var(--fs,1))">#${esc(w.empNo)}</span>`:''}</td><td>${rrnShow(w.rrn)}</td><td>${esc(w.phone)}</td><td style="text-align:right">${rateShow(w.rate)}</td><td>${w.leave||'-'}</td><td><span class="chip ${w.status==='재직'?'st-ok':'st-bad'}">${w.status}</span>${w.status==='재직'&&!w.pw?'<span class="chip c-out">첫 로그인 전</span>':''}</td><td style="white-space:nowrap">${w.privacy?`<span class="chip st-ok" title="개인정보 동의 ${esc(w.privacy)}">개인 ✓</span>`:'<span class="chip c-out" title="개인정보 미동의">개인 ✗</span>'}${w.consent?`<span class="chip st-ok" title="위치정보 동의 ${esc(w.consent)}">위치 ✓</span>`:'<span class="chip c-out" title="위치정보 미동의">위치 ✗</span>'}</td><td style="white-space:nowrap">${roleLabel(w)}</td><td style="white-space:nowrap">${(!isSuper()&&w.role!=='worker')?'<span class="mute">전체 관리자만 변경</span>':`<button class="btn sm" onclick="aWorkerForm('${w.id}')">수정</button> ${isSuper()&&w.status==='재직'?`<button class="btn sm" onclick="aRoleForm('${w.id}')">권한</button> `:''}${w.status==='재직'?(w.id!==ses.uid?`<button class="btn sm bad" onclick="aLeave('${w.id}')">퇴사</button>`:''):(w.status==='퇴사'?`<button class="btn sm" onclick="aRejoin('${w.id}')">재입사</button>`:w.status==='가입반려'?`<button class="btn sm ok" onclick="aSignForm('${w.id}')">승인</button>`:'')} ${w.id!==ses.uid?(w.pw?`<button class="btn sm" onclick="aPin('${w.id}')">비번 초기화</button>`:`<button class="btn sm" onclick="aSetupCode('${w.id}')" title="최초 비밀번호 설정용 1회용 코드">🔑 가입코드</button>`):''}`}</td></tr>`;});
+  <div class="tbl-wrap" style="margin-top:10px"><table class="nw"><tr><th>소속</th><th>부서</th><th>형태</th><th>입사일</th><th>직군</th><th>직급</th><th>이름</th><th>주민등록번호</th><th>전화번호</th><th style="text-align:right">1공수 단가</th><th>퇴사일</th><th>상태</th><th title="휴대폰·PC에서 알림 켜기를 했는지">알림</th><th>동의 현황</th><th>권한</th><th>관리</th></tr>`;
+  h+=`<tr id="wf_none" style="display:${ws.length?'none':''}"><td colspan="16" class="mute">해당하는 근로자가 없습니다.</td></tr>`;
+  ws.forEach(w=>{h+=`<tr class="wf_r" data-s="${esc([w.name,w.phone,String(w.phone||'').replace(/\D/g,''),w.partner||'',w.rank||'',w.jobType||'',w.empNo||'',w.dept||''].join(' ').toLowerCase())}"><td>${esc(affLabel(w))}</td><td>${w.dept?esc(w.dept):'<span class="mute">-</span>'}</td><td>${w.type}</td><td>${w.join}</td><td>${w.jobType?`<span class="chip ${w.jobType==='사무직'?'st-ok':''}">${esc(w.jobType)}</span>`:'<span class="mute">-</span>'}</td><td>${w.rank?esc(w.rank):'<span class="mute">-</span>'}</td><td><b>${esc(w.name)}</b>${w.empNo?` <span class="mute" style="font-size:calc(12px*var(--fs,1))">#${esc(w.empNo)}</span>`:''}</td><td>${rrnShow(w.rrn)}</td><td>${esc(w.phone)}</td><td style="text-align:right">${rateShow(w.rate)}</td><td>${w.leave||'-'}</td><td><span class="chip ${w.status==='재직'?'st-ok':'st-bad'}">${w.status}</span>${w.status==='재직'&&!w.pw?'<span class="chip c-out">첫 로그인 전</span>':''}</td><td style="white-space:nowrap">${wPushChip(w)}</td><td style="white-space:nowrap">${w.privacy?`<span class="chip st-ok" title="개인정보 동의 ${esc(w.privacy)}">개인 ✓</span>`:'<span class="chip c-out" title="개인정보 미동의">개인 ✗</span>'}${w.consent?`<span class="chip st-ok" title="위치정보 동의 ${esc(w.consent)}">위치 ✓</span>`:'<span class="chip c-out" title="위치정보 미동의">위치 ✗</span>'}</td><td style="white-space:nowrap">${roleLabel(w)}</td><td style="white-space:nowrap">${(!isSuper()&&w.role!=='worker')?'<span class="mute">전체 관리자만 변경</span>':`<button class="btn sm" onclick="aWorkerForm('${w.id}')">수정</button> ${isSuper()&&w.status==='재직'?`<button class="btn sm" onclick="aRoleForm('${w.id}')">권한</button> `:''}${w.status==='재직'?(w.id!==ses.uid?`<button class="btn sm bad" onclick="aLeave('${w.id}')">퇴사</button>`:''):(w.status==='퇴사'?`<button class="btn sm" onclick="aRejoin('${w.id}')">재입사</button>`:w.status==='가입반려'?`<button class="btn sm ok" onclick="aSignForm('${w.id}')">승인</button>`:'')} ${w.id!==ses.uid?(w.pw?`<button class="btn sm" onclick="aPin('${w.id}')">비번 초기화</button>`:`<button class="btn sm" onclick="aSetupCode('${w.id}')" title="최초 비밀번호 설정용 1회용 코드">🔑 가입코드</button>`):''}`}</td></tr>`;});
   if(q)setTimeout(()=>wFilt(q,1),0);
   return h+`</table></div><p class="mute">퇴사자는 삭제하지 않고 로그인만 막습니다. 근로계약 관련 서류는 근로기준법상 보존 의무(3년)가 있어 출근 기록을 그대로 보존합니다.</p></div>`;
 }
