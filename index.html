@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.03u-->
+<!DOCTYPE html><!--v:2026.12.03v-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2804,7 +2804,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.03u';
+const APP_VER='2026.12.03v';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -4073,7 +4073,7 @@ function aRoster(){const t=today();const d=ui.rDate||nextWork(t);ui.rDate=d;cons
   const isLv=w=>typeof leaveOn==='function'&&leaveOn(w.id,d);
   const sel=ui.rSel;const tgt=k=>sel&&(k==='any'||sel.k===k)?' target':'';
   let h=`<div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">작업 배치</h3><button class="btn sm" onclick="ui.rDate=addDaysC('${d}',-1);ui.rSel=null;render()">◀</button><input type="date" value="${d}" style="width:auto" onchange="ui.rDate=this.value;ui.rSel=null;render()"><button class="btn sm" onclick="ui.rDate=addDaysC('${d}',1);ui.rSel=null;render()">▶</button><span class="sp"></span>
-  ${rs.some(r=>r.status==='임시')?`<button class="btn ok" onclick="rPublish('${d}')">임시 ${rs.filter(r=>r.status==='임시').length}건 모두 공개</button>`:''}${rs.length?`<span class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" onclick="rcPickAll('${d}',${rs.every(r=>(ui.rcSel||{})[r.id])?0:1})">${rs.every(r=>(ui.rcSel||{})[r.id])?'☑ 선택 해제':'☐ 카드 전체 선택'}</button><button class="btn" onclick="rCertBatch('${d}')">🪪 선택 카드 교육필증 (<span id="rc_bn">${rs.filter(r=>(ui.rcSel||{})[r.id]).length}</span>)</button><button class="btn bad" onclick="rDelMany('${d}')">🗑 선택 카드 삭제 (<span id="rc_bn2">${rs.filter(r=>(ui.rcSel||{})[r.id]).length}</span>)</button></span>`:''}<button class="btn" onclick="rCopy('${d}')">이전 명단 복사</button><button class="btn pri" onclick="rForm('','${d}')">+ 공사 투입 추가</button></div>
+  ${rs.some(r=>r.status==='임시')?`<button class="btn ok" onclick="rPublish('${d}')">임시 ${rs.filter(r=>r.status==='임시').length}건 모두 공개</button>`:''}${rs.length?`<span class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn" style="background:#eef4ff;border-color:#2f6fd6;color:#1f5fa8;font-weight:700" onclick="rcPickAll('${d}',${rs.every(r=>(ui.rcSel||{})[r.id])?0:1})">${rs.every(r=>(ui.rcSel||{})[r.id])?'☑ 선택 해제':'☐ 카드 전체 선택'}</button><button class="btn" style="background:#eef7f0;border-color:#2e7d32;color:#1f6b2a;font-weight:700" onclick="rCertBatch('${d}')">🪪 선택 카드 교육필증 (<span id="rc_bn">${rs.filter(r=>(ui.rcSel||{})[r.id]).length}</span>)</button><button class="btn bad" onclick="rDelMany('${d}')">🗑 선택 카드 삭제 (<span id="rc_bn2">${rs.filter(r=>(ui.rcSel||{})[r.id]).length}</span>)</button></span>`:''}<button class="btn" onclick="rCopy('${d}')">이전 명단 복사</button><button class="btn pri" onclick="rForm('','${d}')">+ 공사 투입 추가</button></div>
   ${(()=>{const k=ackSum(rs);return k.n?`<div class="${k.miss.length?'warnbox':'infobox'}" style="margin:8px 0 0">👀 근로자 확인 <b>${k.a}/${k.n}명</b>${k.miss.length?` · 미확인: ${esc(k.miss.join(', '))} <span class="mute">(확인할 때까지 1시간마다 재알림, 최대 5번)</span>`:' · 모두 확인했습니다 ✔'}</div>`:'';})()}<p class="mute" style="margin:8px 0 0">${fmtDay(d)} · 공사 ${rs.length}건 · ${Object.keys(used).length}명 투입 · 미배치 ${off.length}명. 이름 옆 <b style="color:var(--ok)">✔</b>는 근로자가 확인함, <b style="color:var(--bad)">⏳</b>는 아직 미확인입니다. <b>사람·차량을 끌어서</b> 공사의 역할 칸(관리·안전·신호·화기·밀폐·작업)에 놓으세요. 안전·신호·화기·밀폐는 근로자관리에서 자격을 체크한 사람만 들어가고, <b>신호·화기는 「+겸직」으로 한 사람이 함께</b> 맡을 수 있습니다 (휴대폰은 <b>눌러서 고른 뒤 놓을 칸을 누르기</b>). 한 사람은 하루에 한 공사에만 들어가며(<b>관리는 여러 공사 중복 가능</b>), 다른 공사로 옮기면 원래 공사에서 자동으로 빠집니다.</p>
   ${sel?`<div class="infobox" style="margin-bottom:0">선택됨: <b>${esc(sel.k==='m'?W(sel.id).name:carLabel(carOf(sel.id)))}</b> — 놓을 칸을 누르세요. <button class="btn sm" onclick="ui.rSel=null;render()">선택 취소</button></div>`:''}</div>
   <div class="rboard"><div class="card rpool rzone${tgt('any')}" data-to="" data-role="" onclick="rZone(event,'','','any')"><h4 style="margin:0 0 6px">미배치 인원 (${off.length})</h4><div class="dzone">${off.map(w=>rChipM({wid:w.id,name:w.name+(isLv(w)?' (휴가)':'')},'',w.quals)).join('')||'<span class="mute" style="font-size:calc(13px*var(--fs,1))">모두 배치됨</span>'}</div>
