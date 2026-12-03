@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.03z-->
+<!DOCTYPE html><!--v:2026.12.04b-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2804,7 +2804,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.03z';
+const APP_VER='2026.12.04b';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3478,7 +3478,7 @@ async function cliUp(nm,k,inp){const f=(inp.files||[])[0];inp.value='';if(!f)ret
 function cliForm(nm){const d=nm?cliDoc(nm):null;
   openModal(`<div class="mbox" style="max-width:480px"><div class="row"><h3 style="margin:0">${nm?'발주처 정보 수정':'+ 발주처 추가'}</h3><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
   <label class="f" style="margin-top:8px"><span>발주처 이름 *</span><input id="cl_n" value="${esc(nm||'')}" ${nm?'readonly':''} maxlength="60" placeholder="예: 현대제철"></label>
-  <label class="f"><span>사업자등록번호</span><input id="cl_b" inputmode="numeric" value="${esc(d&&d.bizNo||'')}" placeholder="000-00-00000"></label>
+  <label class="f"><span>사업자등록번호</span><input id="cl_b" inputmode="numeric" data-nocomma="1" value="${esc(d&&d.bizNo||'')}" placeholder="000-00-00000"></label>
   <label class="f"><span>메모</span><input id="cl_m" value="${esc(d&&d.memo||'')}" maxlength="200" placeholder="예: 당진공장 기준, 2026년 사본"></label>
   <div class="row" style="gap:6px">${d?`<button class="btn bad" onclick="cliDel('${d.id}')">삭제</button>`:''}<span class="sp"></span><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="cliSave()">저장</button></div></div>`);}
 async function cliSave(){const g=k=>document.getElementById(k).value.trim();if(!g('cl_n')){toast('발주처 이름을 입력하세요.');return;}if(!LIVE){toast('시제품에서는 저장되지 않습니다.');return;}
@@ -3496,7 +3496,7 @@ const pctS=v=>(v===''||v==null||!isFinite(v))?'':(Math.round(v*1000)/10)+'%';
 const msum=a=>(a||[]).reduce((t,v)=>t+(Number(v)||0),0);
 function numIn(v){const d=String(v==null?'':v).replace(/[^0-9-]/g,'');return (d===''||d==='-')?'':Number(d);}
 /* 사이트 전체: 금액 입력칸(inputmode=numeric)은 치는 동안 자동으로 천 단위 콤마 — 전화·주민번호·사업자번호·카드번호·반경은 제외 */
-const NUM_SKIP=/phone|rrn|biz|_f4|_l4|su_r|fs_rad|mgrph|otp|pin/i;
+const NUM_SKIP=/phone|rrn|biz|cl_b|_f4|_l4|su_r|fs_rad|mgrph|otp|pin/i;   /* cl_b: 발주처 사업자등록번호 (2026-12-04 수정: 콤마가 붙어 수정이 안 되던 문제) */
 function numEligible(el){return el&&el.tagName==='INPUT'&&el.getAttribute('inputmode')==='numeric'&&el.type!=='tel'&&el.type!=='password'&&!NUM_SKIP.test(el.id||'')&&!el.dataset.nocomma;}
 function numFmt(el,keepCaret){const v=el.value;if(!v||/[^\d,\s원-]/.test(v.replace(/^\s+|\s+$/g,'')))return;const neg=/^\s*-/.test(v),d=v.replace(/[^\d]/g,'');
   const nv=d?(neg?'-':'')+Number(d).toLocaleString('ko-KR'):(neg?'-':'');if(nv===v)return;
@@ -7341,22 +7341,28 @@ async function fpCodeEnsure(id){const e=document.getElementById('fp_code');if(!e
 async function projAutoAll(){const L=(S.projects||[]).filter(p=>!String(p.code||'').trim()),nc=L.filter(p=>!String(p.client||'').trim());
   if(!(await confirmBox('발주번호가 없는 공사 '+L.length+'건에 「발주처-번호」를 채울까요?'+(nc.length?'\n(발주처도 비어 있는 '+nc.length+'건은 건너뜁니다)':''),'채우기')))return;
   if(!LIVE){toast('시제품에서는 저장되지 않습니다.');return;}const r=await window.liveRun('proj_autocode',{});if(r&&r.skip&&r.skip.length)toast('발주처가 비어 건너뛴 공사: '+r.skip.join(', '));}
+/* 공사 등록·수정: 안전관리비 계상금액 (2026-12-03) — 적으면 안전관리비 대장 등록, 비우면 대상 아님 */
+function pSafeB(p){if(!p||!p.id||p.noSafety)return '';const y=Number(today().slice(0,4)),L=(S.safety||[]).filter(x=>x.projectId===p.id&&x.budget!==''&&x.budget!=null).sort((a,b)=>Math.abs(a.year-y)-Math.abs(b.year-y));return L.length?L[0].budget:'';}
+function fpSafeHint(){const e=document.getElementById('fp_safe_h'),v=(document.getElementById('fp_safe')||{}).value||'';if(e)e.innerHTML=v?'🟢 저장하면 <b>안전관리비 대장</b>에 이 금액으로 올라갑니다':'⚪ 비워 두면 <b>안전관리비 대상 아님</b> (안전관리비 대장에 안 올라감)';}
+async function fpSafeOk(id){const v=((document.getElementById('fp_safe')||{}).value||'').replace(/\D/g,'');if(v||!id)return true;const p=P(id);if(!p||p.noSafety)return true;
+  const used=(S.safety||[]).some(x=>x.projectId===id&&sUsed(x));return await confirmBox(`<b>${esc(p.name)}</b>\n\n안전관리비 계상금액이 비어 있어 <b>안전관리비 대상 아님</b>으로 바뀝니다.${used?'\n(이미 입력된 사용금액은 지워지지 않고 대장에 남습니다)':''}`,'대상 아님으로 저장');}
 function aProjForm(id){const p=id?P(id):{code:'',name:'',client:'',addr:'',lat:'',lng:'',radius:500,start:today(),end:'',active:true};
   openModal(`<div class="mbox" style="max-width:640px"><div class="row"><h2 style="margin:0">${id?'공사 수정':'공사 등록'}</h2><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
   <div class="grid2" style="margin-top:12px"><label class="f"><span>수주처 (일을 받은 회사)</span><select id="fp_ctr" onchange="ctrPick(this)">${ctrOpts(p.contractor||'고센이엔지')}</select></label><label class="f"><span>발주처</span><input id="fp_client" value="${esc(p.client)}"></label></div>
   <div class="grid2"><label class="f"><span>발주번호</span><input id="fp_code" value="${esc(p.code)}" placeholder="발주처에서 받은 발주번호"></label><div style="align-self:end;margin-bottom:10px"><button type="button" class="btn sm" onclick="fpAutoCode('${id}')">발주번호 없음 → 「발주처-번호」</button><div class="mute" style="font-size:calc(11.5px*var(--fs,1));margin-top:3px">발주번호를 못 받았으면 발주처 이름 뒤에 번호를 붙여 관리합니다 (예: 현대제철-3).</div></div></div>
   <div class="grid2"><label class="f"><span>공장명</span><input id="fp_plant" value="${esc(p.plant)}" placeholder="예: 당진제철소 C열연공장"></label><label class="f"><span>공사명 * (근로자 드롭다운에 표시)</span><input id="fp_name" value="${esc(p.name)}"></label></div>
   <div class="grid2"><label class="f"><span>수주금액 (원)</span><input id="fp_amount" inputmode="numeric" value="${p.amount===''||p.amount==null?'':Number(p.amount).toLocaleString('ko-KR')}" placeholder="예: 15,000,000" oninput="const d=this.value.replace(/\\D/g,'');this.value=d?Number(d).toLocaleString('ko-KR'):''"></label><label class="f"><span>계약 시작일</span><input id="fp_start" type="date" value="${esc(p.contractStart||'')}"></label></div>
+  <div class="grid2"><label class="f"><span>안전관리비 계상금액 (원)</span><input id="fp_safe" inputmode="numeric" value="${(()=>{const v=pSafeB(p);return v===''?'':Number(v).toLocaleString('ko-KR');})()}" placeholder="비우면 안전관리비 대상 아님" oninput="const d=this.value.replace(/\\D/g,'');this.value=d?Number(d).toLocaleString('ko-KR'):'';fpSafeHint()"></label><div id="fp_safe_h" class="mute" style="align-self:end;margin-bottom:12px;font-size:calc(12px*var(--fs,1))">${pSafeB(p)===''?'⚪ 비워 두면 <b>안전관리비 대상 아님</b> (안전관리비 대장에 안 올라감)':'🟢 저장하면 <b>안전관리비 대장</b>에 이 금액으로 올라갑니다'}</div></div>
   <div class="grid2"><label class="f"><span>공사분류</span><select id="fp_pcat"><option value="">(분류 안 함)</option>${['기계설비','그외'].map(c=>`<option ${p.pcat===c?'selected':''}>${c}</option>`).join('')}</select></label><div></div></div>
   <div class="grid2"><label class="f"><span>PM 이름</span><input id="fp_mgr" list="mgr_dl" autocomplete="off" value="${esc(p.mgrName)}" oninput="mgrAuto('fp_mgr','fp_mgrph')"></label><label class="f"><span>PM 연락처 (숫자만)</span><input id="fp_mgrph" inputmode="numeric" value="${esc(p.mgrPhone)}" placeholder="이름을 입력하면 자동으로 채워집니다" oninput="this.value=this.value.replace(/\\D/g,'');this.dataset.auto=''"></label></div>${mgrDatalist()}<div id="fp_mgr_hint" class="mute" style="margin:-6px 0 10px;font-size:calc(12px*var(--fs,1))"></div>
-  <label class="row" style="margin:4px 0 10px;gap:8px"><input type="checkbox" id="fp_nosafe" style="width:auto" ${p.noSafety?'checked':''}> <span><b>안전관리비 대상 아님</b> <span class="mute">— 체크하면 안전관리비 대장에 올라가지 않습니다 (기성준공 대장에는 그대로 올라감)</span></span></label>
+
   <p class="mute" style="margin-top:0">출퇴근 위치는 공사가 아니라 <b>출근 QR</b> 탭의 휴게쉼터(QR 장소)로 확인합니다.</p>
   <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="aProjSave('${id}')">저장</button></div></div>`);}
-async function aProjSave(id){if(!(await fpCodeEnsure(id)))return;const g=k=>document.getElementById(k).value.trim();
+async function aProjSave(id){if(!(await fpCodeEnsure(id)))return;if(!(await fpSafeOk(id)))return;const g=k=>document.getElementById(k).value.trim();
   const name=g('fp_name');
   if(!name){toast('공사명을 입력하세요.');return;}
   const amt=g('fp_amount').replace(/[,\s원]/g,'');
-  const data={code:g('fp_code'),contractStart:g('fp_start'),pcat:g('fp_pcat'),name,client:g('fp_client'),plant:g('fp_plant'),amount:amt===''?'':Number(amt),mgrName:g('fp_mgr'),mgrPhone:g('fp_mgrph').replace(/\D/g,''),noSafety:document.getElementById('fp_nosafe').checked};if(data.mgrName&&!data.mgrPhone)data.mgrPhone=mgrPhoneC(mgrDirC(),data.mgrName);
+  const data={code:g('fp_code'),contractStart:g('fp_start'),pcat:g('fp_pcat'),name,client:g('fp_client'),plant:g('fp_plant'),amount:amt===''?'':Number(amt),mgrName:g('fp_mgr'),mgrPhone:g('fp_mgrph').replace(/\D/g,''),noSafety:!g('fp_safe').replace(/\D/g,'')};if(data.mgrName&&!data.mgrPhone)data.mgrPhone=mgrPhoneC(mgrDirC(),data.mgrName);
   if(id){Object.assign(P(id),data);logG(ses.uid,'공사 수정',name);}
   else{S.projects.push(Object.assign({id:uid(),active:true,done:false},data));logG(ses.uid,'공사 등록',`${data.code?data.code+' ':''}${name}`);}
   save();closeModal();render();toast('저장했습니다.');}
@@ -8446,7 +8452,7 @@ aRejoinDo=function(id){const d=document.getElementById('rj_date').value;if(!d)re
 aPin=async function(id){const w=W(id);if(!(await confirmBox(`<b>${esc(w.name)}</b>의 비밀번호를 초기화할까요?\n\n다음 로그인 때 주민등록번호로 본인 확인 후 새 비밀번호를 직접 정하게 됩니다.`,'초기화')))return;run('resetPw',{id});};
 
 /* ----- 관리자: 공사 ----- */
-aProjSave=async function(id){if(!(await fpCodeEnsure(id)))return;const g=k=>document.getElementById(k).value.trim();run('saveProject',{id,data:{code:g('fp_code'),contractor:g('fp_ctr'),contractStart:g('fp_start'),pcat:g('fp_pcat'),client:g('fp_client'),plant:g('fp_plant'),name:g('fp_name'),amount:g('fp_amount'),mgrName:g('fp_mgr'),mgrPhone:g('fp_mgrph'),noSafety:document.getElementById('fp_nosafe').checked}},null,true).then(r=>{if(r)closeModal(),render();});};
+aProjSave=async function(id){if(!(await fpCodeEnsure(id)))return;if(!(await fpSafeOk(id)))return;const g=k=>document.getElementById(k).value.trim();run('saveProject',{id,data:{code:g('fp_code'),contractor:g('fp_ctr'),contractStart:g('fp_start'),pcat:g('fp_pcat'),client:g('fp_client'),plant:g('fp_plant'),name:g('fp_name'),amount:g('fp_amount'),mgrName:g('fp_mgr'),mgrPhone:g('fp_mgrph'),safeBudget:g('fp_safe')}},null,true).then(r=>{if(r)closeModal(),render();});};
 aProjToggle=function(id){run('projectToggle',{id});};
 aProjDone=async function(id,on){const p=P(id);
   if(on){const pend=S.records.filter(r=>(r.status==='pending'||r.status==='draft')&&r.entries.some(e=>e.projectId===id)).length;
