@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.04h-->
+<!DOCTYPE html><!--v:2026.12.04i-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2807,7 +2807,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.04h';
+const APP_VER='2026.12.04i';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3480,11 +3480,15 @@ async function cliUp(nm,k,inp){const f=(inp.files||[])[0];inp.value='';if(!f)ret
   try{if(f.size>15*1024*1024)throw new Error('15MB 이하 파일만 됩니다.');const id=await cliEnsure(nm);if(!id)return;const q=await qImg(f);await cliCall('cli_fileUp',{id,k,name:f.name,mime:q.mime,b64:q.b64});render();}catch(e){window.liveFail(e);}}
 function cliForm(nm){const d=nm?cliDoc(nm):null;
   openModal(`<div class="mbox" style="max-width:480px"><div class="row"><h3 style="margin:0">${nm?'발주처 정보 수정':'+ 발주처 추가'}</h3><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
-  <label class="f" style="margin-top:8px"><span>발주처 이름 *</span><input id="cl_n" value="${esc(nm||'')}" ${nm?'readonly':''} maxlength="60" placeholder="예: 현대제철"></label>
+  <label class="f" style="margin-top:8px"><span>발주처 이름 *</span><input id="cl_n" data-old="${esc(nm||'')}" value="${esc(nm||'')}" maxlength="60" placeholder="예: 현대제철">${nm?'<div class="mute" style="font-size:calc(11.5px*var(--fs,1));margin-top:3px">이름을 바꾸면 공사·발주처 담당자·세금계산서 요청(지난 기록 포함)·선작업의 발주처 이름도 함께 바뀝니다. 같은 이름이 이미 있으면 하나로 합쳐집니다.</div>':''}</label>
   <label class="f"><span>사업자등록번호</span><input id="cl_b" inputmode="numeric" data-nocomma="1" value="${esc(d&&d.bizNo||'')}" placeholder="000-00-00000"></label>
   <label class="f"><span>메모</span><input id="cl_m" value="${esc(d&&d.memo||'')}" maxlength="200" placeholder="예: 당진공장 기준, 2026년 사본"></label>
   <div class="row" style="gap:6px">${d?`<button class="btn bad" onclick="cliDel('${d.id}')">삭제</button>`:''}<span class="sp"></span><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="cliSave()">저장</button></div></div>`);}
 async function cliSave(){const g=k=>document.getElementById(k).value.trim();if(!g('cl_n')){toast('발주처 이름을 입력하세요.');return;}if(!LIVE){toast('시제품에서는 저장되지 않습니다.');return;}
+  const old=(document.getElementById('cl_n').dataset.old||'').trim(),nw=g('cl_n');
+  if(old&&old!==nw){const same=cliNames().indexOf(nw)>=0,cnt=k=>(S[k]||[]).filter(o=>String(o.client||'').trim()===old).length;   /* 발주처 이름 바꾸기 (2026-12-04 요청) */
+    if(!(await confirmBox(`발주처 이름을 바꿀까요?\n\n<b>${esc(old)}</b> → <b>${esc(nw)}</b>\n\n함께 바뀌는 곳: 공사 ${cnt('projects')}건 · 발주처 담당자 ${cnt('tcont')}명 · 세금계산서 요청 ${cnt('taxreqs')}건 (지난 발행 기록 포함) · 선작업 ${cnt('prework')}건${same?'\n\n⚠ 「'+esc(nw)+'」가 이미 있어 <b>하나로 합쳐집니다</b>.':''}`,'이름 바꾸기')))return;
+    const r=await window.liveRun('cli_rename',{from:old,to:nw},null,true);if(!r)return;}
   const d=cliDoc(g('cl_n'));const r=await cliCall('cli_save',{id:d?d.id:'',data:{client:g('cl_n'),bizNo:g('cl_b'),memo:g('cl_m')}});if(r){closeModal();render();}}
 async function cliDel(id){const d=(S.clidocs||[]).find(x=>x.id===id);if(!d)return;if(!(await confirmBox(`<b>${esc(d.client)}</b>의 발주처 정보와 첨부 파일을 지울까요?\n(공사·발주처 담당자 목록에 있으면 이름은 목록에 계속 보입니다)`,'삭제')))return;const r=await cliCall('cli_del',{id});if(r){closeModal();render();}}
 function aGroup(gk){const g=ADMIN_GROUPS.find(x=>x[0]===gk);if(!g)return;const me=W(ses.uid),P=permsOf(me);const ok=k=>k==='ntview'?true:k==='sysreq'?me.role!=='worker':k==='paydue'?payDueOk():k==='vdocs'?vdocsOk(P):k==='sign'?prqAppr():k==='todo'?todoOk(me):k==='prq'?me.role!=='worker':k==='ceo'||k==='ceoviz'||k==='ceotodo'?ceoSee(me):k==='next'||k==='vault'||k==='sysst'?me.role==='admin':k==='forms'||P.indexOf(TAB_PERM[k]||k)>=0||(k==='card'&&me.role==='manager')||(k==='month'&&(S.extTodo||[]).length)||(k==='gisung'&&P.indexOf('proj')>=0);
