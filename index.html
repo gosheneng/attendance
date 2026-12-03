@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.03g-->
+<!DOCTYPE html><!--v:2026.12.03h-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2804,7 +2804,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.03g';
+const APP_VER='2026.12.03h';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -4116,7 +4116,7 @@ function rForm(id,d){const r=id?(S.rosters||[]).find(x=>x.id===id):null;
   const cos=[...new Set([DEF_CO].concat((S.rosters||[]).map(x=>x.company).filter(Boolean)))];
   openModal(`<div class="mbox" style="max-width:640px"><div class="row"><h2 style="margin:0">${id?'작업 배치 수정':'공사 투입 추가'}</h2><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
   <label class="f" style="margin-top:12px"><span>투입일</span><input id="rf_date" type="date" value="${RF.date}" onchange="RF.date=this.value;rfRender()"></label>
-  <label class="f"><span>공사 <b style="color:var(--bad)">*필수</b></span><select id="rf_p" onchange="this.style.borderColor=''"><option value="">— 공사를 선택하세요 —</option>${act.map(p=>`<option value="${p.id}" ${p.id===RF.projectId?'selected':''}>${esc(pFull(p))}</option>`).join('')}</select></label>
+  <label class="f"><span>공사 <b style="color:var(--bad)">*필수</b></span><select id="rf_p" onchange="this.style.borderColor=''"><option value="">— 공사를 선택하세요 —</option>${act.map(p=>`<option value="${p.id}" ${p.id===RF.projectId?'selected':''}>${esc(pFull(p))}</option>`).join('')}</select><button type="button" class="linkbtn" style="margin-top:4px;font-size:calc(12.5px*var(--fs,1));color:#b35c00" onclick="rfPre()">🚧 맞는 공사가 없나요? 선작업(공사 미등록)으로 투입</button></label>
   <div class="grid2"><label class="f"><span>업체명 (다른 업체 발주면 바꾸세요)</span><input id="rf_co" list="rf_codl" value="${esc(RF.company)}"><datalist id="rf_codl">${cos.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
   <label class="f"><span>작업위치</span><input id="rf_loc" value="${esc(RF.location)}" placeholder="예: 소결공장 3층"></label></div>
   <label class="f" style="margin-top:0"><span>👷 외부 인원 공수 담당 <span class="mute" style="font-size:calc(12px*var(--fs,1))">(이 공사 외부 인원의 공수를 확인·수정하는 관리자 1명)</span></span><select id="rf_gsm"><option value="">— 지정 안 함 (월간 출근부 담당자) —</option>${S.workers.filter(w=>w.role!=='worker'&&w.status!=='퇴사').sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')).map(w=>`<option value="${w.id}" ${w.id===RF.gsMgr?'selected':''}>${esc(w.name)}${w.rank?' '+esc(w.rank):''}</option>`).join('')}</select></label>
@@ -4130,6 +4130,25 @@ function rForm(id,d){const r=id?(S.rosters||[]).find(x=>x.id===id):null;
   <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">취소</button><button class="btn" onclick="rSave('임시')">임시저장</button><button class="btn pri" onclick="rSave('확정')">저장 후 공개</button></div></div>`);
   rfRender();rfPermitRender();}
 function rfSync(){const g=k=>{const e=document.getElementById(k);return e?e.value:'';};if(document.getElementById('rf_ts')){RF.tStart=g('rf_ts');RF.tEnd=g('rf_te');}RF.projectId=g('rf_p');RF.company=g('rf_co').trim();RF.location=g('rf_loc').trim();RF.note=g('rf_note').trim();if(document.getElementById('rf_gsm'))RF.gsMgr=g('rf_gsm');}
+/* 🚧 선작업(공사 미등록) 임시 공사로 투입 — 다른 공사명으로 쓰지 않게 (2026-12-03 요청). 발주가 나오면 선작업·미수금에서 실제 공사를 연결 → 자동 이관 */
+function preTmpOf(id){return (S.projects||[]).find(p=>p.preId===id&&!p.preTo);}
+function rfPre(){const L=(S.prework||[]).filter(x=>!x.projectId&&x.kind!=='자재 선구입'&&!(S.projects||[]).some(p=>p.preId===x.id&&p.preTo)).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
+  const cl=[...new Set((S.projects||[]).map(p=>String(p.client||'').trim()).concat((S.tcont||[]).map(o=>String(o.client||'').trim())).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  openTop(`<div class="mbox" style="max-width:520px"><h3 style="margin:0 0 6px">🚧 선작업(공사 미등록)으로 투입</h3>
+  <p class="mute" style="margin:0 0 10px;font-size:calc(13px*var(--fs,1))">발주 전이라 공사가 없을 때 <b>다른 공사명으로 쓰지 말고</b> 여기서 임시 공사를 만드세요. 손익표에는 「선작업(미발주)」 줄로 따로 보이고, 나중에 <b>선작업·미수금</b>에서 실제 공사를 연결하면 작업 배치·출근기록이 <b>한꺼번에 옮겨집니다</b>.</p>
+  ${L.length?`<div class="f"><span>이미 등록된 선작업에 투입</span>${L.map(x=>`<label class="row" style="gap:6px;margin:3px 0"><input type="radio" name="rp_x" value="${x.id}" style="width:auto" onchange="document.getElementById('rp_new').style.display='none'"> ${esc(x.date||'')} · ${esc([x.client,x.plant].filter(Boolean).join(' '))} · <b>${esc(x.title)}</b>${preTmpOf(x.id)?' <span class="chip">임시 공사 있음</span>':''}</label>`).join('')}
+   <label class="row" style="gap:6px;margin:3px 0"><input type="radio" name="rp_x" value="" checked style="width:auto" onchange="document.getElementById('rp_new').style.display=''"> <b>＋ 새 선작업</b></label></div>`:''}
+  <div id="rp_new"><div class="grid2"><label class="f"><span>발주처</span><input id="rp_c" list="rp_cl" placeholder="예: 현대제철"><datalist id="rp_cl">${cl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label class="f"><span>공장·부서</span><input id="rp_pl" placeholder="예: 2냉연"></label></div>
+  <label class="f"><span>작업 내용 <b style="color:var(--bad)">*</b></span><input id="rp_t" maxlength="120" placeholder="예: 핀치롤 긴급 교체 지원"></label>
+  <label class="f"><span>요청자 (선택)</span><input id="rp_r" maxlength="40" placeholder="예: 김OO 과장"></label></div>
+  <div class="row" style="gap:6px;margin-top:8px"><span class="sp"></span><button class="btn" onclick="closeTop()">취소</button><button class="btn pri" onclick="rfPreGo()">🚧 임시 공사로 고르기</button></div></div>`);}
+async function rfPreGo(){const x=(document.querySelector('input[name=rp_x]:checked')||{}).value||'',g=k=>((document.getElementById(k)||{}).value||'').trim();
+  if(!x&&!g('rp_t')){toast('작업 내용을 입력하세요.');document.getElementById('rp_t').focus();return;}
+  if(!LIVE){toast('시제품에서는 저장되지 않습니다.');return;}
+  window.liveBusy(true);let r;try{r=await window.liveCall('pre_tmp',x?{preId:x}:{data:{client:g('rp_c'),plant:g('rp_pl'),title:g('rp_t'),reqBy:g('rp_r'),date:RF.date}});}catch(e){window.liveBusy(false);window.liveFail(e);return;}window.liveBusy(false);
+  if(!r||r.error){toast((r&&r.error)||'만들지 못했습니다.');return;}if(r.state)applyState(r.state);closeTop();
+  const sel=document.getElementById('rf_p'),p=P(r.pid);if(sel&&p){if(![...sel.options].some(o=>o.value===p.id))sel.insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(pFull(p))}</option>`);sel.value=p.id;RF.projectId=p.id;sel.style.borderColor='';const inp=sel.parentNode.querySelector('.acinp');if(inp){inp.value=pFull(p);inp.style.borderColor='#2f6fd6';inp.style.fontWeight='600';}}
+  toast(r.msg||'임시 공사를 골랐습니다.');}
 function rfRender(){const box=document.getElementById('rf_mem');if(!box)return;
   const others={},oRole={};(S.rosters||[]).filter(x=>x.date===RF.date&&x.id!==RF.id).forEach(x=>x.members.forEach(m=>{if(!others[m.wid]||m.role!=='관리'){others[m.wid]=P(x.projectId)?P(x.projectId).name:'다른 공사';}(oRole[m.wid]=oRole[m.wid]||[]).push(m.role);}));
   const blocked=(wid,ro)=>oRole[wid]&&!(ro==='관리'&&oRole[wid].every(x=>x==='관리'));
@@ -5820,7 +5839,7 @@ function aPre(){const all=(S.prework||[]).slice().sort((a,b)=>preStage(a)-preSta
   ${tabs([['open','발주대기',W0.length||''],['unpaid','입금대기',U0.length||''],['paid','입금완료'],['all','전체']],f,'preTab')}
   <div class="tbl-wrap"><table class="nw"><tr><th>발생일</th><th>구분</th><th>발주처·공장</th><th>내용</th><th>요청자</th><th style="text-align:right">예상금액</th><th style="text-align:right">선투입비용</th><th>상태</th><th>발주번호</th><th>입금</th><th>경과</th></tr>`;
   if(!L.length)h+=`<tr><td colspan="11" class="mute">해당 항목이 없습니다.</td></tr>`;
-  L.forEach(x=>{h+=`<tr class="click${prePaid(x)?' isdone':''}" onclick="pwForm('${x.id}')"><td>${esc(x.date||'')}</td><td>${esc(x.kind||'')}</td><td>${esc([x.client,x.plant].filter(Boolean).join(' · '))}</td><td style="max-width:260px;white-space:normal"><b>${esc(x.title)}</b></td><td>${esc(x.reqBy||'')}</td><td style="text-align:right">${won(x.amount)}</td><td style="text-align:right">${won(x.cost)}</td><td><span class="chip ${PRE_ST[x.status]||''}">${esc(x.status)}</span></td><td>${x.po?esc(x.po):'<span class="chip st-pend">발주대기</span>'}</td><td>${prePaid(x)?`<span class="chip st-ok">입금완료</span> <span class="mute">${esc(x.payDate)}${x.payAmt!==''&&x.payAmt!=null&&Number(x.payAmt)!==Number(x.amount)?' · '+won(x.payAmt)+'원':''}</span>`:x.po?'<span class="chip st-bad">입금대기</span>':'<span class="mute">-</span>'}</td><td>${preAge(x)}</td></tr>`;});
+  L.forEach(x=>{h+=`<tr class="click${prePaid(x)?' isdone':''}" onclick="pwForm('${x.id}')"><td>${esc(x.date||'')}</td><td>${esc(x.kind||'')}</td><td>${esc([x.client,x.plant].filter(Boolean).join(' · '))}</td><td style="max-width:260px;white-space:normal"><b>${esc(x.title)}</b>${(()=>{const t=preTmpOf(x.id);if(t){const n=(S.rosters||[]).filter(r=>r.projectId===t.id).length;return ` <span class="chip" style="background:#fff4e0" title="작업 배치에 임시 공사로 투입 · 실제 공사를 연결하면 자동 이관">🚧 임시 공사 투입 ${n}건</span>`;}return (S.projects||[]).some(p=>p.preId===x.id&&p.preTo)?' <span class="chip st-ok">🔗 이관 완료</span>':'';})()}</td><td>${esc(x.reqBy||'')}</td><td style="text-align:right">${won(x.amount)}</td><td style="text-align:right">${won(x.cost)}</td><td><span class="chip ${PRE_ST[x.status]||''}">${esc(x.status)}</span></td><td>${x.po?esc(x.po):'<span class="chip st-pend">발주대기</span>'}</td><td>${prePaid(x)?`<span class="chip st-ok">입금완료</span> <span class="mute">${esc(x.payDate)}${x.payAmt!==''&&x.payAmt!=null&&Number(x.payAmt)!==Number(x.amount)?' · '+won(x.payAmt)+'원':''}</span>`:x.po?'<span class="chip st-bad">입금대기</span>':'<span class="mute">-</span>'}</td><td>${preAge(x)}</td></tr>`;});
   return h+'</table></div></div>';}
 function preTab(k){ui.preF=k;render();}
 /* 선작업·자재 선구입: 발주처·공장(부서)·요청자(직책)·연락처를 「발주처 담당자」에서 골라 한 번에 채움 (2026-11-30 요청 — 등록 안 된 사람은 못 적음) */
@@ -5844,7 +5863,7 @@ function pwForm(id,grp){   /* 2026-11-30 요청: 구분→발생일→발주처�
   const mat=x0?x0.kind==='자재 선구입':grp==='mat';
   const x=x0||{kind:mat?'자재 선구입':'선작업(돌발)',date:today(),client:'',plant:'',title:'',reqBy:'',reqTel:'',status:mat?'납품완료':'작업완료',projectId:''};
   const KS=x0?['선작업(돌발)','자재 선구입'].concat(['선작업(돌발)','자재 선구입'].indexOf(x0.kind)<0?[x0.kind]:[]):[mat?'자재 선구입':'선작업(돌발)'];
-  const ps=S.projects.filter(p=>!p.done||p.id===x.projectId);
+  const ps=S.projects.filter(p=>!p.preId&&(!p.done||p.id===x.projectId)),tp=id?preTmpOf(id):null,tpN=tp?(S.rosters||[]).filter(r=>r.projectId===tp.id).length:0,tpD=id?(S.projects||[]).find(p=>p.preId===id&&p.preTo):null;
   openModal(`<div class="mbox" style="max-width:620px"><div class="row"><h2 style="margin:0">${id?(mat?'자재 선구입':'선작업'):mat?'자재 선구입 등록':'선작업 등록'}</h2><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
   <div class="grid2" style="margin-top:12px">
   <label class="f"><span>구분</span><select id="pw_kind" onchange="document.getElementById('pw_dl').textContent=this.value==='자재 선구입'?'발생일 (구입일)':'발생일 (작업일)'" ${KS.length<2?'disabled':''}>${KS.map(k=>`<option ${k===x.kind?'selected':''}>${k}</option>`).join('')}</select></label>
@@ -5854,15 +5873,18 @@ function pwForm(id,grp){   /* 2026-11-30 요청: 구분→발생일→발주처�
     <input type="hidden" id="pw_client" value="${esc(x.client||'')}"><input type="hidden" id="pw_plant" value="${esc(x.plant||'')}"><input type="hidden" id="pw_req" value="${esc(x.reqBy||'')}"><input type="hidden" id="pw_tel" value="${esc(x.reqTel||'')}">
     <div id="pw_ctinfo" class="mute" style="font-size:calc(12.5px*var(--fs,1));margin-top:4px">${x.client?pwCtInfo(x.client,x.plant,x.reqBy,x.reqTel):''}</div></div>
   <label class="f" style="grid-column:1/-1"><span>내용 (${mat?'자재':'작업'})</span><input id="pw_title" value="${esc(x.title||'')}" placeholder="${mat?'예: 앵커볼트 선구입':'예: 2냉연 롤 교체 긴급 지원'}"></label>
-  <label class="f" style="grid-column:1/-1"><span>신규 계약 시 처리할 연결 공사</span><select id="pw_pj"><option value="">— 없음 —</option>${ps.map(p=>`<option value="${p.id}" ${p.id===x.projectId?'selected':''}>${esc(pFull(p))}</option>`).join('')}</select></label></div>
+  <label class="f" style="grid-column:1/-1"><span>신규 계약 시 처리할 연결 공사</span><select id="pw_pj"><option value="">— 없음 —</option>${ps.map(p=>`<option value="${p.id}" ${p.id===x.projectId?'selected':''}>${esc(pFull(p))}</option>`).join('')}</select>${tp?`<div style="margin-top:6px;padding:7px 10px;border-radius:8px;background:#fff4e0;font-size:calc(13px*var(--fs,1))">🚧 작업 배치에 임시 공사 <b>「${esc(tp.name)}」</b>로 <b>${tpN}건</b> 투입돼 있습니다. 실제 공사를 고르고 저장하면 작업 배치·출근기록이 그 공사로 <b>한꺼번에 옮겨집니다</b>.</div>`:tpD?`<div class="mute" style="margin-top:6px;font-size:calc(12.5px*var(--fs,1))">🔗 임시 공사로 투입했던 기록은 「${esc((P(tpD.preTo)||{}).name||'')}」으로 옮겼습니다.</div>`:''}</label></div>
   ${(x.hist||[]).length?`<div class="mute" style="font-size:calc(12px*var(--fs,1));margin:6px 0">${x.hist.slice(-6).map(h=>esc(h.at+' '+((W(h.by)||{}).name||'')+' — '+h.text)).join('<br>')}</div>`:''}
   <div class="row" style="justify-content:flex-end;margin-top:8px">${id?`<button class="btn bad" onclick="pwDel('${id}')">삭제</button><span class="sp"></span>`:''}<button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="pwSave('${id}')">저장</button></div></div>`);
 }
-function pwSave(id){const g=k=>document.getElementById(k).value.trim(),n=k=>g(k).replace(/[^\d.-]/g,'');
+async function pwSave(id){const g=k=>document.getElementById(k).value.trim(),n=k=>g(k).replace(/[^\d.-]/g,'');
   const bad=(el,msg)=>{document.querySelectorAll('#modal .pw_err').forEach(e=>e.remove());const f=document.getElementById(el);f.style.borderColor='var(--bad)';f.focus();(f.closest('label')||f.closest('.f')||f.parentNode).insertAdjacentHTML('beforeend',`<b class="pw_err" style="color:var(--bad);font-size:calc(12px*var(--fs,1))">${msg}</b>`);};
   if(!g('pw_client')){if(!document.getElementById('pw_ctq')){toast('「발주처 담당자」 메뉴에서 담당자를 먼저 등록하세요.');return;}return bad('pw_ctq','발주처 담당자를 목록에서 고르세요.');}
   if(!g('pw_title'))return bad('pw_title','내용(작업·자재)을 입력하세요.');
   const x=id?(S.prework||[]).find(o=>o.id===id)||{}:{},kind=g('pw_kind'),K=v=>v==null?'':v;   /* 화면에서 뺀 칸(상태·금액·발주·입금·메모)은 저장돼 있던 값을 그대로 보냄 */
+  const tp=id?preTmpOf(id):null,np=g('pw_pj');
+  if(tp&&np){const n=(S.rosters||[]).filter(r=>r.projectId===tp.id),ds=[...new Set(n.map(r=>r.date))].sort();
+    if(!(await confirmBox(`🚧 임시 공사 <b>「${esc(tp.name)}」</b>로 투입한 기록을\n<b>「${esc(pFull(P(np)||{}))}」</b>(으)로 옮깁니다.\n\n· 작업 배치 <b>${n.length}건</b>${ds.length?' ('+esc(ds[0])+(ds.length>1?' ~ '+esc(ds[ds.length-1]):'')+')':''}\n· 그 공사로 적힌 근로자 출근기록(작업내역) 전부\n· 그 공사로 잡힌 발주·명세표·계산서 요청\n\n옮긴 뒤에는 되돌릴 수 없습니다. 연결 공사가 맞습니까?`,'확인 · 옮기기')))return;}
   liveOnly('pre_save',{id,data:{kind,date:g('pw_date'),client:g('pw_client'),plant:g('pw_plant'),title:g('pw_title'),reqBy:g('pw_req'),reqTel:g('pw_tel'),status:x.status||(kind==='자재 선구입'?'납품완료':'작업완료'),amount:K(x.amount),cost:K(x.cost),po:K(x.po),poDate:K(x.poDate),payDate:K(x.payDate),payAmt:K(x.payAmt),projectId:g('pw_pj'),memo:K(x.memo)}});}
 async function pwDel(id){const x=(S.prework||[]).find(o=>o.id===id);if(!(await confirmBox(`<b>${esc(x.title)}</b> 항목을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`,'삭제')))return;liveOnly('pre_del',{id});}
 /* 보험 할인 사양 (2026-11-30 요청) — 항목은 설정에서 관리자가 추가·삭제 */
