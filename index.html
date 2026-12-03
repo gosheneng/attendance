@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.04i-->
+<!DOCTYPE html><!--v:2026.12.04k-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2807,7 +2807,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.04i';
+const APP_VER='2026.12.04k';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -7131,17 +7131,17 @@ async function ntSend(){const target=(document.querySelector('input[name=nt_g]:c
   liveOnly('notice_send',{kind,title,body,target});}
 async function ntDel(id){if(!(await confirmBox('이 공지를 내릴까요? 근로자 화면에서 사라집니다.','내리기')))return;liveOnly('notice_del',{id});}
 /* ---------- 근로자: 내 건강검진 (검진표 사진 제출 → 관리자 승인) ---------- */
-function myHealthCard(me){const R=me.hreq||[];
-  return `<div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">🩺 내 건강검진</h3><span class="sp"></span>${LIVE?`<button class="btn pri sm" onclick="myHealthUp()">📷 건강검진표 올리기</button>`:''}</div>
-  <div style="margin-top:8px">${HK.map(([k,nm])=>{const d=hDate(me,k),e=hExp(me,k),st=hState(me,k);return `<div class="row" style="gap:6px;margin:4px 0;flex-wrap:wrap"><span style="min-width:150px">${nm}</span>${d?`<span>${d}</span>`:'<span class="mute">기록 없음</span>'}${e?` <span class="chip ${st==='expired'?'st-bad':st==='soon'?'st-pend':'st-ok'}">${st==='expired'?'기한 지남':ddays(e)+'일 남음'} (~${e})</span>`:''}</div>`;}).join('')}</div>
+function myHealthCard(me){const R=me.hreq||[],T=o=>o[LANG]||o.ko;
+  return `<div class="card"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">🩺 내 건강검진</h3></div>
+  <div style="margin-top:8px">${HK.map(([k,nm])=>{const d=hDate(me,k),e=hExp(me,k),st=hState(me,k);const pend=R.some(r=>r.k===k&&r.status==='대기');return `<div class="row" style="gap:6px;margin:4px 0;flex-wrap:wrap;align-items:center;border-bottom:1px dashed var(--line);padding:6px 0"><span style="min-width:150px;font-weight:600">${nm}</span>${d?`<span>${d}</span>`:'<span class="mute">기록 없음</span>'}${e?` <span class="chip ${st==='expired'?'st-bad':st==='soon'?'st-pend':'st-ok'}">${st==='expired'?'기한 지남':ddays(e)+'일 남음'} (~${e})</span>`:''}<span class="sp"></span>${LIVE?(pend?`<span class="chip st-pend">⏳ ${T({ko:'확인 대기',vi:'Chờ duyệt',en:'Pending'})}</span>`:`<button class="btn pri sm" onclick="myHealthUp('${k}')">📷 ${d?T({ko:'새 결과표 올리기',vi:'Tải kết quả mới',en:'Upload new result'}):T({ko:'결과표 올리기',vi:'Tải kết quả',en:'Upload result'})}</button>`):''}</div>`;   /* 검진 종류별로 따로 올림 (2026-12-04 요청) */}).join('')}</div>
   ${R.map(r=>`<div class="infobox" style="margin-top:8px;${r.status==='반려'?'border-color:var(--bad);background:#fdecec':''}">${r.status==='대기'?'⏳ 확인 대기':'⚠ 반려됨'} · <b>${HNAME[r.k]}</b> ${r.date} <span class="mute">(${esc(String(r.at).slice(0,10))} 제출)</span>${r.status==='반려'?`<div style="margin-top:4px">사유: ${esc(r.reason)}</div><div class="mute" style="font-size:calc(12.5px*var(--fs,1))">검진표를 다시 올려 주세요.</div>`:` <button class="btn sm" onclick="myHealthCancel('${r.id}')">제출 취소</button>`}</div>`).join('')}
   <p class="mute" style="font-size:calc(12.5px*var(--fs,1));margin:8px 0 0">검진을 받은 뒤 결과표를 사진으로 찍어 올리세요. 날짜를 자동으로 읽어 오고, 확인 후 제출하면 관리자가 승인해 반영합니다.</p></div>`;}
 var MH_FILES=[];
-function myHealthUp(){MH_FILES=[];openModal(`<div class="mbox" style="max-width:440px"><div class="row"><h3 style="margin:0">🩺 건강검진표 올리기</h3><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
+function myHealthUp(k0){MH_FILES=[];openModal(`<div class="mbox" style="max-width:440px"><div class="row"><h3 style="margin:0">🩺 ${k0?esc(HNAME[k0])+' 결과표 올리기':'건강검진표 올리기'}</h3><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
   <label class="btn pri" id="mh_add" style="cursor:pointer;margin-top:12px;display:block;text-align:center">📷 검진표 사진 찍기 / 고르기 (최대 4장)<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="myHealthOcr(this)"></label>
   <div id="mh_list" style="margin:8px 0"></div>
   <div id="mh_msg" class="mute" style="font-size:calc(13px*var(--fs,1));margin:8px 0">결과표가 여러 장이면 모두 올려 주세요 (최대 4장). 이름과 검진 날짜가 보이는 면은 밝은 곳에서 찍어 주세요.</div>
-  <div id="mh_form" style="display:none"><label class="f"><span>검진 종류</span><select id="mh_k"><option value="">고르세요</option>${HK.map(([k,nm])=>`<option value="${k}">${nm}</option>`).join('')}</select></label>
+  <div id="mh_form" style="display:none"><label class="f"><span>검진 종류</span><select id="mh_k"><option value="">고르세요</option>${HK.map(([k,nm])=>`<option value="${k}" ${k===k0?'selected':''}>${nm}</option>`).join('')}</select></label>
   <label class="f"><span>검진 받은 날짜</span><input id="mh_d" type="date" max="${today()}"></label>
   <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="myHealthSubmit()">확인했고 제출</button></div></div></div>`);}
 function mhList(){const e=document.getElementById('mh_list');if(!e)return;e.innerHTML=MH_FILES.map((f,i)=>`<div class="row" style="gap:6px;font-size:calc(13px*var(--fs,1));margin:2px 0">📄 ${i+1}. ${esc(f.name)}<span class="sp"></span><button class="btn sm" onclick="MH_FILES.splice(${i},1);mhList()">✕</button></div>`).join('')+(MH_FILES.length?`<div class="mute" style="font-size:calc(12px*var(--fs,1))">${MH_FILES.length}/4장</div>`:'');
