@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.03q-->
+<!DOCTYPE html><!--v:2026.12.03s-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2804,7 +2804,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.03q';
+const APP_VER='2026.12.03s';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3879,7 +3879,7 @@ function notiDest(x){const tg=String(x.tag||''),me=W(ses.uid)||{};
   if(tg==='hq'+ses.uid)return {w:'docs'};
   const t=notiTab(x);if(t&&isStaff(me))return {a:t};if(isStaff(me)&&/^nt/.test(tg))return {a:'ntview'};
   const k=Object.keys(NOTI_W).sort((a,b)=>b.length-a.length).find(k=>tg.indexOf(k)===0&&!(k==='lv'&&tg.indexOf('lvreq')===0));return k?{w:NOTI_W[k]}:null;}
-function notiGo(id){const x=(S.notis||[]).find(o=>o.id===id);if(!x)return;if(!x.read)notiRead(id,0);{const m=/^miss(\d{4}-\d{2}-\d{2})$/.exec(String(x.tag||''));if(m){closeModal();if(isStaff(W(ses.uid)||{}))ui.asWorker=true;window.scrollTo(0,0);if(S.records.some(r=>r.workerId===ses.uid&&r.date===m[1])){ui.wTab='hist';ui.mhSel=m[1];ui.mhMon=m[1].slice(0,7);render();}else pickDay(m[1]);return;}}const d=notiDest(x);
+function notiGo(id){const x=(S.notis||[]).find(o=>o.id===id);if(!x)return;if(!x.read)notiRead(id,0);{const m=/^(?:miss|nout)(\d{4}-\d{2}-\d{2})$/.exec(String(x.tag||''));if(m){closeModal();if(isStaff(W(ses.uid)||{}))ui.asWorker=true;window.scrollTo(0,0);if(S.records.some(r=>r.workerId===ses.uid&&r.date===m[1])){ui.wTab='hist';ui.mhSel=m[1];ui.mhMon=m[1].slice(0,7);render();}else pickDay(m[1]);return;}}const d=notiDest(x);
   if(d&&d.a){if(/^todoout/.test(String(x.tag||'')))ui.tdTab='out';ui.asWorker=false;closeModal();aTab(d.a);return;}
   if(d&&d.w){closeModal();if(isStaff(W(ses.uid)||{}))ui.asWorker=true;if(d.w==='crew'){const m=/^ros(\d{4}-\d{2}-\d{2})/.exec(String(x.tag||''));ui.crewDate=m?m[1]:'';}if(d.w==='docs')ui.docTab=/^hq/.test(String(x.tag||''))?'health':'pay';ui.wTab=d.w;window.scrollTo(0,0);render();return;}
   notiBox();toast('이 알림은 이동할 메뉴가 없습니다.');}
@@ -6120,21 +6120,43 @@ function apAcPick(i){ui.f.proj=i<0?'':(AP_AC[i]||{}).id||'';apAcHide();render();
 function apAcKey(e){const box=document.getElementById('ap_ac');if(!box||box.style.display==='none')return;const it=[...box.querySelectorAll('.aci[data-i]')].filter(x=>+x.dataset.i>=0);if(!it.length)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();AP_ACI=(AP_ACI+(e.key==='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((x,k)=>x.classList.toggle('on',k===AP_ACI));it[AP_ACI].scrollIntoView({block:'nearest'});}
   else if(e.key==='Enter'){e.preventDefault();apAcPick(+it[AP_ACI].dataset.i);}else if(e.key==='Escape'){apAcHide();}}
-/* 👀 미출근·미퇴근 (2026-12-03 요청): 기준일(종료일) 작업 배치에 있는데 출근 기록이 없는 사람 + 기간 안에 출근만 하고 퇴근 기록이 없는 사람 */
-function apMiss(f){const d=f.to||today(),td=today(),fut=d>td;if(fut)return '';
-  const recOn={};(S.records||[]).forEach(r=>{if(r.date===d&&r.status!=='rejected')recOn[r.workerId]=1;});
-  const seen={},miss=[];rostersOn(d).filter(r=>r.status!=='임시').forEach(r=>(r.members||[]).forEach(m=>{if(!m.wid||seen[m.wid])return;seen[m.wid]=1;const w=W(m.wid);if(!w||w.status==='퇴사'||recOn[m.wid])return;const lv=leaveOn(m.wid,d);miss.push({w,r,lv});}));
-  const noOut=(S.records||[]).filter(r=>r.date>=f.from&&r.date<=d&&r.checkIn&&!r.checkOut&&r.status!=='rejected').sort((a,b)=>String(a.date).localeCompare(b.date));
-  const real=miss.filter(x=>!x.lv),lv=miss.filter(x=>x.lv),open=ui.apMiss!==0;
-  if(!real.length&&!noOut.length&&!lv.length)return `<div class="card" style="padding:10px 14px"><span class="mute">👀 ${esc(d.slice(5).replace('-','/'))} 작업 배치 인원은 모두 출근 기록이 있고, 퇴근 안 한 기록도 없습니다. ✅</span></div>`;
-  const chip=(t,st,on,tip)=>`<span class="chip" style="${st};cursor:${on?'pointer':'default'}" ${on?`onclick="${on}"`:''} title="${esc(tip||'')}">${t}</span>`;
-  return `<div class="card" style="border-left:5px solid #b35c00"><div class="row" style="gap:8px;flex-wrap:wrap;cursor:pointer" onclick="ui.apMiss=${open?0:1};render()"><h3 style="margin:0">👀 미출근 · 미퇴근</h3><span class="chip st-bad">미출근 ${real.length}명</span><span class="chip st-pend">미퇴근 ${noOut.length}건</span>${lv.length?`<span class="chip">휴가 ${lv.length}명</span>`:''}<span class="sp"></span><span class="mute" style="font-size:calc(12.5px*var(--fs,1))">${open?'접기 ▲':'펼치기 ▼'}</span></div>
-  ${open?`<div style="margin-top:10px"><div style="font-weight:700;margin-bottom:4px">🚫 미출근 <span class="mute" style="font-weight:400;font-size:calc(12.5px*var(--fs,1))">— ${esc(d)}${d===td?' (오늘)':''} 작업 배치에 있는데 출근 기록이 없는 사람</span></div>
-   <div class="row" style="gap:6px;flex-wrap:wrap">${real.length?real.map(x=>chip(`<b>${esc(x.w.name)}</b> <small>${esc(pname(x.r.projectId)).slice(0,18)}</small>${x.w.phone?` <a href="tel:${esc(String(x.w.phone).replace(/\D/g,''))}" onclick="event.stopPropagation()" style="text-decoration:none">📞</a>`:''}`,'background:#fdecea;border-color:#f2c4c4','',pname(x.r.projectId))).join(''):'<span class="mute">없음 ✅</span>'}</div>
-   ${lv.length?`<div class="mute" style="font-size:calc(12.5px*var(--fs,1));margin-top:4px">🌴 배치됐지만 휴가: ${lv.map(x=>esc(x.w.name)+'('+esc(x.lv.kind)+')').join(', ')}</div>`:''}
-   <div style="font-weight:700;margin:12px 0 4px">⏳ 미퇴근 <span class="mute" style="font-weight:400;font-size:calc(12.5px*var(--fs,1))">— ${esc(f.from)} ~ ${esc(d)} 출근만 찍고 퇴근 기록이 없는 기록 (눌러서 상세·수정)</span></div>
-   <div class="row" style="gap:6px;flex-wrap:wrap">${noOut.length?noOut.map(r=>{const w=W(r.workerId)||{},old=r.date<td;return chip(`${old?'⚠ ':''}<b>${esc(w.name||'?')}</b> <small>${esc(r.date.slice(5).replace('-','/'))} 출근 ${esc(r.checkIn.time||'')}</small>`,old?'background:#fdecea;border-color:#f2c4c4':'background:#fff4e0;border-color:#f3d9a8',`aOpen('${r.id}')`,old?'지난 날짜 — 퇴근을 안 찍은 기록':'오늘 아직 퇴근 전');}).join(''):'<span class="mute">없음 ✅</span>'}</div>
-   <p class="mute" style="font-size:calc(12px*var(--fs,1));margin:8px 0 0">기준일은 위 「종료일」입니다. 미출근자는 다음 날 아침 6시에 자동으로 「어제 출근 기록이 없습니다」 알림을 받습니다.</p></div>`:''}</div>`;}
+/* 👥 작업 배치 인원 현황 (2026-12-03 요청): 어제(또는 오늘) 작업 배치 인원을 한눈에 — 미작성·작성중·출근(퇴근 전/누락)·승인대기·승인·휴가 → 미작성·퇴근 누락은 체크해서 한꺼번에 알림 */
+const BD_ST={none:['미작성','#fdecea','#b3261e'],draft:['작성중','#fff4e0','#b35c00'],in:['출근 · 퇴근 전','#eef4ff','#2f6fd6'],noout:['⚠ 퇴근 누락','#fdecea','#b3261e'],pending:['퇴근 · 승인대기','#eef7f8','#1f6f8b'],approved:['✔ 승인','#eef7ef','#2e7d32'],rejected:['반려','#f3f3f3','#666'],leave:['🌴 휴가','#f6f3fa','#6b4fa0']};
+function apMiss(f){const td=today(),bd=ui.apBd||'y',d=bd==='t'?td:bd==='e'?(f.to||td):daysAgo(1);
+  const recOf={};(S.records||[]).forEach(r=>{if(r.date===d&&r.status!=='rejected')recOf[r.workerId]=r;else if(r.date===d&&!recOf[r.workerId])recOf[r.workerId]=r;});
+  const rs=rostersOn(d).filter(r=>r.status!=='임시'),seen={},G=[];
+  rs.forEach(r=>{const M=[];(r.members||[]).forEach(m=>{if(!m.wid){M.push({ext:1,name:m.name||m.ext,co:m.co});return;}if(seen[m.wid])return;seen[m.wid]=1;const w=W(m.wid);if(!w)return;
+    const rec=recOf[m.wid],lv=leaveOn(m.wid,d);let st;
+    if(!rec)st=lv?'leave':'none';else if(rec.status==='rejected')st='rejected';else if(rec.status==='approved')st='approved';else if(rec.checkIn&&!rec.checkOut)st=d<td?'noout':'in';else if(rec.status==='draft')st='draft';else st='pending';
+    M.push({w,rec,st,lv,role:m.role});});G.push({r,M});});
+  const all=G.flatMap(g=>g.M.filter(x=>!x.ext)),cnt=k=>all.filter(x=>x.st===k).length,open=ui.apMiss!==0,fs=ui.apBdF||'';
+  const PS=ui.apPing=ui.apPing||{},SN=ui.apSent||{},key=x=>x.st==='none'?'w:'+x.w.id+'|'+d:x.rec?'r:'+x.rec.id:'',canP=x=>x.st==='none'||x.st==='noout'||(x.st==='in'&&d===td);
+  const selN=Object.keys(PS).filter(k=>PS[k]).length,pk=all.filter(canP);
+  const tab=(k,l)=>`<button class="btn sm${bd===k?' pri':''}" onclick="event.stopPropagation();ui.apBd='${k}';ui.apPing={};render()">${l}</button>`;
+  const sc=k=>{const n=cnt(k);if(!n)return '';const [l,bg,c]=BD_ST[k];return `<button class="chip" style="border:1px solid ${c}55;background:${bg};color:${c};cursor:pointer;${fs===k?'outline:2px solid '+c:''}" onclick="event.stopPropagation();ui.apBdF='${fs===k?'':k}';render()">${l} <b>${n}</b></button>`;};
+  let h=`<div class="card" style="border-left:5px solid #2f6fd6"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;cursor:pointer" onclick="ui.apMiss=${open?0:1};render()"><h3 style="margin:0">👥 작업 배치 인원 현황</h3>${tab('y','어제')}${tab('t','오늘')}${f.to&&f.to!==td&&f.to!==daysAgo(1)?tab('e',esc(f.to.slice(5).replace('-','/'))):''}<b style="margin-left:4px">${esc(d)} (${'일월화수목금토'[new Date(d+'T00:00:00').getDay()]})</b><span class="mute">· ${all.length}명</span><span class="sp"></span><span class="mute" style="font-size:calc(12.5px*var(--fs,1))">${open?'접기 ▲':'펼치기 ▼'}</span></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${['none','noout','draft','in','pending','approved','rejected','leave'].map(sc).join('')}${fs?`<button class="btn sm" onclick="ui.apBdF='';render()">전체 보기</button>`:''}</div>`;
+  if(!open)return h+'</div>';
+  if(!rs.length)return h+`<p class="mute" style="margin:10px 0 0">${esc(d)}에 공개된 작업 배치가 없습니다.</p></div>`;
+  h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin-top:10px">`+G.map(({r,M})=>{const L=M.filter(x=>x.ext?!fs:(!fs||x.st===fs));if(!L.length)return '';
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff"><div style="font-weight:700;word-break:keep-all;margin-bottom:4px">${esc(pname(r.projectId))}${r.location?` <span class="mute" style="font-weight:400;font-size:calc(12px*var(--fs,1))">${esc(r.location)}</span>`:''}</div>`+L.map(x=>{if(x.ext)return `<div class="row" style="gap:6px;padding:3px 0;font-size:calc(13px*var(--fs,1))"><span style="width:20px"></span><span class="mute">${esc(x.name)} <small>외부${x.co?'·'+esc(x.co):''}</small></span><span class="sp"></span><span class="mute" style="font-size:calc(11.5px*var(--fs,1))">외부 인원 (공수 담당 관리)</span></div>`;
+      const [l,bg,c]=BD_ST[x.st],k=key(x),ci=x.rec&&x.rec.checkIn?x.rec.checkIn.time:'',co=x.rec&&x.rec.checkOut?x.rec.checkOut.time:'';
+      return `<div class="row" style="gap:6px;padding:3px 0;align-items:center;border-top:1px dashed #eee">${canP(x)&&k?`<input type="checkbox" style="width:18px;height:18px;margin:0" ${PS[k]?'checked':''} onchange="ui.apPing['${k}']=this.checked;render()" title="체크해서 알림">`:'<span style="width:18px"></span>'}
+        <b style="min-width:52px">${esc(x.w.name)}</b><span class="mute" style="font-size:calc(12px*var(--fs,1))">${ci?ci+' ~ '+(co||'…'):''}</span>${SN[k]?`<small style="color:#2f6fd6">🔔${esc(SN[k])}</small>`:''}<span class="sp"></span>
+        <span class="chip" style="background:${bg};color:${c};border-color:${c}44;${x.rec?'cursor:pointer':''}" ${x.rec?`onclick="aOpen('${x.rec.id}')" title="눌러서 상세·수정"`:`title="${x.lv?esc(x.lv.kind):'기록 없음'}"`}>${l}${x.lv&&x.st!=='leave'?' · 🌴':''}</span>${x.w.phone&&(x.st==='none'||x.st==='noout')?`<a href="tel:${esc(String(x.w.phone).replace(/\D/g,''))}" title="전화" style="text-decoration:none">📞</a>`:''}</div>`;}).join('')+'</div>';}).join('')+`</div>`;
+  const older=(S.records||[]).filter(r=>r.date>=f.from&&r.date<(d<td?d:td)&&r.date!==d&&r.checkIn&&!r.checkOut&&r.status!=='rejected');
+  if(older.length)h+=`<div class="mute" style="font-size:calc(12.5px*var(--fs,1));margin-top:8px">⚠ 다른 날 퇴근 누락 ${older.length}건: ${older.map(r=>`<label style="white-space:nowrap;margin-right:8px"><input type="checkbox" style="width:auto;vertical-align:middle" ${PS['r:'+r.id]?'checked':''} onchange="ui.apPing['r:${r.id}']=this.checked;render()"> <a href="#" onclick="event.preventDefault();aOpen('${r.id}')">${esc((W(r.workerId)||{}).name||'?')} ${esc(r.date.slice(5).replace('-','/'))}</a>${SN['r:'+r.id]?' 🔔':''}</label>`).join('')}</div>`;
+  const kNone=all.filter(x=>x.st==='none').map(key),kOut=all.filter(x=>x.st==='noout'||(x.st==='in'&&d===td)).map(key).concat(older.map(r=>'r:'+r.id));
+  h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)"><button class="btn sm" ${kNone.length?'':'disabled'} onclick="apPingAll(${esc(JSON.stringify(kNone))})">☑ 미작성 전체 (${kNone.length})</button><button class="btn sm" ${kOut.length?'':'disabled'} onclick="apPingAll(${esc(JSON.stringify(kOut))})">☑ 퇴근 안 찍은 사람 전체 (${kOut.length})</button>${selN?`<button class="btn sm" onclick="ui.apPing={};render()">선택 해제</button>`:''}<span class="sp"></span><button class="btn pri" ${selN?'':'disabled'} onclick="apPingSend()">🔔 선택 ${selN}명에게 알림 보내기</button></div>
+  <p class="mute" style="font-size:calc(12px*var(--fs,1));margin:8px 0 0">미작성 → 「출근 기록이 없습니다」, 퇴근 안 찍음 → 「퇴근 기록이 없습니다」 알림이 갑니다. 근로자가 알림을 누르면 그날 기록 입력 화면이 열립니다. 상태 칸을 누르면 그 기록의 상세·수정이 열리고, 위 상태 버튼을 누르면 그 상태인 사람만 보입니다. 미작성자는 다음 날 아침 6시에도 자동 알림을 받습니다.</p></div>`;
+  return h;}
+function apPingAll(K){const P0=ui.apPing=ui.apPing||{},on=!K.every(k=>P0[k]);K.forEach(k=>P0[k]=on);render();}
+async function apPingSend(){const PS=ui.apPing||{},K=Object.keys(PS).filter(k=>PS[k]);if(!K.length)return;
+  const nm=k=>k[0]==='r'?((W(((S.records||[]).find(r=>r.id===k.slice(2))||{}).workerId)||{}).name||'?')+'(퇴근)':((W(k.slice(2).split('|')[0])||{}).name||'?')+'(출근)';
+  if(!(await confirmBox(`<b>${K.length}명</b>에게 알림을 보낼까요?\n\n${K.slice(0,20).map(k=>'· '+esc(nm(k))).join('\n')}${K.length>20?'\n… 외 '+(K.length-20)+'명':''}`,'🔔 알림 보내기')))return;
+  if(!LIVE){toast('시제품에서는 보내지 않습니다.');return;}
+  const r=await window.liveRun('miss_ping',{items:K.map(k=>k[0]==='r'?{rid:k.slice(2)}:{wid:k.slice(2).split('|')[0],date:k.split('|')[1]})},null,true);
+  if(r){const t=new Date().toTimeString().slice(0,5);ui.apSent=ui.apSent||{};K.forEach(k=>ui.apSent[k]=t);ui.apPing={};render();}}
 function aAppr(){
   const f=ui.f;const rs=filtRecs();
   const pendIds=rs.filter(r=>r.status==='pending').map(r=>r.id);
