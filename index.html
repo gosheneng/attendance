@@ -1,9 +1,23 @@
-<!DOCTYPE html><!--v:2026.12.05e-->
+<!DOCTYPE html><!--v:2026.12.05f-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* 휴대폰에서 「데스크톱 사이트」로 열렸을 때(알림을 눌러 Chrome 새 탭으로 열린 경우 등) 모바일 화면으로 되돌림 (2026-12-05 요청) */
+(function(){function fx(){try{var d=document.documentElement,ua=navigator.userAgent||'',sw=Math.min(screen.width,screen.height),iw=window.innerWidth;
+ var desk=navigator.maxTouchPoints>0&&!/Android|iPhone|iPod|Mobile/i.test(ua)&&sw>0&&sw<=600&&iw>=sw*1.6;
+ var ew=desk?Math.min(screen.width,iw):0;d.style.zoom=desk?String(Math.round(iw/ew*100)/100):'';d.classList.toggle('deskfix',!!desk);css(ew);}catch(e){}}
+ /* 화면 폭 조건(@media max-width)으로 된 모바일 모양도 켜지도록, 해당 규칙을 html.deskfix 아래에 복사 */
+ function css(ew){var el=document.getElementById('deskfixcss');if(!ew){if(el)el.textContent='';return;}if(document.readyState==='loading')return;
+  if(css.w===ew&&el&&el.textContent)return;css.w=ew;var out=[];
+  for(var i=0;i<document.styleSheets.length;i++){var R;try{R=document.styleSheets[i].cssRules;}catch(e){continue;}
+   for(var j=0;j<R.length;j++){var r=R[j];if(!r.media||!r.cssRules)continue;var c=r.media.mediaText||'';if(/min-width|print/.test(c))continue;var m=/max-width:\s*(\d+)px/.exec(c);if(!m||Number(m[1])<ew)continue;
+    for(var k=0;k<r.cssRules.length;k++){var q=r.cssRules[k];if(!q.selectorText)continue;
+     out.push(q.selectorText.split(',').map(function(x){x=x.trim();return /^(html|:root)\b/.test(x)?x.replace(/^(html|:root)/,'html.deskfix'):'html.deskfix '+x;}).join(',')+'{'+q.style.cssText+'}');}}}
+  if(!el){el=document.createElement('style');el.id='deskfixcss';document.head.appendChild(el);}el.textContent=out.join('\n');}
+ document.addEventListener('DOMContentLoaded',function(){css.w=0;fx();});
+ fx();window.addEventListener('resize',function(){clearTimeout(fx.t);fx.t=setTimeout(fx,150);});window.addEventListener('orientationchange',function(){setTimeout(fx,300);});})();</script>
 <title>고센이엔지 통합근무시스템</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%238d2d30'/%3E%3Cpath d='M40 10h14L34 54H20z' fill='%231b786e'/%3E%3Ctext x='22' y='44' font-family='Arial' font-weight='900' font-size='34' fill='%23fff' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#8d2d30"><link rel="manifest" href="manifest.json?v=2"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="고센이엔지">
@@ -2847,7 +2861,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.05e';
+const APP_VER='2026.12.05f';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
