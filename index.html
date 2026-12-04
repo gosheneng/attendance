@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.04p-->
+<!DOCTYPE html><!--v:2026.12.04q-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2816,7 +2816,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.04p';
+const APP_VER='2026.12.04q';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3412,13 +3412,13 @@ function aSysReq(){const L=S.sysreq||[],me=W(ses.uid),adm=me&&me.role==='admin',
   const cnt=k=>L.filter(x=>x.status===k).length;
   return `<div class="card" style="border:2px solid #c0392b;background:#fff7f6"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0;color:#8d2d30">🛠 시스템 변경 건의</h3><span class="sp"></span><button class="btn pri" style="font-size:calc(15px*var(--fs,1));padding:10px 16px" onclick="srForm('')">+ 건의 올리기</button></div>
   <p style="margin:8px 0 4px;font-size:calc(13.5px*var(--fs,1))">시스템이 안정될 때까지 <b>오류·불편한 점·바꿨으면 하는 것</b>을 여기에 모아 주세요. 올리면 <b>전체 관리자에게 바로 알림</b>이 가고, 처리 상태와 답변은 이 화면에서 확인합니다.</p>
-  <p class="mute" style="margin:0;font-size:calc(12.5px*var(--fs,1))">💡 어느 메뉴에서, 무엇을 했을 때, 어떻게 됐는지 적어 주시면 빨리 고칠 수 있습니다. <b>📷 화면 캡처·현장 사진</b>을 첨부하면 더 빨리 고칠 수 있습니다 (최대 5장, PC는 캡처 후 Ctrl+V로 붙여넣기).</p></div>
+  <p class="mute" style="margin:0;font-size:calc(12.5px*var(--fs,1))">💡 어느 메뉴에서, 무엇을 했을 때, 어떻게 됐는지 적어 주시면 빨리 고칠 수 있습니다. <b>📷 화면 캡처·현장 사진</b>이나 <b>📎 엑셀·PDF 파일</b>을 첨부하면 더 빨리 고칠 수 있습니다 (최대 5개, PC는 캡처 후 Ctrl+V로 붙여넣기). 이미 올린 건의도 「수정」에서 파일을 더 붙일 수 있습니다.</p></div>
   <div class="kpi"><div class="k"><span>접수</span><b style="color:#b35c00">${cnt('접수')}건</b></div><div class="k"><span>검토중</span><b>${cnt('검토중')}건</b></div><div class="k"><span>반영완료</span><b style="color:var(--ok)">${cnt('반영완료')}건</b></div><div class="k"><span>보류</span><b>${cnt('보류')}건</b></div></div>
   <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap">${[['open','처리 중'],['mine','내 건의'],['반영완료','반영완료'],['보류','보류'],['all','전체']].map(([v,l])=>`<button class="btn sm${f===v?' pri':''}" onclick="ui.srF='${v}';render()">${l}</button>`).join('')}<span class="sp"></span><input id="sr_q" data-noac style="width:auto;flex:1;min-width:160px" placeholder="🔍 제목·내용·메뉴·작성자" value="${esc(ui.srQ||'')}" onchange="ui.srQ=this.value;render()"></div>
   ${sh.length?sh.map(x=>`<div style="border:1px solid var(--line);border-left:5px solid ${x.prio==='긴급'?'#c0392b':x.status==='반영완료'?'var(--ok)':'#d9a441'};border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff">
     <div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip ${SR_ST[x.status]||''}">${esc(x.status)}</span>${x.prio==='긴급'?'<span class="chip st-bad">긴급</span>':''}<span class="chip">${esc(x.kind||'개선')}</span>${x.area?`<span class="chip" style="background:#eef4ff">${esc(x.area)}</span>`:''}<b style="font-size:calc(15px*var(--fs,1))">${esc(x.title)}</b><span class="sp"></span><span class="mute" style="font-size:calc(12px*var(--fs,1))">${esc(x.bname||'')} · ${esc(String(x.at).slice(5,16))}</span></div>
     <div style="white-space:pre-wrap;margin:6px 0 2px;font-size:calc(14px*var(--fs,1))">${esc(x.body)}</div>
-    ${(x.files||[]).length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 2px">${x.files.map((f,i)=>`<button class="btn sm" onclick="srImg('${x.id}',${i})">🖼 사진 ${i+1}</button>`).join('')}</div>`:''}
+    ${(x.files||[]).length?`<div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 2px">${x.files.map((f,i)=>`<button class="btn sm" onclick="srImg('${x.id}',${i})">${srIsImg(f)?`🖼 사진 ${x.files.slice(0,i+1).filter(srIsImg).length}`:`📎 ${esc(String(f.name||'파일').slice(0,30))}`}</button>`).join('')}</div>`:''}
     ${(x.replies||[]).map(r=>`<div style="margin-top:6px;padding:6px 9px;background:#f1f6ff;border-radius:7px;font-size:calc(13.5px*var(--fs,1))"><b>↳ ${esc(r.name||'관리자')}</b> <span class="mute" style="font-size:calc(11.5px*var(--fs,1))">${esc(String(r.at).slice(5,16))}</span><div style="white-space:pre-wrap">${esc(r.text)}</div></div>`).join('')}
     <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><span class="sp"></span>${adm?`<button class="btn sm pri" onclick="srReply('${x.id}')">답변·상태</button>`:''}${x.by===ses.uid||adm?`<button class="btn sm" onclick="srForm('${x.id}')">수정</button><button class="btn sm bad" onclick="srDel('${x.id}')">삭제</button>`:''}</div></div>`).join(''):'<p class="mute" style="margin:10px 0 0">해당하는 건의가 없습니다.</p>'}</div>`;}
 let SR_UP=[];
@@ -3428,30 +3428,38 @@ function srForm(id){const x=id?(S.sysreq||[]).find(o=>o.id===id):{area:'',kind:'
   <label class="f"><span>어느 메뉴 <small class="mute">(선택)</small></span><input id="sr_a" list="sr_al" value="${esc(x.area||'')}" maxlength="40" placeholder="예: 차량관리, 근로자 화면 작업 배치"><datalist id="sr_al">${['근로자 화면'].concat(mn).map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
   <label class="f"><span>제목 *</span><input id="sr_t" value="${esc(x.title)}" maxlength="100" placeholder="예: 보험사 변경하면 이전 보험사가 안 보임"></label>
   <label class="f"><span>내용 *</span><textarea id="sr_b" rows="6" maxlength="3000" placeholder="무엇을 했을 때 / 어떻게 됐는지 / 어떻게 바뀌면 좋을지">${esc(x.body)}</textarea></label>
-  <div class="f"><span>📷 사진 첨부 <small class="mute">(선택 · 최대 5장)</small></span><div id="sr_fl"></div>
-  <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">📷 사진 찍기·고르기<input type="file" accept="image/*" multiple style="display:none" onchange="srPick([...this.files]);this.value=''"></label><span class="mute" style="font-size:calc(12px*var(--fs,1))">PC: 사진 파일을 이 창에 <b>끌어다 놓기</b> · 화면 캡처(Win+Shift+S) 후 Ctrl+V</span></div></div>
+  <div class="f"><span>📎 사진·파일 첨부 <small class="mute">(선택 · 최대 5개 · 사진, 엑셀(xlsx·xls)·CSV·PDF)</small></span><div id="sr_fl"></div>
+  <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">📷 사진 찍기·고르기<input type="file" accept="image/*" multiple style="display:none" onchange="srPick([...this.files]);this.value=''"></label><label class="btn sm" style="cursor:pointer">📎 엑셀·PDF 파일<input type="file" accept=".xlsx,.xls,.csv,.pdf" multiple style="display:none" onchange="srPick([...this.files]);this.value=''"></label><span class="mute" style="font-size:calc(12px*var(--fs,1))">PC: 파일을 이 창에 <b>끌어다 놓기</b> · 화면 캡처(Win+Shift+S) 후 Ctrl+V</span></div></div>
   <div class="row" style="gap:6px"><span class="sp"></span><button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="srSave('${id}')">${id?'저장':'올리기'}</button></div></div>`);srFl();
   const mb=document.querySelector('.mbox');if(mb){let dc=0;const on=v=>{mb.style.outline=v?'3px dashed #2f6fd6':'';mb.style.outlineOffset=v?'-6px':'';const z=document.getElementById('sr_fl');if(z)z.style.background=v?'#eef4ff':'';};   /* 드래그앤드롭 (2026-12-03 요청) */
     mb.addEventListener('dragenter',e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].indexOf('Files')<0)return;e.preventDefault();dc++;on(1);});
     mb.addEventListener('dragover',e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].indexOf('Files')<0)return;e.preventDefault();e.dataTransfer.dropEffect='copy';});
     mb.addEventListener('dragleave',()=>{if(--dc<=0){dc=0;on(0);}});
-    mb.addEventListener('drop',e=>{const fs=[...((e.dataTransfer||{}).files||[])];if(!fs.length)return;e.preventDefault();dc=0;on(0);const im=fs.filter(f=>/^image\//.test(f.type));if(!im.length){toast('사진(이미지) 파일만 올릴 수 있습니다.');return;}if(im.length<fs.length)toast('사진이 아닌 파일은 뺐습니다.');srPick(im);});}
+    mb.addEventListener('drop',e=>{const fs=[...((e.dataTransfer||{}).files||[])];if(!fs.length)return;e.preventDefault();dc=0;on(0);const im=fs.filter(f=>/^image\//.test(f.type)||srDocOk(f));if(!im.length){toast('사진이나 엑셀·CSV·PDF 파일만 올릴 수 있습니다.');return;}if(im.length<fs.length)toast('올릴 수 없는 파일은 뺐습니다.');srPick(im);});}
   if(mb)mb.addEventListener('paste',e=>{const fs=[...((e.clipboardData||{}).files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();srPick(fs.map((f,i)=>f.name&&f.name!=='image.png'?f:new File([f],'캡처_'+new Date().toTimeString().slice(0,8).replace(/:/g,'')+(i?'_'+i:'')+'.png',{type:f.type})));}});
   setTimeout(()=>{const e=document.getElementById('sr_t');if(e&&!id)e.focus();},50);}
-function srFl(){const b=document.getElementById('sr_fl');if(!b)return;b.innerHTML=SR_UP.length?`<div class="row" style="gap:8px;flex-wrap:wrap">${SR_UP.map((f,i)=>`<div style="position:relative;width:84px;height:84px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f4f6f8;display:flex;align-items:center;justify-content:center;font-size:calc(11px*var(--fs,1));text-align:center">${f.url?`<img src="${f.url}" style="width:100%;height:100%;object-fit:cover">`:`🖼<br>사진 ${i+1}`}${f.up?'<span style="position:absolute;inset:0;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center">올리는 중…</span>':''}<button type="button" class="btn sm bad" style="position:absolute;top:2px;right:2px;padding:0 6px;min-height:0" onclick="SR_UP.splice(${i},1);srFl()" aria-label="사진 빼기">✕</button></div>`).join('')}</div>`:'<span class="mute" style="font-size:calc(12.5px*var(--fs,1))">첨부 없음</span>';}
-async function srPick(fs){if(!LIVE){toast('시제품에서는 사진을 올리지 않습니다.');return;}
-  for(const f of fs){if(SR_UP.length>=5){toast('사진은 5장까지입니다.');break;}if(!/^image\//.test(f.type)){toast('사진(이미지)만 올릴 수 있습니다: '+f.name);continue;}
+function srFl(){const b=document.getElementById('sr_fl');if(!b)return;b.innerHTML=SR_UP.length?`<div class="row" style="gap:8px;flex-wrap:wrap">${SR_UP.map((f,i)=>`<div style="position:relative;width:84px;height:84px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f4f6f8;display:flex;align-items:center;justify-content:center;font-size:calc(11px*var(--fs,1));text-align:center">${f.url?`<img src="${f.url}" style="width:100%;height:100%;object-fit:cover">`:srIsImg(f)?`🖼<br>사진 ${i+1}`:`<span style="padding:4px;word-break:break-all">📄<br>${esc(String(f.name||'파일').slice(0,28))}</span>`}${f.up?'<span style="position:absolute;inset:0;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center">올리는 중…</span>':''}<button type="button" class="btn sm bad" style="position:absolute;top:2px;right:2px;padding:0 6px;min-height:0" onclick="SR_UP.splice(${i},1);srFl()" aria-label="사진 빼기">✕</button></div>`).join('')}</div>`:'<span class="mute" style="font-size:calc(12.5px*var(--fs,1))">첨부 없음</span>';}
+/* 2026-12-04: 사진 외에 엑셀·CSV·PDF도 첨부 (홈택스 엑셀 견본 등) */
+const srDocOk=f=>/\.(xlsx|xls|csv|pdf)$/i.test(f.name||''),srIsImg=f=>/^image\//.test(f.mime||'')||(!f.mime&&!/\.(xlsx|xls|csv|pdf)$/i.test(f.name||''));
+const srB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(f);});
+async function srPick(fs){if(!LIVE){toast('시제품에서는 파일을 올리지 않습니다.');return;}
+  for(const f of fs){if(SR_UP.length>=5){toast('첨부는 5개까지입니다.');break;}
+    if(!/^image\//.test(f.type)){if(!srDocOk(f)){toast('사진이나 엑셀(xlsx·xls)·CSV·PDF만 올릴 수 있습니다: '+f.name);continue;}if(f.size>8e6){toast('파일이 너무 큽니다 (8MB 이하): '+f.name);continue;}
+      const it={name:f.name,mime:f.type||'',up:1};SR_UP.push(it);srFl();
+      try{const b64=await srB64(f),r=await window.liveRun('sr_up',{b64,fname:f.name,mime:f.type||''},null,true);if(r&&r.fileId){it.id=r.fileId;it.mime=r.mime;delete it.up;}else SR_UP.splice(SR_UP.indexOf(it),1);}catch(e){SR_UP.splice(SR_UP.indexOf(it),1);toast('올리지 못했습니다: '+f.name);}
+      srFl();continue;}
     const it={name:f.name||'사진.jpg',mime:'image/jpeg',up:1};SR_UP.push(it);srFl();
     try{const im=await qImg(f);it.url='data:'+im.mime+';base64,'+im.b64;it.mime=im.mime;it.name=String(it.name).replace(/\.\w+$/,'')+'.jpg';srFl();
       const r=await window.liveRun('sr_up',{b64:im.b64,fname:it.name,mime:im.mime},null,true);if(r&&r.fileId){it.id=r.fileId;delete it.up;}else SR_UP.splice(SR_UP.indexOf(it),1);}catch(e){SR_UP.splice(SR_UP.indexOf(it),1);toast('올리지 못했습니다: '+(f.name||'사진'));}
     srFl();}}
-function srImg(id,i){const x=(S.sysreq||[]).find(o=>o.id===id),f=x&&(x.files||[])[i];if(!f)return;if(!LIVE){toast('시제품에서는 열 수 없습니다.');return;}toast('사진을 불러오는 중…');
+function srImg(id,i){const x=(S.sysreq||[]).find(o=>o.id===id),f=x&&(x.files||[])[i];if(!f)return;if(!LIVE){toast('시제품에서는 열 수 없습니다.');return;}toast(srIsImg(f)?'사진을 불러오는 중…':'파일을 내려받는 중…');
   window.liveRun('sr_file',{id,fid:f.id},null,true).then(r=>{if(!r||!r.b64)return;const n=x.files.length;
+    if(!/^image\//.test(r.mime||'')){const a=document.createElement('a');a.href='data:'+(r.mime||'application/octet-stream')+';base64,'+r.b64;a.download=r.fname||f.name||'첨부파일';document.body.appendChild(a);a.click();a.remove();return;}
     openModal(`<div class="mbox" style="max-width:900px"><div class="row" style="gap:6px"><b>🖼 ${esc(x.title)} — 사진 ${i+1}/${n}</b><span class="sp"></span>${i>0?`<button class="btn sm" onclick="srImg('${id}',${i-1})">◀ 이전</button>`:''}${i<n-1?`<button class="btn sm" onclick="srImg('${id}',${i+1})">다음 ▶</button>`:''}<a class="btn sm" download="${esc(r.fname||'사진.jpg')}" href="data:${r.mime};base64,${r.b64}">⬇ 저장</a><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
     <img src="data:${r.mime};base64,${r.b64}" alt="첨부 사진" style="display:block;max-width:100%;max-height:75vh;margin:10px auto 0;border:1px solid var(--line);border-radius:8px"></div>`);});}
 function srSave(id){const g=k=>(document.getElementById(k)||{}).value||'';const k=(document.querySelector('input[name=sr_k]:checked')||{}).value||'개선';
   if(!g('sr_t').trim()){toast('제목을 입력하세요.');return;}if(!g('sr_b').trim()){toast('내용을 입력하세요.');return;}
-  if(SR_UP.some(f=>f.up)){toast('사진을 올리는 중입니다. 잠시 뒤 다시 눌러 주세요.');return;}
+  if(SR_UP.some(f=>f.up)){toast('첨부를 올리는 중입니다. 잠시 뒤 다시 눌러 주세요.');return;}
   if(!LIVE){toast('시제품에서는 저장되지 않습니다.');return;}srCall('sr_save',{id,data:{files:SR_UP.filter(f=>f.id).map(f=>({id:f.id,name:f.name,mime:f.mime})),kind:k,prio:document.getElementById('sr_p').checked?'긴급':'보통',area:g('sr_a'),title:g('sr_t'),body:g('sr_b')}});}
 async function srDel(id){const x=(S.sysreq||[]).find(o=>o.id===id);if(!x)return;if(!(await confirmBox(`<b>${esc(x.title)}</b>\n\n이 건의를 지울까요?`,'삭제')))return;srCall('sr_del',{id});}
 function srReply(id){const x=(S.sysreq||[]).find(o=>o.id===id);if(!x)return;
