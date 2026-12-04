@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.04y-->
+<!DOCTYPE html><!--v:2026.12.04z-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2834,7 +2834,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.04y';
+const APP_VER='2026.12.04z';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -8373,7 +8373,75 @@ const I18=[
 ['사후입력','Nhập bổ sung','Late entry'],
 ['관리자 수정','Quản lý sửa','Edited by admin'],
 ['연차 신청','Xin nghỉ phép','Leave request'],
-['연차 취소','Hủy nghỉ phép','Leave cancelled']
+['연차 취소','Hủy nghỉ phép','Leave cancelled'],
+/* 2026-12-04 번역 점검: 빠진 문구 추가·뜻 오류 고침 (같은 한국어가 앞에 있으면 이 줄이 우선) */
+["· 숫자는 공수 · 날짜를 누르면 기록을 보고 고칠 수 있습니다.", "· Số là số công · Bấm vào ngày để xem và sửa bản ghi.", "· Numbers are man-days · Tap a date to view or edit the record."],
+["숫자는 공수 · 날짜를 누르면 기록을 보고 고칠 수 있습니다.", "Số là số công · Bấm vào ngày để xem và sửa bản ghi.", "Numbers are man-days · Tap a date to view or edit the record."],
+["오늘 하루 행복하고 건강한 날 되세요.", "Chúc bạn một ngày hạnh phúc và khỏe mạnh.", "Have a happy and healthy day."],
+["동의를 거부할 수 있습니다. 다만 필수 항목에 동의하지 않으면 고센이엔지 통합업무·근무시스템을 이용할 수 없으며, 서면 등 다른 방법으로 처리합니다.", "Bạn có thể từ chối. Nhưng nếu không đồng ý các mục bắt buộc, bạn không thể dùng Hệ thống làm việc tích hợp Goshen E&G và việc này sẽ được xử lý bằng cách khác như giấy tờ.", "You may refuse. However, without the required consents you cannot use the Goshen E&G integrated work system, and matters will be handled another way, e.g. on paper."],
+["※ 예시 문안입니다. 실제 운영 전 노무사·법률 검토로 확정해야 합니다.", "※ Đây là văn bản mẫu; nội dung sẽ được hoàn thiện sau khi chuyên gia lao động/pháp lý xem xét.", "※ This is draft text; it will be finalised after review by a labour/legal expert."],
+["공사를 선택하세요. 공사를 고르지 않으면 임시저장·공개할 수 없습니다.", "Hãy chọn công trình. Nếu không chọn công trình thì không thể lưu tạm hoặc công bố.", "Select a project. Without a project you cannot save a draft or publish."],
+["작업 내역을 저장하면 다시 퇴근할 수 있습니다. 퇴근 시각은 마지막 작업의 종료 시각으로 저장됩니다. (종료 시각을 비워 두면 퇴근 버튼을 누른 시각이 들어갑니다)", "Lưu nội dung công việc xong thì có thể tan ca lại. Giờ tan ca được lưu bằng giờ kết thúc của công việc cuối. (Để trống giờ kết thúc thì lấy giờ bấm nút tan ca)", "After you save the work log you can clock out again. Clock-out time is saved as the last task’s end time. (If left blank, the time you press clock-out is used.)"],
+["오른쪽 위 ⋮ 메뉴 → 「설치 및 바로가기」를 누르고 안내에 따라 설치합니다.", "Bấm menu ⋮ góc trên bên phải → «Cài đặt ứng dụng» (hoặc «Thêm vào màn hình chính») rồi làm theo hướng dẫn.", "Tap the ⋮ menu (top right) → “Install app” (or “Add to Home screen”) and follow the prompts."],
+["QR로 접속했습니다.", "Đã quét mã QR.", "QR code scanned."],
+["이번 달 승인 근무", "Công đã duyệt tháng này", "Approved work this month"],
+["(관리자에게 받은 6자리 — 회사에 주민번호 전체가 등록되지 않은 경우 필요)", "(6 số nhận từ quản lý — chỉ cần khi công ty chưa có đầy đủ số đăng ký của bạn)", "(6-digit code from your manager — needed only if the company does not have your full registration number)"],
+["(다른 근로자에게는 이름이 안 보임, 관리자는 확인 가능)", "(Người lao động khác không thấy tên bạn; quản lý thì xem được)", "(Other workers cannot see your name; managers can)"],
+["(본인 휴대폰만 체크 · QR 촬영 시 바로 출퇴근 · 공용 PC는 체크하지 마세요)", "(Chỉ đánh dấu trên điện thoại của bạn · quét QR là chấm công ngay · không đánh dấu trên máy tính dùng chung)", "(Tick only on your own phone · scanning the QR clocks you in/out directly · do not tick on shared PCs)"],
+["(연차와 별도)", "(tính riêng, không trừ phép năm)", "(separate from annual leave)"],
+["없으면 비워 두세요", "Nếu không có, để trống", "Leave blank if you have none"],
+["예: 쉼터 QR 위치를 입구 쪽으로", "VD: Chuyển mã QR ở khu nghỉ ra gần lối vào", "e.g. Move the rest-area QR near the entrance"],
+["글자 크기", "Cỡ chữ", "Text size"],
+["알림함", "Hộp thông báo", "Notifications"],
+["현재 시간", "Giờ hiện tại", "Current time"],
+["비밀번호 바꾸기 · 모든 기기 로그아웃", "Đổi mật khẩu · đăng xuất mọi thiết bị", "Change password · log out all devices"],
+["잃어버린 휴대폰 등 다른 기기의 로그인을 모두 끊습니다", "Đăng xuất khỏi mọi thiết bị khác, ví dụ điện thoại bị mất", "Logs out all other devices, e.g. a lost phone"],
+["공장", "Nhà máy", "Plant"],
+["대기", "Chờ duyệt", "Pending"],
+["출근 - / 퇴근 -", "Vào ca - / Tan ca -", "In - / Out -"],
+["출근 / 퇴근", "Vào ca / Tan ca", "In / Out"],
+["■ 공사명", "■ Công trình", "■ Project"],
+["■ 발주처·공장", "■ Chủ đầu tư · Nhà máy", "■ Client · Plant"],
+["■ 업체명", "■ Công ty", "■ Company"],
+["■ 작업위치", "■ Vị trí làm việc", "■ Work location"],
+["■ 차량", "■ Xe", "■ Vehicle"],
+["■ 투입인원", "■ Nhân sự", "■ Crew"],
+["⚠ 기초안전교육 이수 기록이 없습니다", "⚠ Chưa có hồ sơ hoàn thành đào tạo an toàn cơ bản", "⚠ No basic safety training record"],
+["가입 코드", "Mã đăng ký", "Sign-up code"],
+["개인정보 처리방침", "Chính sách xử lý thông tin cá nhân", "Privacy policy"],
+["📄 개인정보 처리방침 보기", "📄 Xem chính sách xử lý thông tin cá nhân", "📄 View privacy policy"],
+["건의·개선 의견 올리기", "Gửi góp ý · đề xuất cải tiến", "Post a suggestion or improvement"],
+["관리", "Quản lý", "Supervisor"],
+["안전", "An toàn", "Safety"],
+["신호", "Tín hiệu", "Signal"],
+["화기", "Canh lửa", "Fire watch"],
+["밀폐", "Không gian kín", "Confined space"],
+["작업", "Làm việc", "Work"],
+["관리자에게만 보이기 (비공개)", "Chỉ quản lý xem được (riêng tư)", "Visible to managers only (private)"],
+["내 투입", "Tôi được phân công", "My assignment"],
+["내용", "Nội dung", "Content"],
+["제목", "Tiêu đề", "Title"],
+["다음 근무일", "Ngày làm tiếp theo", "Next work day"],
+["답변완료", "Đã trả lời", "Answered"],
+["답변대기", "Chờ trả lời", "Awaiting reply"],
+["바꾸기", "Đổi", "Change"],
+["바꾸면 다른 휴대폰·PC의 로그인은 모두 끊깁니다.", "Khi đổi, đăng nhập trên các điện thoại/máy tính khác sẽ bị ngắt.", "Changing it logs you out on all other phones and PCs."],
+["발주처", "Chủ đầu tư", "Client"],
+["비밀번호 * (4~20자 · 관리자는 8자 이상)", "Mật khẩu * (4–20 ký tự · quản lý từ 8 ký tự)", "Password * (4–20 chars · admins 8 or more)"],
+["새 비밀번호 (8~20자 · 숫자만 말고 글자를 섞어 주세요)", "Mật khẩu mới (8–20 ký tự · kết hợp chữ và số)", "New password (8–20 chars · mix letters and numbers)"],
+["새 비밀번호 확인", "Nhập lại mật khẩu mới", "Confirm new password"],
+["지금 비밀번호", "Mật khẩu hiện tại", "Current password"],
+["없음", "Không có", "None"],
+["오늘", "Hôm nay", "Today"],
+["오늘로", "Về hôm nay", "Back to today"],
+["올리기", "Gửi", "Post"],
+["익명으로 올리기", "Gửi ẩn danh", "Post anonymously"],
+["이 휴대폰에서 로그인 유지", "Giữ đăng nhập trên điện thoại này", "Stay logged in on this phone"],
+["출근 시 촬영한 QR 장소, 출근·퇴근 버튼을 누르는 시점의 위치(위도·경도·정확도), 시각", "Nơi quét QR khi vào ca; vị trí (vĩ độ, kinh độ, độ chính xác) và thời gian lúc bấm nút vào/tan ca", "The QR location scanned at clock-in, and the location (lat/long, accuracy) and time when you press clock-in/out"],
+["출퇴근 기록과 함께 근로관계 종료 후 3년 (근로기준법 제42조), 이후 지체 없이 파기", "Lưu cùng hồ sơ chấm công 3 năm sau khi chấm dứt quan hệ lao động (Điều 42 Luật Tiêu chuẩn Lao động), sau đó hủy ngay", "Kept with attendance records for 3 years after employment ends (Labor Standards Act, Art. 42), then destroyed without delay"],
+["🌴 연차", "🌴 Nghỉ phép năm", "🌴 Annual leave"],
+["📵 모든 기기 로그아웃", "📵 Đăng xuất mọi thiết bị", "📵 Log out all devices"],
+["🔑 비밀번호 바꾸기", "🔑 Đổi mật khẩu", "🔑 Change password"],
 ];
 /* 문장 일부 바꾸기 (이름·공사명 등 사용자 자료는 건드리지 않도록 화면 문구만) */
 const I18P=[
@@ -8395,7 +8463,16 @@ const I18P=[
 ['GPS 일치','GPS khớp','GPS match'],
 ['QR 촬영:','Quét QR:','QR scan:'],
 ['담당 ','Phụ trách ','Contact '],
-['사유: ','Lý do: ','Reason: ']
+['사유: ','Lý do: ','Reason: '],
+[" (일)", " (CN)", " (Sun)"],
+[" (월)", " (T2)", " (Mon)"],
+[" (화)", " (T3)", " (Tue)"],
+[" (수)", " (T4)", " (Wed)"],
+[" (목)", " (T5)", " (Thu)"],
+[" (금)", " (T6)", " (Fri)"],
+[" (토)", " (T7)", " (Sat)"],
+["화면 버전", "Phiên bản", "Version"],
+[" 개정", " sửa đổi", " revised"],
 ];
 const WK={vi:{'일':'CN','월':'T2','화':'T3','수':'T4','목':'T5','금':'T6','토':'T7'},en:{'일':'Sun','월':'Mon','화':'Tue','수':'Wed','목':'Thu','금':'Fri','토':'Sat'}};
 const L2=(vi,en)=>LANG==='vi'?vi:en;
@@ -8464,7 +8541,9 @@ const I18R=[
 [/^※ 예시 문안입니다.*$/,()=>L2('※ Bản dịch chỉ để tham khảo; bản tiếng Hàn là bản chính thức.','※ Translation for reference; the Korean text is authoritative.')],
 [/^근무 (\S+)( \(퇴근 시 자동\))?$/,(m)=>L2(`Giờ làm ${m[1]}${m[2]?' (tự động khi tan ca)':''}`,`Worked ${m[1]}${m[2]?' (auto at clock-out)':''}`)],
 [/^퇴근 (\d\d:\d\d) 기록 · 승인 요청 완료$/,(m)=>L2(`Đã tan ca ${m[1]} · đã gửi duyệt`,`Clocked out ${m[1]} · submitted`)],
-[/^담당자 (.*)$/,(m)=>L2(`Phụ trách ${m[1]}`,`Contact ${m[1]}`)]
+[/^담당자 (.*)$/,(m)=>L2(`Phụ trách ${m[1]}`,`Contact ${m[1]}`)],
+[/^(\d+)명$/,(m)=>L2(`${m[1]} người`,`${m[1]} ${m[1]==='1'?'person':'people'}`)],
+[/^(\d{4})년 (\d{1,2})월 (\d{1,2})일 \((.)\) · 공사 (\d+)건 · (\d+)명 투입\. 서로 어디서 일하는지 보고 필요하면 도와주세요\.$/,(m)=>L2(`${WK.vi[m[4]]}, ${m[3]}/${m[2]}/${m[1]} · ${m[5]} công trình · ${m[6]} người. Xem mọi người làm ở đâu và giúp nhau khi cần.`,`${WK.en[m[4]]}, ${MON[m[2]-1]} ${m[3]}, ${m[1]} · ${m[5]} project${m[5]==='1'?'':'s'} · ${m[6]} ${m[6]==='1'?'person':'people'}. See where everyone works and help each other when needed.`)],
 ];
 const I18M={};I18.forEach(([k,vi,en])=>{I18M[k]={vi,en};});
 const I18PS=I18P.slice().sort((a,b)=>b[0].length-a[0].length);
