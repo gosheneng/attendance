@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.05c-->
+<!DOCTYPE html><!--v:2026.12.05d-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -2820,7 +2820,10 @@ function navKeep(sel,sv){const L=[...document.querySelectorAll(sel)];L.forEach((
 const PW_MASK=(()=>{try{return CSS.supports('-webkit-text-security','disc');}catch(e){return false;}})();
 function pwNoSave(root){if(!PW_MASK||!root||!root.querySelectorAll)return;
   (root.matches&&root.matches('input[type=password]')?[root]:[]).concat([...root.querySelectorAll('input[type=password]')]).forEach(el=>{
-    el.type='text';el.classList.add('pwmask');el.setAttribute('autocomplete','off');el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');el.spellcheck=false;el.dataset.nocomma='1';el.dataset.pw='1';el.name='gx_'+Math.random().toString(36).slice(2,8);});}
+    el.type='text';el.classList.add('pwmask');el.setAttribute('autocomplete','off');el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');el.spellcheck=false;el.dataset.nocomma='1';el.dataset.pw='1';el.name='gx_'+Math.random().toString(36).slice(2,8);roUntilTouch(el);});
+  const ph=root.querySelector&&root.querySelector('#lg_phone');if(ph)roUntilTouch(ph);}
+/* 읽기전용으로 두었다가 사람이 누르는 순간 풀기 — 브라우저는 읽기전용 칸에 저장된 아이디·비번을 채우지 않음 */
+function roUntilTouch(el){if(el.dataset.ro||el.disabled)return;el.dataset.ro='1';if(el.value)return;el.readOnly=true;const op=()=>{el.readOnly=false;};['pointerdown','touchstart','mousedown','focus','keydown'].forEach(e=>el.addEventListener(e,op,{once:true,passive:true}));}
 try{new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)pwNoSave(n);}))).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 document.addEventListener('DOMContentLoaded',()=>pwNoSave(document.body));
 function render(){
@@ -2843,7 +2846,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.05c';
+const APP_VER='2026.12.05d';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
