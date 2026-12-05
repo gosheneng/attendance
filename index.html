@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.05j-->
+<!DOCTYPE html><!--v:2026.12.05k-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -212,7 +212,9 @@ table.led th{text-align:center;line-height:1.25}
 @media(max-width:480px){.top .tbtn{flex-wrap:wrap;gap:3px;row-gap:4px;justify-content:flex-end}.top .tbtn .btn.sm{padding:5px 6px;white-space:nowrap;flex-shrink:0}.top .tbtn .mshow .ico-pw{display:block;margin:1px 2px}.top .tbtn select{max-width:84px;padding-left:6px;padding-right:2px}.mhide{display:none}.mshow{display:inline}}
 .pmsec{display:flex;align-items:center;gap:8px;margin:14px 0 8px;padding-bottom:6px;border-bottom:2px solid #22365A;font-size:calc(15px*var(--fs,1))}
 .pmsn{background:#22365A;color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(13px*var(--fs,1))}
-.pmrk th{background:#E8EDF4}.pmcp{display:flex;gap:8px;align-items:flex-start}.pmcp .btn{flex:none;padding:2px 8px}.pmrk td{vertical-align:top}.pmrk textarea{min-height:44px}
+.pmrk th{background:#E8EDF4}.pmcp{display:flex;gap:8px;align-items:flex-start}.pmcp .btn{flex:none;padding:2px 8px}.pmrk td{vertical-align:top}
+/* 휴대폰: 한 줄을 카드처럼 — 1줄 No·위험요인·지우기, 2줄 상세내용, 3줄 안전대책(넓게) (2026-12-05 요청) */
+@media(max-width:640px){.pmrk thead{display:none}.pmrk,.pmrk tbody{display:block;width:100%}.pmrk tr.pkr{display:grid;grid-template-columns:30px minmax(0,1fr) 40px;gap:6px 6px;padding:10px 0;border-bottom:1px solid var(--line)}.pmrk tr.pkr td{display:block;width:auto!important;padding:0;border:0}.pmrk .pk-n{grid-column:1;grid-row:1;align-self:center;font-weight:700}.pmrk .pk-k{grid-column:2;grid-row:1}.pmrk .pk-x{grid-column:3;grid-row:1}.pmrk .pk-d{grid-column:1/-1;grid-row:2}.pmrk .pk-m{grid-column:1/-1;grid-row:3}.pmrk .pk-d::before,.pmrk .pk-m::before{content:attr(data-l);display:block;font-size:calc(12.5px*var(--fs,1));color:var(--mute);margin:0 0 2px}.pmrk .pk-m textarea{min-height:84px}.pmrk select{width:100%}}.pmrk textarea{min-height:44px}
 .pmc.need{border-color:#E0A030}.pmc.need .pmh{background:#FFF4DC}.pmneed{display:none;font-size:calc(11.5px*var(--fs,1));color:#A15C00;background:#FFE3A8;border-radius:10px;padding:1px 8px;font-weight:700}.pmc.need .pmneed{display:inline-block}
 .pmc.flash{box-shadow:0 0 0 3px #E0A030}.pmleft{margin-top:6px;padding:8px 12px;border-radius:8px;background:#FFF4DC;border:1px solid #E0A030;font-size:calc(13px*var(--fs,1));line-height:1.7}.pmleft a{color:#A15C00;font-weight:700}.pmleft .btn{margin-left:6px}
 .pmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;align-items:start}
@@ -2861,7 +2863,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.05j';
+const APP_VER='2026.12.05k';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -7352,13 +7354,13 @@ const PM_RISK={"떨어짐": [["높은 곳·개구부 주변 작업 중 추락 �
 function pmDList(k){return PM_RISK[k]||[];}
 function pmMList(k,d){const L=pmDList(k),f=L.find(x=>x[0]===d),o=L.filter(x=>x!==f&&x[1]).map(x=>x[1]);return {first:f&&f[1]?[f[1]]:[],other:o.filter((v,i,A)=>A.indexOf(v)===i&&(!f||v!==f[1]))};}
 function pmRiskRow(r,i){const L=pmDList(r.k),inL=L.some(x=>x[0]===r.d),man=r.man||(!!r.d&&!inL),M=pmMList(r.k,r.d);
-  return `<tr><td style="text-align:center;width:44px">${i+1}</td>
-  <td style="width:190px"><select onchange="pmRk(${i},'k',this.value)"><option value="">— 고르기 —</option>${PM_RK.map(k=>`<option ${r.k===k?'selected':''}>${k}</option>`).join('')}</select></td>
-  <td><select ${r.k?'':'disabled'} onchange="pmRk(${i},'dsel',this.value)"><option value="">${r.k?'— 상세내용 고르기 —':'위험요인을 먼저 고르세요'}</option>${L.map((x,j)=>`<option value="${j}" ${!man&&x[0]===r.d?'selected':''}>${esc(x[0])}</option>`).join('')}${r.k?`<option value="man" ${man?'selected':''}>✎ 직접 입력</option>`:''}</select>
+  return `<tr class="pkr"><td class="pk-n" style="text-align:center;width:44px">${i+1}</td>
+  <td class="pk-k" data-l="주요 위험요인" style="width:190px"><select onchange="pmRk(${i},'k',this.value)"><option value="">— 고르기 —</option>${PM_RK.map(k=>`<option ${r.k===k?'selected':''}>${k}</option>`).join('')}</select></td>
+  <td class="pk-d" data-l="상세 내용"><select ${r.k?'':'disabled'} onchange="pmRk(${i},'dsel',this.value)"><option value="">${r.k?'— 상세내용 고르기 —':'위험요인을 먼저 고르세요'}</option>${L.map((x,j)=>`<option value="${j}" ${!man&&x[0]===r.d?'selected':''}>${esc(x[0])}</option>`).join('')}${r.k?`<option value="man" ${man?'selected':''}>✎ 직접 입력</option>`:''}</select>
    ${man?`<textarea rows="2" maxlength="500" style="margin-top:4px" placeholder="상세 내용을 직접 적으세요" oninput="PM.risks[${i}].d=this.value">${esc(r.d||'')}</textarea>`:''}</td>
-  <td><select ${r.k?'':'disabled'} onchange="pmRk(${i},'msel',this.value);this.value=''"><option value="">${M.first.length||M.other.length?'— 안전대책 고르기 (바꾸기) —':'— 직접 적으세요 —'}</option>${M.first.length?`<optgroup label="이 상세내용의 대책">${M.first.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('')}</optgroup>`:''}${M.other.length?`<optgroup label="같은 위험요인의 다른 대책">${M.other.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('')}</optgroup>`:''}</select>
+  <td class="pk-m" data-l="안전대책"><select ${r.k?'':'disabled'} onchange="pmRk(${i},'msel',this.value);this.value=''"><option value="">${M.first.length||M.other.length?'— 안전대책 고르기 (바꾸기) —':'— 직접 적으세요 —'}</option>${M.first.length?`<optgroup label="이 상세내용의 대책">${M.first.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('')}</optgroup>`:''}${M.other.length?`<optgroup label="같은 위험요인의 다른 대책">${M.other.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('')}</optgroup>`:''}</select>
    <textarea rows="3" maxlength="500" style="margin-top:4px" placeholder="고른 대책이 들어갑니다. 현장에 맞게 고쳐 쓰세요" oninput="PM.risks[${i}].m=this.value">${esc(r.m||'')}</textarea></td>
-  <td style="width:40px">${PM.risks.length>1?`<button class="btn sm" title="줄 지우기" onclick="PM.risks.splice(${i},1);pmRiskDraw()">✕</button>`:''}</td></tr>`;}
+  <td class="pk-x" style="width:40px">${PM.risks.length>1?`<button class="btn sm" title="줄 지우기" onclick="PM.risks.splice(${i},1);pmRiskDraw()">✕</button>`:''}</td></tr>`;}
 function pmRiskRows(){return PM.risks.map(pmRiskRow).join('');}
 function pmRk(i,f,v){const r=PM.risks[i];if(!r)return;
   if(f==='k'){if(r.k!==v){r.k=v;r.d='';r.man=false;r.m='';}}
