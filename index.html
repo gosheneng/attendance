@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.06e-->
+<!DOCTYPE html><!--v:2026.12.06g-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -142,18 +142,19 @@ details[open] .agarr{display:none}.modal{position:fixed;inset:0;background:rgba(
 #toast.on{opacity:1}
 /* ===== 움직임 (2026-12-06 요청, 짧고 절제): 창은 이즈 아웃 + 살짝 오버슈트로 뜨고 이즈 인으로 닫힘, 안내 문구는 아래서 올라옴, 버튼은 누르면 살짝 눌렸다 스프링처럼 복귀 ===== */
 @keyframes mIn{from{opacity:0}to{opacity:1}}
-@keyframes mBoxIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes mBoxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes mOut{from{opacity:1}to{opacity:0}}
-@keyframes mBoxOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.985)}}
+@keyframes mBoxOut{from{opacity:1}to{opacity:0}}
 .modal.m-in{animation:mIn .16s ease-out}
-.modal.m-in>.mbox{animation:mBoxIn .22s cubic-bezier(.34,1.32,.64,1)}
-.modal.m-ghost{pointer-events:none;animation:mOut .15s ease-in forwards}
-.modal.m-ghost>.mbox{animation:mBoxOut .15s cubic-bezier(.55,0,1,.45) forwards}
-#toast{transform:translate(-50%,12px);transition:opacity .2s ease-in,transform .2s ease-in}
-#toast.on{transform:translate(-50%,0);transition:opacity .22s ease-out,transform .25s cubic-bezier(.34,1.4,.64,1)}
-.btn{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .15s,border-color .15s,box-shadow .15s}
-.btn:active:not(:disabled){transform:scale(.96);transition-duration:.06s}
-@media (prefers-reduced-motion:reduce){.modal.m-in,.modal.m-in>.mbox,.modal.m-ghost,.modal.m-ghost>.mbox{animation:none}#toast,#toast.on{transition:none;transform:translateX(-50%)}.btn{transition:none}.btn:active{transform:none!important}}
+.modal.m-in>.mbox{animation:mBoxIn .18s ease-out}
+.modal.m-ghost{pointer-events:none;animation:mOut .12s ease-in forwards}
+.modal.m-ghost>.mbox{animation:none}
+/* 안내 문구: 화면 한가운데, 크게 (2026-12-06 요청) */
+#toast{top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);font-size:calc(16px*var(--fs,1));font-weight:600;padding:16px 22px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;line-height:1.45;max-width:min(88vw,460px);transition:opacity .18s ease-out;z-index:200}
+#toast.on{transform:translate(-50%,-50%)}
+.btn{transition:background-color .15s,border-color .15s,box-shadow .15s,filter .08s}
+.btn:active:not(:disabled){filter:brightness(.92)}
+@media (prefers-reduced-motion:reduce){.modal.m-in,.modal.m-in>.mbox,.modal.m-ghost,.modal.m-ghost>.mbox{animation:none}#toast,#toast.on{transition:none}.btn{transition:none}}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
 .kpi .k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
 .kpi .k b{font-size:calc(26px*var(--fs,1));display:block}
@@ -2887,7 +2888,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.06e';
+const APP_VER='2026.12.06g';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -2928,7 +2929,7 @@ function doLogin(){
   const kp=document.getElementById('lg_keep');keepSet(kp&&kp.checked?w.id:'');
   ses.uid=w.id;ui.wTab='crew';ui.aTab='dash';ui.asWorker=true;render();
 }
-function logout(){if(typeof ST_K!=='undefined'){ST_K={};ST_H=null;}closeModal();ses.uid=null;ses.setup=null;keepSet('');render();}
+function logout(){if(typeof ST_K!=='undefined'){ST_K={};ST_H=null;}if(window.snapClear)window.snapClear();closeModal();ses.uid=null;ses.setup=null;keepSet('');render();}
 /* 관리자 화면 자동 로그아웃 (2026-12-04 요청): 관리자·메뉴 담당 화면에서 10분 동안 아무 조작이 없으면 바로 로그아웃. 근로자 화면(출퇴근)은 적용 안 함 */
 const IDLE_MS=10*60*1000;let IDLE_AT=Date.now();
 /* 휴대폰·태블릿은 자동 로그아웃 안 함 (2026-12-05 요청) — PC(Windows·Mac·리눅스 데스크톱)에서만 */
@@ -8956,7 +8957,7 @@ var TOKEN='';
 var TK='goshen_tok';
 function tokGet(){try{return localStorage.getItem(TK)||sessionStorage.getItem(TK)||'';}catch(e){return TOKEN;}}
 window.liveTok=function(t){var k=false;try{k=!!localStorage.getItem(TK);}catch(e){}tokSet(t,k);};window.liveKeep=function(){try{return !!localStorage.getItem(TK);}catch(e){return false;}};
-function tokSet(t,keep){TOKEN=t||'';try{localStorage.removeItem(TK);sessionStorage.removeItem(TK);if(t)(keep?localStorage:sessionStorage).setItem(TK,t);}catch(e){}}
+function tokSet(t,keep){if(!t&&typeof snapClear==='function')snapClear();TOKEN=t||'';try{localStorage.removeItem(TK);sessionStorage.removeItem(TK);if(t)(keep?localStorage:sessionStorage).setItem(TK,t);}catch(e){}}
 /* 속도: 서버가 바뀐 항목만 보내면 나머지는 직전 것을 그대로 씀 */
 var ST_H=null,ST_K={};
 function stMerge(st){var h=st.__h;if(!h)return;delete st.__h;var nh={};
@@ -8964,6 +8965,7 @@ function stMerge(st){var h=st.__h;if(!h)return;delete st.__h;var nh={};
   ST_H=st.__part?Object.assign({},ST_H||{},nh):nh;}   /* 일부만 온 경우: 나머지 지문은 그대로 */
 /* 출근 몰림 대비: 출퇴근은 같은 요청번호로 최대 3번 자동 재시도 (서버가 중복 처리를 막음) */
 function call(op,p){
+  if(BOOTP&&op!=='boot'&&op!=='err_report'){var bp=BOOTP;return bp.then(function(){return call(op,p);},function(){return call(op,p);});}
   if(op!=='err_report')window._lastOp=op;
   if(op!=='check')return call1(op,p);
   p=p||{};if(!p.rid)p.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -8998,6 +9000,7 @@ function call0(op,p,rid,toMs){
 var busyN=0;
 function busy(on){busyN+=on?1:-1;let b=document.getElementById('busy');if(!b){b=document.createElement('div');b.id='busy';b.style.cssText='position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:80;display:none;align-items:center;justify-content:center';b.innerHTML='<div style="background:#fff;border:1px solid #e1e5eb;border-radius:12px;padding:16px 22px;text-align:center"><div class="spin"></div>처리 중…</div>';document.body.appendChild(b);}b.style.display=busyN>0?'flex':'none';}
 function applyState(st){
+  try{if(st&&st.__part){if(SNAP)Object.keys(st).forEach(function(k){if(k!=='__part')SNAP[k]=st[k];});}else if(st&&st.me)SNAP=Object.assign({},st);snapPut();}catch(e){}
   if(st&&st.__part){Object.keys(st).forEach(function(k){if(k!=='__part'&&k!=='me'&&k!=='perms'&&k!=='today')S[k]=st[k]||[];});return;}   /* 바뀐 부분만 반영 */
   if(st.forms)S.forms=st.forms;else if(!st.__part)S.forms=S.forms||[];S.leaves=st.leaves||[];S.leaveCal=st.leaveCal||[];S.gisung=st.gisung||[];S.safety=st.safety||[];S.workers=st.workers;S.projects=st.projects;S.spots=st.spots;S.records=st.records;S.log=st.log||[];S.settings=st.settings;S.recFrom=st.recFrom;S.rosters=st.rosters||[];S.cars=st.cars||[];if(st.carDisc)S.carDisc=st.carDisc;S.posts=st.posts||[];S.notices=st.notices||[];if(st.safeinfo||!st.__part)S.safeinfo=st.safeinfo||[];S.payslips=st.payslips||[];if(st.cards)S.cards=st.cards;else if(!st.__part)S.cards=[];if(st.extTodo)S.extTodo=st.extTodo;else if(!st.__part)S.extTodo=[];if(st.vendors)S.vendors=st.vendors;else if(!st.__part)S.vendors=[];if(st.stmts)S.stmts=st.stmts;else if(!st.__part)S.stmts=[];if(st.ceo)S.ceo=st.ceo;else if(!st.__part)S.ceo={};if(st.acc)S.acc=st.acc;else if(!st.__part)S.acc={};['preq','vlite','blite','bank','todos','todosOut','tcont','notis','sysreq','dashLay','clidocs','extppl','acct','permits'].forEach(function(k){if(st[k])S[k]=st[k];else if(!st.__part)S[k]=[];});S.prework=st.prework||[];S.compdocs=st.compdocs||[];S.buys=st.buys||[];S.taxreqs=st.taxreqs||[];
   ses.uid=st.me.id;ses.setup=null;ses.setupW=null;
@@ -9007,6 +9010,19 @@ function failMsg(e){
   try{const m=String(e&&e.message||e);if(!(e&&e.busy))errRep(/응답이 늦습니다|인터넷 연결|서버 연결 오류|응답을 읽지/.test(m)?'연결':/^서버 오류/.test(m)?'서버':'안내',m,'',window._lastOp);}catch(x){}
   alertBox('처리하지 못했습니다',String(e&&e.message||e).split('\n'));
 }
+
+/* ===== 열 때 바로 보이게 (2026-12-06 요청): 마지막 화면 데이터를 이 기기에 저장 → 다음에 열면 즉시 표시하고 뒤에서 최신으로 바꿈.
+   「로그인 유지」를 켠 기기에서만 저장 · 로그아웃하면 지움 · 급여명세서는 저장 안 함 · 최신으로 바뀌기 전에 누른 저장·출퇴근은 최신을 받은 뒤 처리 */
+var SNAP=null,SNAP_T=null,BOOTP=null,SNAP_SKIP={payslips:1};
+function snapKey(){var t=TOKEN||'',h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return 'st:'+h.toString(36);}
+function snapDb(){return new Promise(function(ok,no){try{var r=indexedDB.open('gs_cache',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};}catch(e){no(e);}});}
+function snapGet(){return snapDb().then(function(db){return new Promise(function(ok){var q=db.transaction('kv').objectStore('kv').get(snapKey());q.onsuccess=function(){ok(q.result||null);};q.onerror=function(){ok(null);};});}).catch(function(){return null;});}
+function snapPut(){if(!SNAP||!window.liveKeep||!window.liveKeep()||!TOKEN)return;clearTimeout(SNAP_T);SNAP_T=setTimeout(function(){var o={};Object.keys(SNAP).forEach(function(k){if(!SNAP_SKIP[k])o[k]=SNAP[k];});
+  snapDb().then(function(db){var tx=db.transaction('kv','readwrite'),st=tx.objectStore('kv');st.clear();st.put({at:Date.now(),ver:typeof APP_VER!=='undefined'?APP_VER:'',st:o},snapKey());}).catch(function(){});},800);}
+function snapClear(){SNAP=null;clearTimeout(SNAP_T);snapDb().then(function(db){db.transaction('kv','readwrite').objectStore('kv').clear();}).catch(function(){});}
+window.snapClear=snapClear;
+function snapNote(on,at){var b=document.getElementById('snapbar');if(!on){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='snapbar';b.style.cssText='position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:250;background:#1c2430;color:#fff;font-size:13px;padding:5px 14px;border-radius:0 0 10px 10px;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none';document.body.appendChild(b);}
+  var m=Math.max(0,Math.round((Date.now()-at)/60000));b.textContent='🔄 최신 정보 불러오는 중… (지금 보이는 화면은 '+(m<1?'방금':m<60?m+'분':Math.round(m/60)+'시간')+' 전 정보)';}
 /* 서버 요청 → 상태 반영 → 화면 갱신 */
 async function run(op,p,okMsg,keepModal){
   busy(true);
@@ -9021,7 +9037,9 @@ window.liveInit=async function(){
   if(BOOT.qr)gpsWarm();   /* QR로 열면 위치를 미리 잡아 둠 → 출근 버튼 누를 때 기다림이 줄어듦 */
   TOKEN=tokGet();
   const setQr=r=>{if(r)qr=r.bad?{bad:true}:{spot:r.spot,raw:BOOT.qr};};
-  if(TOKEN){busy(true);try{const r=await call('boot',{qr:BOOT.qr||''});applyState(r.state);setQr(r.qrInfo);}catch(e){if(e&&e.relogin)tokSet('');else setTimeout(()=>failMsg(e),50);}finally{busy(false);}}
+  let sn=null;if(TOKEN&&window.liveKeep&&window.liveKeep()){sn=await snapGet();if(sn&&(!sn.st||!sn.st.me||Date.now()-sn.at>3*864e5))sn=null;}
+  if(sn){try{applyState(Object.assign({},sn.st));render();snapNote(true,sn.at);}catch(e){sn=null;}}
+  if(TOKEN){if(!sn)busy(true);let rel;BOOTP=new Promise(r=>rel=r);try{const r=await call('boot',{qr:BOOT.qr||''});applyState(r.state);setQr(r.qrInfo);}catch(e){if(e&&e.relogin){tokSet('');snapClear();ses.uid=null;}else setTimeout(()=>failMsg(e),50);}finally{const p=BOOTP;BOOTP=null;rel();if(!sn)busy(false);snapNote(false);}}
   if(BOOT.qr&&!qr){try{setQr(await call('qrInfo',{qr:BOOT.qr}));}catch(e){}}
   render();
 };
