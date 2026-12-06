@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.07a-->
+<!DOCTYPE html><!--v:2026.12.07b-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -232,10 +232,10 @@ body.thn .pasttip,body.thn .warnbox{border-radius:14px}
 #splash .sp-msg{min-height:2.9em;white-space:pre-line;line-height:1.45;margin-top:14px;font-size:calc(20px*var(--fs,1));font-weight:700;color:#1c2430;letter-spacing:-0.3px}
 #splash .sp-car{display:inline-block;width:2px;height:1.05em;background:#8d2d30;margin-left:3px;vertical-align:-0.15em;animation:spCar .9s steps(1) infinite}
 #splash .sp-foot{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:calc(12.5px*var(--fs,1));color:#8a94a3}
-#splash .sp-dots{display:flex;gap:7px;margin-top:18px}#splash .sp-dots i{width:8px;height:8px;border-radius:50%;background:#8d2d30;opacity:.25;animation:spDot 1.2s ease-in-out infinite}#splash .sp-dots i:nth-child(2){animation-delay:.2s;background:#a9585a}#splash .sp-dots i:nth-child(3){animation-delay:.4s;background:#1b786e}
-@keyframes spDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-6px)}}
+#splash .sp-dots{display:flex;gap:9px;margin-top:20px;height:26px;align-items:flex-end}#splash .sp-dots i{display:block;width:10px;height:10px;border-radius:50%;background:#8d2d30;animation:spDot 1s ease-in-out infinite}#splash .sp-dots i:nth-child(2){animation-delay:.2s;background:#a9585a}#splash .sp-dots i:nth-child(3){animation-delay:.4s;background:#1b786e}
+@keyframes spDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-14px);opacity:1}}
 @keyframes spCar{50%{opacity:0}}@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#splash .sp-dots i{animation:none;opacity:.6}#splash .sp-in{animation:none}#splash .sp-car{animation:none}}
+@media (prefers-reduced-motion:reduce){#splash .sp-in{animation:none}#splash .sp-car{animation:none}}
 @media (prefers-color-scheme:dark){body.thn #splash{background:#111214}body.thn #splash .sp-msg{color:#f2f3f5}body.thn #splash .sp-logo{background-color:#fff;border-radius:8px;box-shadow:0 0 0 6px #fff}}
 
 /* ===== 관리자 화면 새 디자인 (2026-12-06): 휴대폰 = 플렉스형 아이콘 메뉴, PC = 대시보드형 (부드러운 남회색 메뉴판) ===== */
@@ -3039,7 +3039,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07a';
+const APP_VER='2026.12.07b';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
