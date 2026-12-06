@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.07y-->
+<!DOCTYPE html><!--v:2026.12.07za-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -184,6 +184,8 @@ body.thn:not(.adminView) .wrap{max-width:560px}
 body.thn .top{background:var(--card);border-bottom:0;box-shadow:none}
 body.thn .card{border:0;border-radius:20px;padding:20px;margin-bottom:12px;box-shadow:none}
 body.thn .btn{border-radius:12px;border-color:var(--line);background:var(--card);color:var(--ink);font-weight:600}
+body.thn .btn:not(.pri):not(.bad):not(.ok):not(.warn):not(.on):not(.sw-wk):not(.sw-adm){background:var(--chip);border:1px solid #d5dae1}   /* 2026-12-07: 흰 카드 위 흰 버튼이 글자처럼 보이던 것 → 회색 바탕+테두리로 버튼임을 구분 */
+@media (prefers-color-scheme:dark){body.thn:not(.adminView) .btn:not(.pri):not(.bad):not(.ok):not(.warn):not(.on):not(.sw-wk):not(.sw-adm){border-color:#3a3d44}}
 body.thn .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
 body.thn .btn.sw-adm{background:#8b2c2f;border-color:#8b2c2f;color:#fff}
 body.thn .btn.ok{border-radius:12px}
@@ -191,13 +193,14 @@ body.thn .kpi .k{border:0;border-radius:20px;background:var(--card)}
 body.thn .kpi .k b{font-size:calc(28px*var(--fs,1));font-weight:700;letter-spacing:-0.5px}
 body.thn input,body.thn select,body.thn textarea{border-radius:12px;border-color:var(--line);background:var(--chip);color:var(--ink)}
 body.thn .chip{border-radius:8px}
-body.thn .wnav{display:flex;gap:4px;overflow-x:auto;padding:6px 2px 12px;margin:0 -4px 6px;scrollbar-width:none}
+body.thn .wnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px 2px;padding:6px 0 12px;margin:0 0 6px}   /* 2026-12-07: 옆으로 숨던 메뉴를 모두 보이게 (줄바꿈 격자) */
 body.thn .wnav::-webkit-scrollbar{display:none}
-body.thn .wn{flex:0 0 auto;width:72px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;font:inherit;cursor:pointer;color:var(--mute);padding:4px 0}
+body.thn .wn{min-width:0;width:auto;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;font:inherit;cursor:pointer;color:var(--mute);padding:4px 0}
 body.thn .wi{position:relative;width:50px;height:50px;border-radius:50%;background:var(--ib);color:var(--ic);display:flex;align-items:center;justify-content:center;font-size:24px;transition:transform .12s}
 body.thn .wn:active .wi{transform:scale(.94)}
 body.thn .wn.on .wi{background:var(--ic);color:#fff}
 body.thn .wn.on .wl{color:var(--ink);font-weight:700}
+body.thn .wl{display:block;max-width:100%;text-align:center;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;font-size:calc(13px*var(--fs,1));letter-spacing:-.3px}
 body.thn .wl{font-size:calc(13px*var(--fs,1));white-space:nowrap}
 body.thn .wc{position:absolute;top:-2px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;line-height:18px;font-weight:700}
 body.thn .datewk{border-radius:14px;border-color:var(--line);background:var(--chip)}
@@ -246,7 +249,7 @@ table.xwt td{vertical-align:middle}table.xwt tr.xw-sub td{border-top:1px dashed 
 body.thn.adminView .card{border-radius:14px;border:1px solid #e9ebef;padding:18px}
 body.thn.adminView .kpi .k{border:1px solid #e9ebef;border-radius:14px}
 body.thn.adminView .kpi .k b{font-size:calc(24px*var(--fs,1))}
-body.thn.adminView .gnav.wnav{display:flex;border:0;background:none;margin-bottom:10px}
+body.thn.adminView .gnav.wnav{display:grid;border:0;background:none;margin-bottom:10px}
 body.thn.adminView .subtabs .stab{border-radius:999px;border-color:#e3e6eb;background:#fff}
 body.thn.adminView .subtabs .stab.on{background:var(--gc,#8b2c2f);border-color:var(--gc,#8b2c2f);color:#fff}
 body.thn .btn.sw-wk{background:#1f7a6b;border-color:#1f7a6b;color:#fff}
@@ -3073,7 +3076,7 @@ const W_ICON={notice:['#fdecec','#a3302f'],crew:['#eaf1fc','#2f5fb3'],today:['#f
 const G_SVG={"g_home": "<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\"/><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\"/><path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\"/>", "g_notice": "<path d=\"M18 8a3 3 0 0 1 0 6\"/><path d=\"M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5\"/><path d=\"M12 8h0l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8\"/>", "g_ceo": "<path d=\"M4 19l16 0\"/><path d=\"M4 15l4 -6l4 2l4 -5l4 4\"/>", "g_site": "<path d=\"M3 21h18\"/><path d=\"M5 21v-12l5 4v-4l5 4h4\"/><path d=\"M19 21v-8l-1.436 -9.574a.5 .5 0 0 0 -.495 -.426h-1.145a.5 .5 0 0 0 -.494 .418l-1.43 8.582\"/><path d=\"M9 17h1\"/><path d=\"M14 17h1\"/>", "g_asset": "<path d=\"M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5\"/>", "g_att": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 7v5l3 3\"/>", "g_res": "<path d=\"M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1\"/><path d=\"M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M17 10h2a2 2 0 0 1 2 2v1\"/><path d=\"M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M3 13v-1a2 2 0 0 1 2 -2h2\"/>", "g_proj": "<path d=\"M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2\"/><path d=\"M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z\"/><path d=\"M14 11h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5\"/><path d=\"M12 17v1m0 -8v1\"/>", "g_purch": "<path d=\"M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M17 17h-11v-14h-2\"/><path d=\"M6 5l14 1l-1 7h-13\"/>", "g_fund": "<path d=\"M3 21l18 0\"/><path d=\"M3 10l18 0\"/><path d=\"M5 6l7 -3l7 3\"/><path d=\"M4 10l0 11\"/><path d=\"M20 10l0 11\"/><path d=\"M8 14l0 3\"/><path d=\"M12 14l0 3\"/><path d=\"M16 14l0 3\"/>", "g_co": "<path d=\"M3 21l18 0\"/><path d=\"M9 8l1 0\"/><path d=\"M9 12l1 0\"/><path d=\"M9 16l1 0\"/><path d=\"M14 8l1 0\"/><path d=\"M14 12l1 0\"/><path d=\"M14 16l1 0\"/><path d=\"M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16\"/>", "g_log": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 16v.01\"/><path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\"/>", "g_sys": "<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z\"/><path d=\"M12 16h.01\"/>"};
 const gSvg=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G_SVG[k]||W_SVG._}</svg>`;
 const wSvg=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${W_SVG[k]||W_SVG._}</svg>`;
-function wIconNav(list,cur){return `<div class="wnav">${list.map(([k,l,c])=>{const I=W_ICON[k]||['#eef0f3','#4b5563'];return `<button class="wn${k===cur?' on':''}" onclick="wTab('${k}')" style="--ib:${I[0]};--ic:${I[1]}"><span class="wi">${wSvg(k)}${c?`<b class="wc">${c}</b>`:''}</span><span class="wl">${String(l).replace(/^[^\w가-힣]+\s*/,'')}</span></button>`;}).join('')}</div>`;}
+function wIconNav(list,cur){return `<div class="wnav">${list.map(([k,l,c])=>{const I=W_ICON[k]||['#eef0f3','#4b5563'];return `<button class="wn${k===cur?' on':''}" onclick="wTab('${k}')" style="--ib:${I[0]};--ic:${I[1]}"><span class="wi">${wSvg(k)}${c?`<b class="wc">${c}</b>`:''}</span><span class="wl">${String(l).replace(/^[^\w가-힣]+\s*/,'').replace(/·/g,'·<wbr>')}</span></button>`;}).join('')}</div>`;}
 function render(){
   const app=document.getElementById('app');document.body.classList.remove('adminView');document.body.classList.toggle('thn',UI_NEW);document.body.classList.toggle('mac',UI_MAC);if(UI_NEW)uiNewLoad();
   let h=LIVE?'':`<div class="demo-banner"><b>시제품(데모)</b> · 데이터는 이 브라우저에만 임시 저장됩니다 · <button class="linkbtn" onclick="resetDemo()">데모 데이터 초기화</button></div>`;
@@ -3096,7 +3099,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07y';
+const APP_VER='2026.12.07za';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -6829,7 +6832,7 @@ function vAdmin(me){
   const nav=`<nav class="snav" aria-label="메뉴">${gl.map(g=>`${g[0]==='g_home'||g[0]==='g_sys'?'':`<div class="sg" style="--gc:${GCOL[g[0]]||'#8b2c2f'}" onclick="aGroup('${g[0]}')">${g[1]}</div>`}${g[3].map(([k,l,c,n])=>`<button class="${k===ui.aTab?'on':''}"${g[0]==='g_home'||g[0]==='g_sys'?'':` style="--gc:${GCOL[g[0]]||'#8b2c2f'}"`} onclick="aTab('${k}')">${l}${c?`<span class="cnt">${c}</span>`:''}${n?`<span class="ncnt" title="새 알림 ${n}건 (들어가면 확인 처리)">${n}</span>`:''}</button>`).join('')}`).join('')}</nav>`.replace(`onclick="aTab('dash')">`,`onclick="aTab('dash')" style="font-weight:800;color:#8d2d30">`).replace(`onclick="aTab('sysreq')">`,`onclick="aTab('sysreq')" style="font-weight:800;color:#fff;background:${ui.aTab==='sysreq'?'#6b1f22':'#c0392b'};margin:2px 0 8px;padding:10px 12px;box-shadow:0 2px 6px rgba(192,57,43,.35)">`);   /* 오늘 업무: 묶음 없이 단일 메뉴 */
   const curT=cg[3].find(t=>t[0]===ui.aTab)||cg[3][0];
   h=h.replace('<div class="wrap">','<div class="wrap aw">')+`<div class="adm">${nav}<main>`;
-  if(UI_NEW)h+=`<div class="gnav wnav">${gl.filter(g=>g[0]!=='g_sys').map(g=>{const c=GCOL[g[0]]||'#8b2c2f';return `<button class="wn${g[0]===cg[0]?' on':''}" onclick="aGroup('${g[0]}')" style="--ib:color-mix(in srgb,${c} 12%,#fff);--ic:${c}"><span class="wi">${gSvg(g[0])}${g[2]?`<b class="wc">${g[2]}</b>`:''}</span><span class="wl">${esc(String(g[1]).replace(/ · /g,'·'))}</span></button>`;}).join('')}</div>`;
+  if(UI_NEW)h+=`<div class="gnav wnav">${gl.filter(g=>g[0]!=='g_sys').map(g=>{const c=GCOL[g[0]]||'#8b2c2f';return `<button class="wn${g[0]===cg[0]?' on':''}" onclick="aGroup('${g[0]}')" style="--ib:color-mix(in srgb,${c} 12%,#fff);--ic:${c}"><span class="wi">${gSvg(g[0])}${g[2]?`<b class="wc">${g[2]}</b>`:''}</span><span class="wl">${esc(String(g[1]).replace(/ · /g,'·')).replace(/·/g,'·<wbr>')}</span></button>`;}).join('')}</div>`;
   if(!UI_NEW)h+=`<div class="gnav">${tabs(gl.map(g=>[g[0],g[1],g[2]]),cg[0],'aGroup').replace(/onclick="aGroup\('(\w+)'\)"/g,(m,k)=>`style="--gc:${GCOL[k]||'#8b2c2f'}" ${m}`)}</div>`;
   h+=`<div class="ptitle" style="--gc:${GCOL[cg[0]]||'#8b2c2f'}">${esc(cg[1])}${cg[3].length>1?` <span class="mute" style="font-weight:400">›</span> ${esc(curT[1])}`:''}</div>`;
   if(cg[3].length>1)h+=`<div class="subtabs" style="--gc:${GCOL[cg[0]]||'#8b2c2f'}">${cg[3].map(([k,l,c,n])=>`<button class="stab ${k===ui.aTab?'on':''}" onclick="aTab('${k}')">${l}${c?`<span class="cnt">${c}</span>`:''}${n?`<span class="ncnt">${n}</span>`:''}</button>`).join('')}</div>`;
