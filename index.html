@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.07d-->
+<!DOCTYPE html><!--v:2026.12.07e-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -231,8 +231,8 @@ body.thn .pasttip,body.thn .warnbox{border-radius:14px}
 #splash .sp-co{font-size:calc(14px*var(--fs,1));color:#6b7685;letter-spacing:2px}
 #splash .sp-msg{min-height:2.9em;white-space:pre-line;line-height:1.45;margin-top:14px;font-size:calc(20px*var(--fs,1));font-weight:700;color:#1c2430;letter-spacing:-0.3px}
 #splash .sp-car{display:inline-block;width:2px;height:1.05em;background:#8d2d30;margin-left:3px;vertical-align:-0.15em;animation:spCar .9s steps(1) infinite}
-#splash .sp-foot{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:calc(12.5px*var(--fs,1));color:#8a94a3}
-#splash .sp-dots{display:flex;gap:9px;margin-top:20px;height:26px;align-items:flex-end}#splash .sp-dots i{display:block;width:10px;height:10px;border-radius:50%;background:#8d2d30;animation:spDot 1s ease-in-out infinite}#splash .sp-dots i:nth-child(2){animation-delay:.2s;background:#a9585a}#splash .sp-dots i:nth-child(3){animation-delay:.4s;background:#1b786e}
+#splash .sp-foot{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;font-size:calc(12.5px*var(--fs,1));color:#8a94a3}
+#splash .sp-dots{display:flex;gap:9px;margin:0 0 12px;height:26px;align-items:flex-end}#splash .sp-dots i{display:block;width:10px;height:10px;border-radius:50%;background:#8d2d30;animation:spDot 1s ease-in-out infinite}#splash .sp-dots i:nth-child(2){animation-delay:.2s;background:#a9585a}#splash .sp-dots i:nth-child(3){animation-delay:.4s;background:#1b786e}
 @keyframes spDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-14px);opacity:1}}
 @keyframes spCar{50%{opacity:0}}@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash .sp-in{animation:none}}
@@ -3072,7 +3072,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07d';
+const APP_VER='2026.12.07e';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -9293,9 +9293,9 @@ window.snapClear=snapClear;
 var SPLASH_MSG=['서로 배려하고 소통하는 마음\n오늘도 안전합시다.'],SPL={t0:0,tm:null,min:1700};
 function splash(on){var el=document.getElementById('splash');
   if(on){if(el)return;el=document.createElement('div');el.id='splash';var m=SPLASH_MSG[0];
-    el.innerHTML='<div class="sp-in"><span class="logo sp-logo" role="img" aria-label="GOSHEN ENG"></span><div class="sp-co">주식회사 고센이엔지</div><div class="sp-msg" aria-label="'+m.replace(/\n/g,' ')+'"><span class="sp-txt"></span><i class="sp-car"></i></div><div class="sp-dots" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="sp-foot">열리는 중이니 잠시만 기다려 주세요</div>';
-    document.body.appendChild(el);SPL.t0=Date.now();SPL.min=350+m.length*55+600;var t=el.querySelector('.sp-txt'),i=0,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    {setTimeout(function(){SPL.tm=setInterval(function(){i++;t.textContent=m.slice(0,i);if(i>=m.length){clearInterval(SPL.tm);SPL.tm=null;}},55);},350);}
+    el.innerHTML='<div class="sp-in"><span class="logo sp-logo" role="img" aria-label="GOSHEN ENG"></span><div class="sp-co">주식회사 고센이엔지</div><div class="sp-msg" aria-label="'+m.replace(/\n/g,' ')+'"><span class="sp-txt"></span><i class="sp-car"></i></div></div><div class="sp-foot"><div class="sp-dots" aria-hidden="true"><i></i><i></i><i></i></div>열리는 중이니 잠시만 기다려 주세요</div>';
+    document.body.appendChild(el);SPL.t0=Date.now();SPL.min=400+m.length*120+500;var t=el.querySelector('.sp-txt'),i=0,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    {setTimeout(function(){SPL.tm=setInterval(function(){i++;t.textContent=m.slice(0,i);if(i>=m.length){clearInterval(SPL.tm);SPL.tm=null;}},120);},400);}
     return;}
   if(!el)return;var wait=Math.max(0,SPL.min-(Date.now()-SPL.t0));setTimeout(function(){el.classList.add('out');setTimeout(function(){if(SPL.tm){clearInterval(SPL.tm);SPL.tm=null;}el.remove();},320);},wait);}
 function snapNote(on,at){var b=document.getElementById('snapbar');if(!on){if(b)b.remove();if(!busyN)pbar(false);return;}if(!b){b=document.createElement('div');b.id='snapbar';b.className='ovl';b.innerHTML='<div class="ovl-box"><div class="spin"></div><div class="ovl-t"></div><div class="ovl-s"></div></div>';document.body.appendChild(b);}
