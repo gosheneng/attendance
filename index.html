@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.06y-->
+<!DOCTYPE html><!--v:2026.12.06z-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3017,7 +3017,7 @@ const gSvg=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" strok
 const wSvg=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${W_SVG[k]||W_SVG._}</svg>`;
 function wIconNav(list,cur){return `<div class="wnav">${list.map(([k,l,c])=>{const I=W_ICON[k]||['#eef0f3','#4b5563'];return `<button class="wn${k===cur?' on':''}" onclick="wTab('${k}')" style="--ib:${I[0]};--ic:${I[1]}"><span class="wi">${wSvg(k)}${c?`<b class="wc">${c}</b>`:''}</span><span class="wl">${String(l).replace(/^[^\w가-힣]+\s*/,'')}</span></button>`;}).join('')}</div>`;}
 function render(){
-  const app=document.getElementById('app');document.body.classList.remove('adminView');
+  const app=document.getElementById('app');document.body.classList.remove('adminView');document.body.classList.toggle('thn',UI_NEW);if(UI_NEW)uiNewLoad();
   let h=LIVE?'':`<div class="demo-banner"><b>시제품(데모)</b> · 데이터는 이 브라우저에만 임시 저장됩니다 · <button class="linkbtn" onclick="resetDemo()">데모 데이터 초기화</button></div>`;
   if(qr&&qr.bad){app.innerHTML=h+`<div class="wrap narrow"><div class="card" style="margin-top:20px"><h2>사용할 수 없는 QR 코드입니다</h2><div class="badbox">재발급되었거나 사용 중지된 QR 코드입니다. 휴게쉼터에 새로 붙은 QR을 촬영하거나 관리자에게 문의하세요.</div><button class="btn" onclick="qr=null;history.replaceState(null,'',location.pathname+location.search);render()">처음 화면으로</button></div></div>`;return;}
   if(!ses.uid&&ses.signup){app.innerHTML=h+vSignup();return;}
@@ -3037,7 +3037,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.06y';
+const APP_VER='2026.12.06z';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
