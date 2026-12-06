@@ -1,9 +1,9 @@
-<!DOCTYPE html><!--v:2026.12.07x-->
+<!DOCTYPE html><!--v:2026.12.07y-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
 <meta charset="utf-8">
-<meta name="google" content="notranslate"><!-- 2026-12-07: 크롬 자동 번역이 한국어 화면을 이상하게 바꾸지 않도록 (시스템 자체 번역만 사용) -->
+<meta name="google" content="notranslate"><meta name="color-scheme" content="light dark"><!-- 2026-12-07: 크롬 자동 번역이 한국어 화면을 이상하게 바꾸지 않도록 (시스템 자체 번역만 사용) -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* 휴대폰에서 「데스크톱 사이트」로 열렸을 때(알림을 눌러 Chrome 새 탭으로 열린 경우 등) 모바일 화면으로 되돌림 (2026-12-05 요청) */
 (function(){function fx(){try{var d=document.documentElement,ua=navigator.userAgent||'',sw=Math.min(screen.width,screen.height),iw=window.innerWidth;
@@ -3096,7 +3096,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07x';
+const APP_VER='2026.12.07y';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -8153,6 +8153,24 @@ async function xwSave(id){const g=k=>(document.getElementById(k)||{}).value||'';
   const rd=g('xf_r').replace(/\D/g,'');if(rd&&rd.length!==13){toast('주민등록번호는 13자리로 입력하세요. (모르면 비워 두세요)');return;}if(!LIVE){toast('시제품에서는 저장되지 않습니다.');return;}
   const r=await liveOnly('ext_save',{id,data:{name:g('xf_n'),partner:affs[0].partner,phone:g('xf_p'),rrn:rd,rrnClear:!!(document.getElementById('xf_rc')||{}).checked,affs}},null);
   if(r&&!r.error){if(ui.extM)delete ui.extM[ui.month];}}
+/* 다크 모드 글자 대비 자동 보정 (2026-12-07 요청: 근로자 휴대폰 다크 모드에서 글자가 안 보임)
+   글자색과 실제 바탕색의 대비가 4.5:1보다 낮으면, 같은 색 계열에서 밝게(어두운 바탕) 또는 어둡게(밝은 바탕) 바꿔 읽히게 함 */
+(function(){const MQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  const on=()=>MQ&&MQ.matches&&document.body&&document.body.classList.contains('thn')&&!document.body.classList.contains('adminView');
+  const P=s=>{const m=String(s).match(/rgba?\(([^)]+)\)/);if(!m)return null;const a=m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat);return {r:a[0],g:a[1],b:a[2],a:a.length>3?a[3]:1};};
+  const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};
+  const cr=(x,y)=>{const a=lum(x),b=lum(y);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+  const bgOf=el=>{const cs=[];for(let e=el;e&&e!==document.documentElement;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c&&c.a>0){cs.push(c);if(c.a>=.95)break;}}let o={r:17,g:18,b:20};for(let i=cs.length-1;i>=0;i--){const c=cs[i];o={r:c.r*c.a+o.r*(1-c.a),g:c.g*c.a+o.g*(1-c.a),b:c.b*c.a+o.b*(1-c.a)};}return o;};
+  const mix=(c,t,k)=>({r:c.r+(t.r-c.r)*k,g:c.g+(t.g-c.g)*k,b:c.b+(t.b-c.b)*k});
+  function fix(){if(!on())return;document.querySelectorAll('body *').forEach(el=>{if(el.closest('#splash,svg,canvas'))return;let txt=false;for(const n of el.childNodes)if(n.nodeType===3&&n.textContent.trim()){txt=true;break;}
+      if(!txt&&!(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA'))return;
+      if(el.dataset.dkc){el.style.removeProperty('color');delete el.dataset.dkc;}
+      const cs=getComputedStyle(el),fg=P(cs.color);if(!fg||cs.display==='none')return;const bg=bgOf(el);if(cr(fg,bg)>=4.5)return;
+      const t=lum(bg)>.4?{r:20,g:22,b:26}:{r:255,g:255,b:255};let c=fg;for(let k=.15;k<=1.001;k+=.15){c=mix(fg,t,Math.min(k,1));if(cr(c,bg)>=4.5)break;}
+      el.style.setProperty('color',`rgb(${c.r|0},${c.g|0},${c.b|0})`,'important');el.dataset.dkc='1';});}
+  let T=0;const go=()=>{clearTimeout(T);T=setTimeout(()=>{try{fix();}catch(e){}},120);};window.dkFix=fix;
+  const start=()=>{try{new MutationObserver(go).observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}go();};
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);if(MQ&&MQ.addEventListener)MQ.addEventListener('change',()=>{document.querySelectorAll('[data-dkc]').forEach(e=>{e.style.removeProperty('color');delete e.dataset.dkc;});go();});})();
 /* 외부 인원(외주 업체 소속): 출퇴근·급여 없이 자격·교육 필증만 관리 → 작업 배치 「교육 필증」 출력에 같이 나옴 (2026-12-02 요청) */
 function aQualsExt(){const f=ui.xf||(ui.xf={q:'',co:'',only:''}),q=(f.q||'').trim(),all=S.extppl||[];
   const bad=w=>QUALS.some(x=>{const st=qState(w,x);return st==='soon'||st==='expired';})||!hasQ(w,'기초');
