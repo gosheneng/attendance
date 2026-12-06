@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.07r-->
+<!DOCTYPE html><!--v:2026.12.07t-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -232,9 +232,9 @@ body.thn .pasttip,body.thn .warnbox{border-radius:14px}
 #splash .sp-co{font-size:calc(14px*var(--fs,1));color:#6b7685;letter-spacing:2px}
 #splash .sp-msg{min-height:2.9em;white-space:pre-line;line-height:1.45;margin-top:18px;font-size:calc(20px*var(--fs,1));font-weight:700;color:#1c2430;letter-spacing:-0.3px}
 #splash .sp-car{display:inline-block;width:2px;height:1.05em;background:#8d2d30;margin-left:3px;vertical-align:-0.15em;animation:spCar .9s steps(1) infinite}
-#splash .sp-foot{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;font-size:calc(12.5px*var(--fs,1));color:#8a94a3}
-#splash .sp-dots{display:flex;gap:9px;margin:0 0 12px;height:26px;align-items:flex-end}#splash .sp-dots i{display:block;width:10px;height:10px;border-radius:50%;background:#8d2d30;animation:spDot 1s ease-in-out infinite}#splash .sp-dots i:nth-child(2){animation-delay:.2s;background:#a9585a}#splash .sp-dots i:nth-child(3){animation-delay:.4s;background:#1b786e}
-@keyframes spDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-14px);opacity:1}}
+#splash .sp-foot{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;font-size:calc(12.5px*var(--fs,1));color:#8a94a3}
+#splash .sp-dots{display:flex;gap:12px;margin:0 0 30px;height:32px;align-items:flex-end}#splash .sp-dots i{display:block;width:14px;height:14px;border-radius:50%;background:#d62a32;box-shadow:0 2px 6px rgba(214,42,50,.35);animation:spDot 1s ease-in-out infinite}#splash .sp-dots i:nth-child(2){animation-delay:.2s;background:#f08c00;box-shadow:0 2px 6px rgba(240,140,0,.35)}#splash .sp-dots i:nth-child(3){animation-delay:.4s;background:#1f6fd1;box-shadow:0 2px 6px rgba(31,111,209,.35)}
+@keyframes spDot{0%,60%,100%{transform:translateY(0);opacity:.8}30%{transform:translateY(-16px);opacity:1}}
 @keyframes spCar{50%{opacity:0}}@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash .sp-in{animation:none}}
 @media (prefers-color-scheme:dark){body.thn #splash{background:#111214}body.thn #splash .sp-msg{color:#f2f3f5}body.thn #splash .sp-logo{background-color:#fff;border-radius:8px;box-shadow:0 0 0 6px #fff}}
@@ -3093,7 +3093,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07r';
+const APP_VER='2026.12.07t';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -4503,6 +4503,7 @@ function rForm(id,d){const r=id?(S.rosters||[]).find(x=>x.id===id):null;
   rfRender();rfPermitRender();}
 function rfSync(){const g=k=>{const e=document.getElementById(k);return e?e.value:'';};if(document.getElementById('rf_ts')){RF.tStart=g('rf_ts');RF.tEnd=g('rf_te');}RF.projectId=g('rf_p');RF.company=g('rf_co').trim();RF.location=g('rf_loc').trim();RF.note=g('rf_note').trim();if(document.getElementById('rf_gsm'))RF.gsMgr=g('rf_gsm');}
 /* 선작업(공사 미등록) 임시 공사로 투입 — 다른 공사명으로 쓰지 않게 (2026-12-03 요청). 발주가 나오면 선작업·미수금에서 실제 공사를 연결 → 자동 이관 */
+function plDl(id){const L=[...new Set((S.projects||[]).filter(p=>!p.preId).map(p=>String(p.plant||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));return `<datalist id="${id}">${L.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;}
 function preTmpOf(id){return (S.projects||[]).find(p=>p.preId===id&&!p.preTo);}
 function rfPre(){const L=(S.prework||[]).filter(x=>!x.projectId&&x.kind!=='자재 선구입'&&!(S.projects||[]).some(p=>p.preId===x.id&&p.preTo)).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
   const cl=[...new Set((S.projects||[]).map(p=>String(p.client||'').trim()).concat((S.tcont||[]).map(o=>String(o.client||'').trim())).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
@@ -4510,7 +4511,7 @@ function rfPre(){const L=(S.prework||[]).filter(x=>!x.projectId&&x.kind!=='자�
   <p class="mute" style="margin:0 0 10px;font-size:calc(13px*var(--fs,1))">발주 전이라 공사가 없을 때 <b>다른 공사명으로 쓰지 말고</b> 여기서 임시 공사를 만드세요. 손익표에는 「선작업(미발주)」 줄로 따로 보이고, 나중에 <b>선작업·미수금</b>에서 실제 공사를 연결하면 작업 배치·출근기록이 <b>한꺼번에 옮겨집니다</b>.</p>
   ${L.length?`<div class="f"><span>이미 등록된 선작업에 투입</span>${L.map(x=>`<label class="row" style="gap:6px;margin:3px 0"><input type="radio" name="rp_x" value="${x.id}" style="width:auto" onchange="document.getElementById('rp_new').style.display='none'"> ${esc(x.date||'')} · ${esc([x.client,x.plant].filter(Boolean).join(' '))} · <b>${esc(x.title)}</b>${preTmpOf(x.id)?' <span class="chip">임시 공사 있음</span>':''}</label>`).join('')}
    <label class="row" style="gap:6px;margin:3px 0"><input type="radio" name="rp_x" value="" checked style="width:auto" onchange="document.getElementById('rp_new').style.display=''"> <b>＋ 새 선작업</b></label></div>`:''}
-  <div id="rp_new"><div class="grid2"><label class="f"><span>발주처</span><input id="rp_c" list="rp_cl" placeholder="예: 현대제철"><datalist id="rp_cl">${cl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label class="f"><span>공장·부서</span><input id="rp_pl" placeholder="예: 2냉연"></label></div>
+  <div id="rp_new"><div class="grid2"><label class="f"><span>발주처</span><input id="rp_c" list="rp_cl" placeholder="예: 현대제철"><datalist id="rp_cl">${cl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label class="f"><span>공장·부서</span><input id="rp_pl" list="rp_pll" placeholder="예: 냉연2, 후판1">${plDl('rp_pll')}</label></div>
   <label class="f"><span>작업 내용 <b style="color:var(--bad)">*</b></span><input id="rp_t" maxlength="120" placeholder="예: 핀치롤 긴급 교체 지원"></label>
   <label class="f"><span>요청자 (선택)</span><input id="rp_r" maxlength="40" placeholder="예: 김OO 과장"></label></div>
   <div class="row" style="gap:6px;margin-top:8px"><span class="sp"></span><button class="btn" onclick="closeTop()">취소</button><button class="btn pri" onclick="rfPreGo()">임시 공사로 고르기</button></div></div>`);}
@@ -8285,7 +8286,7 @@ function aProjForm(id){const p=id?P(id):{code:'',name:'',client:'',addr:'',lat:'
   openModal(`<div class="mbox" style="max-width:640px"><div class="row"><h2 style="margin:0">${id?'공사 수정':'공사 등록'}</h2><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
   <div class="grid2" style="margin-top:12px"><label class="f"><span>수주처 (일을 받은 회사)</span><select id="fp_ctr" onchange="ctrPick(this)">${ctrOpts(p.contractor||'고센이엔지')}</select></label><label class="f"><span>발주처</span><input id="fp_client" value="${esc(p.client)}"></label></div>
   <div class="grid2"><label class="f"><span>발주번호</span><input id="fp_code" value="${esc(p.code)}" placeholder="발주처에서 받은 발주번호"></label><div style="align-self:end;margin-bottom:10px"><button type="button" class="btn sm" onclick="fpAutoCode('${id}')">발주번호 없음 → 「발주처-번호」</button><div class="mute" style="font-size:calc(11.5px*var(--fs,1));margin-top:3px">발주번호를 못 받았으면 발주처 이름 뒤에 번호를 붙여 관리합니다 (예: 현대제철-3).</div></div></div>
-  <div class="grid2"><label class="f"><span>공장명</span><input id="fp_plant" value="${esc(p.plant)}" placeholder="예: 당진제철소 C열연공장"></label><label class="f"><span>공사명 * (근로자 드롭다운에 표시)</span><input id="fp_name" value="${esc(p.name)}"></label></div>
+  <div class="grid2"><label class="f"><span>공장명</span><input id="fp_plant" list="fp_pll" value="${esc(p.plant)}" placeholder="예: 냉연2, 후판1">${plDl('fp_pll')}</label><label class="f"><span>공사명 * (근로자 드롭다운에 표시)</span><input id="fp_name" value="${esc(p.name)}"></label></div>
   <div class="grid2"><label class="f"><span>수주금액 (원)</span><input id="fp_amount" inputmode="numeric" value="${p.amount===''||p.amount==null?'':Number(p.amount).toLocaleString('ko-KR')}" placeholder="예: 15,000,000" oninput="const d=this.value.replace(/\\D/g,'');this.value=d?Number(d).toLocaleString('ko-KR'):''"></label><label class="f"><span>계약 시작일</span><input id="fp_start" type="date" value="${esc(p.contractStart||'')}"></label></div>
   <div class="grid2"><label class="f"><span>안전관리비 계상금액 (원)</span><input id="fp_safe" inputmode="numeric" value="${(()=>{const v=pSafeB(p);return v===''?'':Number(v).toLocaleString('ko-KR');})()}" placeholder="비우면 안전관리비 대상 아님" oninput="const d=this.value.replace(/\\D/g,'');this.value=d?Number(d).toLocaleString('ko-KR'):'';fpSafeHint()"></label><div id="fp_safe_h" class="mute" style="align-self:end;margin-bottom:12px;font-size:calc(12px*var(--fs,1))">${pSafeB(p)===''?'○ 비워 두면 <b>안전관리비 대상 아님</b> (안전관리비 대장에 안 올라감)':'● 저장하면 <b>안전관리비 대장</b>에 이 금액으로 올라갑니다'}</div></div>
   <div class="grid2"><label class="f"><span>공사분류</span><select id="fp_pcat"><option value="">(분류 안 함)</option>${['기계설비','안전시설물','그외'].map(c=>`<option ${p.pcat===c?'selected':''}>${c}</option>`).join('')}</select></label><div></div></div>
