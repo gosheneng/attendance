@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.07c-->
+<!DOCTYPE html><!--v:2026.12.07d-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -269,6 +269,35 @@ body.thn .tabs{background:transparent;border-bottom:1px solid var(--line)}
 .mhrj b{color:inherit}.mhrj.on{border-color:#f3c4c4;background:#fff5f5}.mhrj.on b{color:var(--bad)}.mhrj.sel{box-shadow:0 0 0 2px var(--bad) inset}
 .mhrj-bar{display:flex;align-items:center;gap:8px;background:#fff5f5;border:1px solid #f3c4c4;color:#8f2424;border-radius:12px;padding:10px 12px;margin-bottom:8px}
 body.thn .mhrj.on{background:#fff5f5}
+
+/* ===== 시험: 애플 맥OS형 PC 관리자 (?ui=mac) ===== */
+@media(min-width:1100px){
+ body.thn.mac.adminView{background:#fff;--line:#e5e5ea;--pri:#0a84ff}
+ body.thn.mac.adminView .top{background:rgba(246,246,248,.85);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid #e3e3e8}
+ body.thn.mac.adminView .snav{background:rgba(236,237,241,.92);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-right:1px solid #dcdce1;padding:12px 10px 24px}
+ body.thn.mac.adminView .snav .sg,body.thn.mac.adminView .snav .sg[style*="--gc"]{color:#8e8e93;font-size:calc(11.5px*var(--fs,1));font-weight:600;margin:14px 0 2px;padding:4px 10px}
+ body.thn.mac.adminView .snav .sg[style*="--gc"]::before{width:7px;height:7px;box-shadow:none}
+ body.thn.mac.adminView .snav button{color:#1d1d1f;padding:6px 10px 6px 12px;border-radius:7px;font-size:calc(14px*var(--fs,1))}
+ body.thn.mac.adminView .snav button:hover{background:rgba(0,0,0,.05)}
+ body.thn.mac.adminView .snav button.on,body.thn.mac.adminView .snav button[style*="--gc"].on{background:#0a84ff;color:#fff;box-shadow:none;font-weight:600}
+ body.thn.mac.adminView .snav button[onclick="aTab('dash')"]{color:#1d1d1f!important}
+ body.thn.mac.adminView .snav button.on[onclick="aTab('dash')"]{color:#fff!important}
+ body.thn.mac.adminView .snav button .ncnt{background:#ff3b30;color:#fff}
+ body.thn.mac.adminView .card{background:#f5f5f7;border:0;border-radius:14px;box-shadow:none}
+ body.thn.mac.adminView .card .card{background:#fff}
+ body.thn.mac.adminView .kpi .k{background:#f5f5f7;border:0;border-radius:14px}
+ body.thn.mac.adminView .btn{border-radius:8px;border-color:#d2d2d7;background:#fff;font-weight:500;box-shadow:0 .5px 1px rgba(0,0,0,.08)}
+ body.thn.mac.adminView .btn.pri{background:#0a84ff;border-color:#0a84ff;color:#fff}
+ body.thn.mac.adminView .btn.sw-wk{background:#1f7a6b;border-color:#1f7a6b;color:#fff}
+ body.thn.mac.adminView .btn.bad{color:#ff3b30}
+ body.thn.mac.adminView .ptitle{font-size:calc(24px*var(--fs,1));font-weight:700;letter-spacing:-.4px}
+ body.thn.mac.adminView .ptitle::before{display:none}
+ body.thn.mac.adminView .subtabs .stab{border-radius:8px;background:#f2f2f7;border-color:transparent}
+ body.thn.mac.adminView .subtabs .stab.on{background:#fff;color:#1d1d1f;border-color:#d2d2d7;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+ body.thn.mac.adminView input,body.thn.mac.adminView select,body.thn.mac.adminView textarea{background:#fff;border-color:#d2d2d7;border-radius:8px}
+ body.thn.mac.adminView .tbl-wrap table th{background:transparent;color:#8e8e93;font-weight:600;border-bottom:1px solid #e5e5ea}
+ body.thn.mac.adminView .chip{border-radius:6px}
+}
 /* 화면 전환 버튼 (2026-12-06 요청): 눈에 띄는 색 */
 .btn.sw-wk,.btn.sw-adm{color:#fff;font-weight:700;border:0;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .btn.sw-wk{background:#1f7a6b}.btn.sw-wk:hover{background:#18665a}
@@ -3013,6 +3042,7 @@ try{new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeTyp
 document.addEventListener('DOMContentLoaded',()=>pwNoSave(document.body));
 /* 새 디자인 시험 (2026-12-06): 근로자 화면 A 토스형 + F 플렉스형, 휴대폰 다크 모드 자동. 주소 뒤 ?ui=new 로 켜고 ?ui=old 로 끔 (이 기기에만 기억) */
 const UI_NEW=(()=>{try{const q=new URLSearchParams(location.search).get('ui');if(q==='old')localStorage.setItem('gs_ui','old');if(q==='new')localStorage.removeItem('gs_ui');return localStorage.getItem('gs_ui')!=='old';}catch(e){return true;}})();
+const UI_MAC=(()=>{try{const q=new URLSearchParams(location.search).get('ui');if(q==='mac')localStorage.setItem('gs_uimac','1');if(q==='new'||q==='old')localStorage.removeItem('gs_uimac');return localStorage.getItem('gs_uimac')==='1';}catch(e){return false;}})();
 let UI_NEW_LD=0;function uiNewLoad(){if(UI_NEW_LD)return;UI_NEW_LD=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';document.head.appendChild(l);}
 /* 아이콘: Tabler Icons(MIT) 선 아이콘 모양을 그대로 넣음 — 아이콘 글꼴(700KB)을 받지 않게 */
 const W_SVG={"notice": "<path d=\"M18 8a3 3 0 0 1 0 6\"/><path d=\"M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5\"/><path d=\"M12 8h0l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8\"/>", "crew": "<path d=\"M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/><path d=\"M21 21v-2a4 4 0 0 0 -3 -3.85\"/>", "today": "<path d=\"M4 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/><path d=\"M7 17l0 .01\"/><path d=\"M14 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/><path d=\"M7 7l0 .01\"/><path d=\"M4 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z\"/><path d=\"M17 7l0 .01\"/><path d=\"M14 14l3 0\"/><path d=\"M20 14l0 .01\"/><path d=\"M14 14l0 3\"/><path d=\"M14 20l3 0\"/><path d=\"M17 17l3 0\"/><path d=\"M20 17l0 3\"/>", "hist": "<path d=\"M11.5 21h-5.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6\"/><path d=\"M16 3v4\"/><path d=\"M8 3v4\"/><path d=\"M4 11h16\"/><path d=\"M15 19l2 2l4 -4\"/>", "leave": "<path d=\"M17.553 16.75a7.5 7.5 0 0 0 -10.606 0\"/><path d=\"M18 3.804a6 6 0 0 0 -8.196 2.196l10.392 6a6 6 0 0 0 -2.196 -8.196z\"/><path d=\"M16.732 10c1.658 -2.87 2.225 -5.644 1.268 -6.196c-.957 -.552 -3.075 1.326 -4.732 4.196\"/><path d=\"M15 9l-3 5.196\"/><path d=\"M3 19.25a2.4 2.4 0 0 1 1 -.25a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 1 .25\"/>", "docs": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z\"/><path d=\"M9 9l1 0\"/><path d=\"M9 13l6 0\"/><path d=\"M9 17l6 0\"/>", "safe": "<path d=\"M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06\"/><path d=\"M15 19l2 2l4 -4\"/>", "board": "<path d=\"M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1\"/>", "help": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\"/><path d=\"M12 16v.01\"/><path d=\"M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483\"/>", "_": "<path d=\"M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/>"};
@@ -3022,7 +3052,7 @@ const gSvg=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" strok
 const wSvg=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${W_SVG[k]||W_SVG._}</svg>`;
 function wIconNav(list,cur){return `<div class="wnav">${list.map(([k,l,c])=>{const I=W_ICON[k]||['#eef0f3','#4b5563'];return `<button class="wn${k===cur?' on':''}" onclick="wTab('${k}')" style="--ib:${I[0]};--ic:${I[1]}"><span class="wi">${wSvg(k)}${c?`<b class="wc">${c}</b>`:''}</span><span class="wl">${String(l).replace(/^[^\w가-힣]+\s*/,'')}</span></button>`;}).join('')}</div>`;}
 function render(){
-  const app=document.getElementById('app');document.body.classList.remove('adminView');document.body.classList.toggle('thn',UI_NEW);if(UI_NEW)uiNewLoad();
+  const app=document.getElementById('app');document.body.classList.remove('adminView');document.body.classList.toggle('thn',UI_NEW);document.body.classList.toggle('mac',UI_MAC);if(UI_NEW)uiNewLoad();
   let h=LIVE?'':`<div class="demo-banner"><b>시제품(데모)</b> · 데이터는 이 브라우저에만 임시 저장됩니다 · <button class="linkbtn" onclick="resetDemo()">데모 데이터 초기화</button></div>`;
   if(qr&&qr.bad){app.innerHTML=h+`<div class="wrap narrow"><div class="card" style="margin-top:20px"><h2>사용할 수 없는 QR 코드입니다</h2><div class="badbox">재발급되었거나 사용 중지된 QR 코드입니다. 휴게쉼터에 새로 붙은 QR을 촬영하거나 관리자에게 문의하세요.</div><button class="btn" onclick="qr=null;history.replaceState(null,'',location.pathname+location.search);render()">처음 화면으로</button></div></div>`;return;}
   if(!ses.uid&&ses.signup){app.innerHTML=h+vSignup();return;}
@@ -3034,7 +3064,7 @@ function render(){
   if(qr&&qr.spot){app.innerHTML=h+vQR(me);return;}
   const av=isStaff(me)&&!ui.asWorker;document.body.classList.toggle('adminView',av);document.title=av?'고센이엔지 통합업무시스템':'고센이엔지 통합근무시스템';
   const NAVSEL='.snav,.gnav,.subtabs,.tabs',sv=[...document.querySelectorAll(NAVSEL)].map(e=>[e.scrollTop,e.scrollLeft]);   /* 메뉴 목록 스크롤 위치 기억 → 메뉴를 눌러도 목록이 맨 위로 튀지 않게 */
-  document.body.classList.toggle('thn',UI_NEW);if(UI_NEW)uiNewLoad();
+  document.body.classList.toggle('thn',UI_NEW);document.body.classList.toggle('mac',UI_MAC);if(UI_NEW)uiNewLoad();
   app.innerHTML=h+(av?vAdmin(me):vWorker(me));
   navKeep(NAVSEL,sv);
   setTimeout(ntUrgentPop,0);
@@ -3042,7 +3072,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07c';
+const APP_VER='2026.12.07d';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
