@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.07e-->
+<!DOCTYPE html><!--v:2026.12.07f-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3072,7 +3072,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07e';
+const APP_VER='2026.12.07f';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -4374,7 +4374,7 @@ function qualBanner(w){const L=qualAlerts(w);if(!L.length)return '';
 function rateOnC(w,d){const H=((w&&w.rateHist)||[]).filter(x=>x&&x.from).sort((a,b)=>a.from.localeCompare(b.from));const n=v=>Number(String(v==null?'':v).replace(/[^\d.]/g,''))||0;if(!H.length)return n(w&&w.rate);let r=null;H.forEach(x=>{if(x.from<=d)r=x.rate;});return n(r==null?H[0].rate:r);}
 /* 내 서류: 급여명세서 · 건강검진 · 근로계약서 를 나눠서 봄 */
 function vMyDocs(me){const dt=ui.docTab||'pay',payN=(S.payslips||[]).filter(x=>x.wid===me.id&&!x.seen).length,hRej=(me.hreq||[]).some(r=>r.status==='반려');
-  const T=[['pay','급여명세서',payN?'N':''],['health','건강검진',hRej?'!':''],['ctr','근로계약서','']];
+  const T=[['ctr','근로계약서',''],['health','건강검진',hRej?'!':''],['pay','급여명세서',payN?'N':'']];   /* 2026-12-06 요청: 근로계약서 · 건강검진 · 급여명세서 순서 */
   return `<div class="card" style="padding:10px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${T.map(([k,l,b])=>`<button class="btn${dt===k?' pri':''}" style="position:relative;padding:10px 4px;white-space:normal" onclick="ui.docTab='${k}';render()">${l}${b?`<span style="position:absolute;top:-6px;right:-4px;background:var(--bad);color:#fff;border-radius:9px;font-size:calc(11px*var(--fs,1));padding:1px 6px">${b}</span>`:''}</button>`).join('')}</div></div>`
     +(dt==='health'?myHealthCard(me):dt==='ctr'?`<div class="card"><h3>근로계약서</h3><div class="infobox">준비 중입니다. 곧 휴대폰에서 계약서를 보고 서명할 수 있습니다.</div></div>`:myPayCard(me));}
 /* 작업 배치 확인 (근로자 본인) — 확인할 때까지 약 1시간마다 재알림, 최대 5번 */
