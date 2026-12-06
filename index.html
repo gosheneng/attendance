@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.07w-->
+<!DOCTYPE html><!--v:2026.12.07x-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3096,7 +3096,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07w';
+const APP_VER='2026.12.07x';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3845,7 +3845,7 @@ const pctS=v=>(v===''||v==null||!isFinite(v))?'':(Math.round(v*1000)/10)+'%';
 const msum=a=>(a||[]).reduce((t,v)=>t+(Number(v)||0),0);
 function numIn(v){const d=String(v==null?'':v).replace(/[^0-9-]/g,'');return (d===''||d==='-')?'':Number(d);}
 /* 사이트 전체: 금액 입력칸(inputmode=numeric)은 치는 동안 자동으로 천 단위 콤마 — 전화·주민번호·사업자번호·카드번호·반경은 제외 */
-const NUM_SKIP=/phone|rrn|biz|cl_b|_f4|_l4|su_r|fs_rad|mgrph|otp|pin/i;   /* cl_b: 발주처 사업자등록번호 (2026-12-04 수정: 콤마가 붙어 수정이 안 되던 문제) */
+const NUM_SKIP=/phone|rrn|biz|cl_b|_f4|_l4|su_r|fs_rad|mgrph|otp|pin|code|xf_r/i;   /* 가입 코드·외부 인원 주민번호에는 쉼표 넣지 않음 (2026-12-07) */   /* cl_b: 발주처 사업자등록번호 (2026-12-04 수정: 콤마가 붙어 수정이 안 되던 문제) */
 function numEligible(el){return el&&el.tagName==='INPUT'&&el.getAttribute('inputmode')==='numeric'&&el.type!=='tel'&&el.type!=='password'&&!NUM_SKIP.test(el.id||'')&&!el.dataset.nocomma;}
 function numFmt(el,keepCaret){const v=el.value;if(!v||/[^\d,\s원-]/.test(v.replace(/^\s+|\s+$/g,'')))return;const neg=/^\s*-/.test(v),d=v.replace(/[^\d]/g,'');
   const nv=d?(neg?'-':'')+Number(d).toLocaleString('ko-KR'):(neg?'-':'');if(nv===v)return;
