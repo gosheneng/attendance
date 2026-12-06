@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.07l-->
+<!DOCTYPE html><!--v:2026.12.07m-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3073,7 +3073,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07l';
+const APP_VER='2026.12.07m';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -9173,6 +9173,8 @@ function trLine(s){if(!/[가-힣]/.test(s))return s;const lead=s.match(/^\s*/)[0
   const b=/^(·|•|-)\s+/.exec(core);const pre=b?b[0]:'';if(pre)core=core.slice(pre.length);
   core=core.replace(/\s+/g,' ');return lead+pre+(admEn()?trAdm(core):trCore(core))+tail;}
 function trText(s){if(!/[가-힣]/.test(s))return s;if(s.indexOf('\n')<0)return trLine(s);return s.split('\n').map(trLine).join('\n');}
+/* 알림 서비스워커 새 버전 바로 받기 (2026-12-07: 상태표시줄 G 아이콘) */
+try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update();}).catch(()=>{});}catch(e){}
 /* 화면 바꿔 끼우기 */
 let i18nBusy=false;
 const I18_BLOCK='.infobox,.warnbox,.badbox,p,li,div.mute,label.row,td,h2,h3,summary,.mgrbox';
