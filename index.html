@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.06q-->
+<!DOCTYPE html><!--v:2026.12.06r-->
 <html lang="ko">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -160,6 +160,9 @@ details[open] .agarr{display:none}.modal{position:fixed;inset:0;background:rgba(
 .ovl-s{font-size:calc(13px*var(--fs,1));font-weight:400;color:#5b6573;margin-top:4px}
 #toastbg{position:fixed;inset:0;z-index:199;background:rgba(20,26,36,.22);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .18s ease-out}
 #toastbg.on{opacity:1}
+.datewk{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #c3cad5;border-radius:10px;background:#f3f5f8;padding:9px 10px;font-size:calc(17px*var(--fs,1));cursor:pointer;margin:0}
+.datewk .dw-t{font-weight:600;white-space:nowrap}.datewk .wkchip{min-width:0!important}
+.datewk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
 /* 화면 전환 버튼 (2026-12-06 요청): 눈에 띄는 색 */
 .btn.sw-wk,.btn.sw-adm{color:#fff;font-weight:700;border:0;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .btn.sw-wk{background:#1f7a6b}.btn.sw-wk:hover{background:#18665a}
@@ -2922,7 +2925,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.06q';
+const APP_VER='2026.12.06r';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -4237,8 +4240,11 @@ function myRosterBanner(){const me=ses.uid,t=today(),n=nextWork(t);const a=myRos
 function wkChip(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return '';const i=new Date(d+'T00:00:00').getDay(),l=typeof LANG!=='undefined'?LANG:'ko',W={ko:'일월화수목금토',vi:['CN','T2','T3','T4','T5','T6','T7'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']}[l]||'일월화수목금토';
   let hol=false;try{hol=typeof isHoliday==='function'&&!!isHoliday(d);}catch(e){}const c=i===0||hol?'var(--bad)':i===6?'#2f6fd6':'inherit';
   return `<b class="wkchip" data-notr="1" style="flex-shrink:0;min-width:2.2em;text-align:center;color:${c};font-size:calc(16px*var(--fs,1))">(${W[i]})</b>`;}
+/* 날짜 + 요일을 한 칸에 붙여 표시 (2026-12-06 요청: 근로자 작업 배치). 칸을 누르면 달력이 열림 */
+function dateWk(d,chg){const p=String(d||'').split('-');const txt=p.length===3?p[0]+'. '+p[1]+'. '+p[2]+'.':'';
+  return `<label class="datewk"><span class="dw-t">${txt}</span>${wkChip(d)}<input type="date" value="${d}" onclick="try{this.showPicker()}catch(e){}" onchange="${chg}" aria-label="날짜 고르기"></label>`;}
 function vCrew(){const t=today();const d=ui.crewDate||t;const rs=rostersPub(d);
-  let h=`<div class="card"><div style="display:flex;gap:6px;align-items:center"><button class="btn sm" onclick="ui.crewDate=addDaysC('${d}',-1);render()">◀</button><input type="date" value="${d}" style="flex:1;min-width:0;width:auto" onchange="ui.crewDate=this.value;render()">${wkChip(d)}<button class="btn sm" onclick="ui.crewDate=addDaysC('${d}',1);render()">▶</button></div>
+  let h=`<div class="card"><div style="display:flex;gap:6px;align-items:center"><button class="btn sm" onclick="ui.crewDate=addDaysC('${d}',-1);render()">◀</button>${dateWk(d,"ui.crewDate=this.value;render()")}<button class="btn sm" onclick="ui.crewDate=addDaysC('${d}',1);render()">▶</button></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button class="btn sm${d===t?' pri':''}" onclick="ui.crewDate='${t}';render()">오늘</button><button class="btn sm${d===nextWork(t)?' pri':''}" onclick="ui.crewDate='${nextWork(t)}';render()">다음 근무일</button></div>
   <p class="mute" style="margin:8px 0 0">${fmtDay(d)} · 공사 ${rs.length}건 · ${rs.reduce((a,r)=>a+r.members.length,0)}명 투입. 서로 어디서 일하는지 보고 필요하면 도와주세요.</p></div>`;
   const mine=rs.filter(r=>r.members.some(m=>m.wid===ses.uid)),others=rs.filter(r=>!r.members.some(m=>m.wid===ses.uid));
