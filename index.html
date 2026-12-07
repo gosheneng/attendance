@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.09f-->
+<!DOCTYPE html><!--v:2026.12.09g-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3117,7 +3117,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.09f';
+const APP_VER='2026.12.09g';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -4978,7 +4978,7 @@ function cardNxOpen(){const CB=(S.buys||[]).filter(x=>x.kind==='카드'),dd=(a,b
   return (S.cardnx||[]).slice().sort((a,b)=>String(a.dt).localeCompare(String(b.dt))).filter(t=>{const hit=CB.find(x=>{if(used[x.id])return false;const l=cardL4Of(x);if(t.l4&&l&&t.l4!==l)return false;if(dd(t.dt,x.date)>2)return false;const s=buyAmt(x),v=buyVat(x);return Math.min(Math.abs(t.amt-s),Math.abs(t.amt-v),Math.abs(t.amt-Math.round(s*1.1)))<=10;});if(hit){used[hit.id]=1;return false;}return true;});}
 function cardOwnerL4(l4){const c=(S.cards||[]).find(c=>String(c.l4)===String(l4));if(!c)return '';const w=c.owner?W(c.owner):null;return (w&&w.name&&w.name!=='(삭제됨)'?w.name:'')||c.alias||'';}
 function cardNxRec(id){const t=(S.cardnx||[]).find(x=>x.id===id);if(!t)return;bForm('','카드');setTimeout(()=>{const set=(k,v)=>{const e=document.getElementById(k);if(e){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}};
-  set('bf_date',t.dt);const c=(S.cards||[]).find(c=>String(c.l4)===String(t.l4)&&c.active!==false);if(c)set('bf_card',c.id);set('bf_vendor',t.mer);set('bf_inc',String(t.amt));try{bfFromInc();}catch(e){}const ti=document.getElementById('bf_title');if(ti)ti.focus();toast('카드사 내역으로 일자·카드·사용처·금액을 채웠습니다. 상세내역과 공사명을 넣고 저장하세요.');},250);}
+  set('bf_date',t.dt);const c=(S.cards||[]).find(c=>String(c.l4)===String(t.l4)&&c.active!==false);if(c)set('bf_card',c.id);set('bf_vendor',t.mer);set('bf_inc',String(t.amt));try{bfFromInc();}catch(e){}const ti=document.getElementById('bf_title');if(ti)ti.focus();const mb=document.querySelector('#modal .mbox');if(mb&&!document.getElementById('nxnote'))mb.insertAdjacentHTML('afterbegin','<div id="nxnote" style="margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#eef4ff;border:1px solid #c9dafb;font-size:calc(13px*var(--fs,1))">카드사 내역으로 일자·카드·사용처·금액을 채웠습니다. <b>상세내역과 공사명</b>을 넣고 저장하세요.</div>');},120);}
 function aBuy(kk){const me=W(ses.uid),adm=me&&me.role==='admin',k=kk||ui.buyK||'자재',cardOnly=k==='카드'&&!canM('card');ui.buyK=k;if(ui.buyS&&BUY_SL[k].indexOf(ui.buyS)<0)ui.buyS='';const mon=ui.buyM||today().slice(0,7),st=ui.buyS||'',vat=!!ui.buyVat;
   const all=(S.buys||[]),pend=all.filter(x=>(x.kind==='자재'||x.kind==='공사')&&x.status==='결재요청'),chk=canM('card');
   const L=all.filter(x=>x.kind===k&&(mon==='all'||String(x.date).slice(0,7)===mon)&&(!st||bSt(x)===st)&&cardFilt(x)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.updatedAt).localeCompare(String(a.updatedAt)));
