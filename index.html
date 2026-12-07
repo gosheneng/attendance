@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.09h-->
+<!DOCTYPE html><!--v:2026.12.09i-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3117,7 +3117,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.09h';
+const APP_VER='2026.12.09i';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -4979,7 +4979,7 @@ function cardNxOpen(){const CB=(S.buys||[]).filter(x=>x.kind==='카드'),dd=(a,b
 function cardOwnerL4(l4){const c=(S.cards||[]).find(c=>String(c.l4)===String(l4));if(!c)return '';const w=c.owner?W(c.owner):null;return (w&&w.name&&w.name!=='(삭제됨)'?w.name:'')||c.alias||'';}
 function cardNxRec(id){const t=(S.cardnx||[]).find(x=>x.id===id);if(!t)return;bForm('','카드');setTimeout(()=>{const set=(k,v)=>{const e=document.getElementById(k);if(e){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}};
   set('bf_date',t.dt);const c=(S.cards||[]).find(c=>String(c.l4)===String(t.l4)&&c.active!==false);if(c)set('bf_card',c.id);set('bf_vendor',t.mer);set('bf_inc',String(t.amt));try{bfFromInc();}catch(e){}const ti=document.getElementById('bf_title');if(ti)ti.focus();const mb=document.querySelector('#modal .mbox');if(mb&&!document.getElementById('nxnote'))mb.insertAdjacentHTML('afterbegin','<div id="nxnote" style="margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#eef4ff;border:1px solid #c9dafb;font-size:calc(13px*var(--fs,1))">카드사 내역으로 일자·카드·사용처·금액을 채웠습니다. <b>상세내역과 공사명</b>을 넣고 저장하세요.</div>');},120);}
-function aBuy(kk){const me=W(ses.uid),adm=me&&me.role==='admin',k=kk||ui.buyK||'자재',cardOnly=k==='카드'&&!canM('card');ui.buyK=k;if(ui.buyS&&BUY_SL[k].indexOf(ui.buyS)<0)ui.buyS='';const mon=ui.buyM||today().slice(0,7),st=ui.buyS||'',vat=!!ui.buyVat;
+function aBuy(kk){const me=W(ses.uid),adm=me&&me.role==='admin',k=kk||ui.buyK||'자재',cardOnly=k==='카드'&&!canM('card');ui.buyK=k;if(ui.buyS&&BUY_SL[k].indexOf(ui.buyS)<0)ui.buyS='';const mon=ui.buyM||(k==='카드'?'all':today().slice(0,7)),st=ui.buyS||'',vat=!!ui.buyVat;
   const all=(S.buys||[]),pend=all.filter(x=>(x.kind==='자재'||x.kind==='공사')&&x.status==='결재요청'),chk=canM('card');
   const L=all.filter(x=>x.kind===k&&(mon==='all'||String(x.date).slice(0,7)===mon)&&(!st||bSt(x)===st)&&cardFilt(x)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.updatedAt).localeCompare(String(a.updatedAt)));
   const months=[...new Set(all.map(x=>String(x.date).slice(0,7)).concat([today().slice(0,7)]))].sort().reverse();
@@ -6303,7 +6303,7 @@ async function bfSaveGo(op,p){if(!LIVE){toast('시제품에서는 저장되지 �
 async function bfDecide(act){let reason='';if(act==='no'){reason=prompt('반려 사유를 입력하세요');if(reason===null)return;if(!reason.trim()){toast('반려 사유를 입력하세요.');return;}}
   if(act==='undo'&&!(await confirmBox('작성중으로 되돌릴까요? 작성자가 다시 고친 뒤 결재요청해야 합니다.','되돌리기')))return;liveOnly('buy_decide',{id:BF.id,act,reason});}
 async function bfDel(){if(!(await confirmBox('이 문서를 삭제할까요?','삭제')))return;liveOnly('buy_del',{id:BF.id});}
-function buyExport(){const k=ui.buyK||'자재',mon=ui.buyM||today().slice(0,7),st=ui.buyS||'',kn=BUY_K.find(x=>x[0]===k)[1];
+function buyExport(){const k=ui.buyK||'자재',mon=ui.buyM||(k==='카드'?'all':today().slice(0,7)),st=ui.buyS||'',kn=BUY_K.find(x=>x[0]===k)[1];
   const L=(S.buys||[]).filter(x=>x.kind===k&&(mon==='all'||String(x.date).slice(0,7)===mon)&&(!st||bSt(x)===st)&&cardFilt(x)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const per=(mon==='all'?'전체':mon.replace('-','년 ')+'월')+(k==='카드'?[ui.buyU,ui.buyC&&cardShort(ui.buyC),ui.buyQ].filter(Boolean).map(v=>'_'+String(v).replace(/[\\/:*?"<>|]/g,'')).join(''):''),t=L.reduce((a,x)=>a+buyAmt(x),0);
   if(k==='카드')xlsxSave(`${kn}_${per}`,{title:`${kn} (${per})`,sheet:kn,stamp:today()+' 출력',freezeCol:3,head:['사용일자','공사명','카드','사용자','사용처','상세내역','금액(VAT별도)','부가세','VAT포함','상태','카드내역 대조','실물영수증','작성자','비고'],types:['t','t','t','t','t','t','n','n','n','t','t','t','t','t'],widths:[11,28,22,9,18,40,14,11,14,9,12,12,8,20],
