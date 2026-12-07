@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.07za-->
+<!DOCTYPE html><!--v:2026.12.07zb-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -184,6 +184,8 @@ body.thn:not(.adminView) .wrap{max-width:560px}
 body.thn .top{background:var(--card);border-bottom:0;box-shadow:none}
 body.thn .card{border:0;border-radius:20px;padding:20px;margin-bottom:12px;box-shadow:none}
 body.thn .btn{border-radius:12px;border-color:var(--line);background:var(--card);color:var(--ink);font-weight:600}
+body.thn .btn{word-break:keep-all}
+@media (max-width:360px){body.thn .btn{padding-left:8px;padding-right:8px;letter-spacing:-.4px}body.thn .btn.crewq{font-size:calc(15px*var(--fs,1))}}   /* 2026-12-07: 폭 320px 휴대폰(갤럭시 큰 글씨 설정)에서 「근로계약/서」처럼 끊기던 버튼 글자 */
 body.thn .btn:not(.pri):not(.bad):not(.ok):not(.warn):not(.on):not(.sw-wk):not(.sw-adm){background:var(--chip);border:1px solid #d5dae1}   /* 2026-12-07: 흰 카드 위 흰 버튼이 글자처럼 보이던 것 → 회색 바탕+테두리로 버튼임을 구분 */
 @media (prefers-color-scheme:dark){body.thn:not(.adminView) .btn:not(.pri):not(.bad):not(.ok):not(.warn):not(.on):not(.sw-wk):not(.sw-adm){border-color:#3a3d44}}
 body.thn .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
@@ -3099,7 +3101,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.07za';
+const APP_VER='2026.12.07zb';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -4404,7 +4406,7 @@ function rateOnC(w,d){const H=((w&&w.rateHist)||[]).filter(x=>x&&x.from).sort((a
 /* 내 서류: 급여명세서 · 건강검진 · 근로계약서 를 나눠서 봄 */
 function vMyDocs(me){const dt=ui.docTab||'pay',payN=(S.payslips||[]).filter(x=>x.wid===me.id&&!x.seen).length,hRej=(me.hreq||[]).some(r=>r.status==='반려');
   const T=[['ctr','근로계약서',''],['health','건강검진',hRej?'!':''],['pay','급여명세서',payN?'N':'']];   /* 2026-12-06 요청: 근로계약서 · 건강검진 · 급여명세서 순서 */
-  return `<div class="card" style="padding:10px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${T.map(([k,l,b])=>`<button class="btn${dt===k?' pri':''}" style="position:relative;padding:10px 4px;white-space:normal" onclick="ui.docTab='${k}';render()">${l}${b?`<span style="position:absolute;top:-6px;right:-4px;background:var(--bad);color:#fff;border-radius:9px;font-size:calc(11px*var(--fs,1));padding:1px 6px">${b}</span>`:''}</button>`).join('')}</div></div>`
+  return `<div class="card" style="padding:10px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${T.map(([k,l,b])=>`<button class="btn${dt===k?' pri':''}" style="position:relative;padding:10px 4px;white-space:normal;font-size:min(calc(16px*var(--fs,1)),4.6vw)" onclick="ui.docTab='${k}';render()">${l}${b?`<span style="position:absolute;top:-6px;right:-4px;background:var(--bad);color:#fff;border-radius:9px;font-size:calc(11px*var(--fs,1));padding:1px 6px">${b}</span>`:''}</button>`).join('')}</div></div>`
     +(dt==='health'?myHealthCard(me):dt==='ctr'?`<div class="card"><h3>근로계약서</h3><div class="infobox">준비 중입니다. 곧 휴대폰에서 계약서를 보고 서명할 수 있습니다.</div></div>`:myPayCard(me));}
 /* 작업 배치 확인 (근로자 본인) — 확인할 때까지 약 1시간마다 재알림, 최대 5번 */
 function myAck(r){const m=r&&r.status!=='임시'&&(r.members||[]).find(x=>x.wid===ses.uid);return m&&m.ack!==undefined?m:null;}
@@ -9283,7 +9285,7 @@ function trLine(s){if(!/[가-힣]/.test(s))return s;const lead=s.match(/^\s*/)[0
   return lead+pre+r+tail;}
 function trText(s){if(!/[가-힣]/.test(s))return s;if(s.indexOf('\n')<0)return trLine(s);return s.split('\n').map(trLine).join('\n');}
 /* 알림 서비스워커 새 버전 바로 받기 (2026-12-07: 상태표시줄 G 아이콘) */
-try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update();}).catch(()=>{});}catch(e){}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>{if(r)return r.update().catch(()=>{});}).catch(()=>{});   /* 2026-12-07: 앱 업데이트 확인 실패(통신 끊김)는 오류 기록에 남기지 않음 */}catch(e){}
 /* 화면 바꿔 끼우기 */
 let i18nBusy=false;
 const I18_BLOCK='.infobox,.warnbox,.badbox,p,li,div.mute,label.row,td,h2,h3,summary,.mgrbox';
