@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.08x-->
+<!DOCTYPE html><!--v:2026.12.08z-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3115,7 +3115,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.08x';
+const APP_VER='2026.12.08z';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -5428,7 +5428,7 @@ async function cmGoChunks(ids,ask){const N=200,parts=[];for(let i=0;i<ids.length
   try{for(let i=0;i<parts.length;i++){const bm=document.getElementById('busyMsg');if(bm)bm.textContent='카드 대조 저장 중… '+(i+1)+' / '+parts.length;toast('카드 대조 저장 중… '+Math.min((i+1)*N,ids.length)+' / '+ids.length+'건');
       const r=await window.liveCall('card_match',{ids:parts[i],ask:i===parts.length-1?ask:[]});if(r&&r.error)throw new Error(r.error);last=r;done+=parts[i].length;}
     if(last&&last.state&&window.liveApply)window.liveApply(last.state);closeModal();render();alertBox('카드 이용내역 대조 완료',['대조 체크 '+ids.length+'건을 저장했습니다.'+(ask.length?' 기록 없는 '+ask.length+'건은 카드 주인에게 입력 요청을 보냈습니다.':'')]);}
-  catch(e){if(last&&last.state&&window.liveApply)window.liveApply(last.state);render();alertBox('일부만 저장되었습니다',[done+'건 저장 후 멈췄습니다: '+String(e.message||e),'파일을 다시 올려 「대조」를 누르면 남은 건만 이어서 저장됩니다.']);}
+  catch(e){if(last&&last.state&&window.liveApply)window.liveApply(last.state);render();const m=String(e.message||e);if(/처리하는 중|응답이 늦/.test(m)){alertBox('서버에서 아직 처리 중입니다',['보낸 내용은 서버가 계속 처리하고 있습니다. 1분쯤 뒤 새로고침해서 「대조 안 된 지출 기록」 숫자를 확인하세요.','숫자가 그대로이면 그때 파일을 다시 올려 「대조」를 누르세요. 이미 대조된 건은 다시 저장되지 않습니다.']);}else alertBox('일부만 저장되었습니다',[done+'건 저장 후 멈췄습니다: '+m,'파일을 다시 올려 「대조」를 누르면 남은 건만 이어서 저장됩니다.']);}
   finally{window.liveBusy(false);}}
 function cmCard(){const can=canM('card')||canM('stmt');const L=(S.buys||[]).filter(x=>x.kind==='카드'),n=L.filter(x=>!(x.doc||{}).stmtAt).length;
   return `<div class="card" style="border-left:4px solid var(--pri2)"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">법인카드 이용내역 대조</h3>${can?`<span class="chip ${n?'st-pend':'st-ok'}">대조 안 된 지출 기록 ${n}건</span>`:''}<span class="sp"></span>${can?`<label class="btn pri" style="cursor:pointer">카드사 이용내역 올리기<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="cmFile(this)"></label>`:''}</div>
@@ -6915,7 +6915,7 @@ function pwForm(id,grp){   /* 2026-11-30 요청: 구분→발생일→발주처�
   <label class="f" style="grid-column:1/-1"><span>우리측 PM <small class="mute">(이 일을 맡은 우리 회사 담당자)</small></span><select id="pw_pm"><option value="">— 선택 —</option>${(S.workers||[]).filter(w=>w.status!=='퇴사'&&(w.role!=='worker'||w.id===(id?x.pm:''))).sort((a,b)=>String(a.name).localeCompare(b.name,'ko')).map(w=>`<option value="${w.id}" ${(id?x.pm:ses.uid)===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select></label>
   <label class="f" style="grid-column:1/-1"><span>내용 (${mat?'자재':'작업'})</span><input id="pw_title" value="${esc(x.title||'')}" placeholder="${mat?'예: 앵커볼트 선구입':'예: 2냉연 롤 교체 긴급 지원'}"></label>
   <label class="f" style="grid-column:1/-1"><span>신규 계약 시 처리할 연결 공사</span><select id="pw_pj"><option value="">— 없음 —</option>${ps.map(p=>`<option value="${p.id}" ${p.id===x.projectId?'selected':''}>${esc(pFull(p))}</option>`).join('')}</select>${tp?`<div style="margin-top:6px;padding:7px 10px;border-radius:8px;background:#fff4e0;font-size:calc(13px*var(--fs,1))">작업 배치에 임시 공사 <b>「${esc(tp.name)}」</b>로 <b>${tpN}건</b> 투입돼 있습니다. 실제 공사를 고르고 저장하면 작업 배치·출근기록이 그 공사로 <b>한꺼번에 옮겨집니다</b>.</div>`:tpD?`<div class="mute" style="margin-top:6px;font-size:calc(12.5px*var(--fs,1))">임시 공사로 투입했던 기록은 「${esc((P(tpD.preTo)||{}).name||'')}」으로 옮겼습니다.</div>`:''}</label></div>
-  ${!tp&&!x.projectId?`<label class="f" style="grid-column:1/-1;flex-direction:row;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:8px;background:#eef4ff;border:1px solid #c9dafb"><input type="checkbox" id="pw_tmp" style="width:20px;height:20px;margin-top:2px" ${id?'':'checked'}><span style="font-weight:600">임시 공사 만들기 <small class="mute" style="font-weight:400;display:block">저장하면 「${mat?'자재선구입':'선작업'}(미발주) + 내용」 임시 공사가 생겨, 발주 전에도 <b>법인카드 지출 · 자재·소모품 발주 · 매입 명세표 · 작업 배치</b>에서 공사로 고를 수 있습니다. 나중에 위 「연결 공사」를 고르면 임시 공사로 적은 기록이 실제 공사로 한꺼번에 옮겨집니다.</small></span></label>`:''}
+  ${!tp&&!x.projectId?`<label style="grid-column:1/-1;display:flex;flex-direction:row;align-items:flex-start;gap:10px;cursor:pointer;padding:9px 11px;border-radius:8px;background:#eef4ff;border:1px solid #c9dafb"><input type="checkbox" id="pw_tmp" style="width:22px;height:22px;flex:0 0 auto;margin-top:2px" ${id?'':'checked'}><span style="font-weight:600">임시 공사 만들기 <small class="mute" style="font-weight:400;display:block">저장하면 「${mat?'자재선구입':'선작업'}(미발주) + 내용」 임시 공사가 생겨, 발주 전에도 <b>법인카드 지출 · 자재·소모품 발주 · 매입 명세표 · 작업 배치</b>에서 공사로 고를 수 있습니다. 나중에 위 「연결 공사」를 고르면 임시 공사로 적은 기록이 실제 공사로 한꺼번에 옮겨집니다.</small></span></label>`:''}
   ${(x.hist||[]).length?`<div class="mute" style="font-size:calc(12px*var(--fs,1));margin:6px 0">${x.hist.slice(-6).map(h=>esc(h.at+' '+((W(h.by)||{}).name||'')+' — '+h.text)).join('<br>')}</div>`:''}
   <div class="row" style="justify-content:flex-end;margin-top:8px">${id?`<button class="btn bad" onclick="pwDel('${id}')">삭제</button><span class="sp"></span>`:''}<button class="btn" onclick="closeModal()">취소</button><button class="btn pri" onclick="pwSave('${id}')">저장</button></div></div>`);
 }
