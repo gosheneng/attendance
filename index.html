@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.08l-->
+<!DOCTYPE html><!--v:2026.12.08m-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3107,7 +3107,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.08l';
+const APP_VER='2026.12.08m';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -4064,17 +4064,17 @@ function xlsxBlob(o){const enc=new TextEncoder(),X=v=>String(v==null?'':v).repla
   const cell=(r,c,v,st,t)=>{const ref=col(c)+r;if(v===''||v==null)return `<c r="${ref}" s="${st}"/>`;
     if(t==='n'||t==='p'||t==='g'){const x=Number(v);if(isFinite(x))return `<c r="${ref}" s="${st}"><v>${x}</v></c>`;}
     return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;};
-  const stOf=(t,tot)=>tot?(t==='n'?6:t==='p'?8:7):(t==='n'?3:t==='p'?4:2);   /* g: 공수(소수 그대로) */
+  const stOf=(t,tot)=>o.center?(tot?(t==='n'?12:t==='p'?13:7):(t==='n'?10:t==='p'?11:9)):tot?(t==='n'?6:t==='p'?8:7):(t==='n'?3:t==='p'?4:2);   /* center: 모든 칸 가운데 줄맞춤 (월간 출근부, 2026-12-07 요청) */   /* g: 공수(소수 그대로) */
   let rows=`<row r="1" ht="24" customHeight="1">${cell(1,0,o.title,5,'t')}</row>`;
   rows+=`<row r="2" ht="30" customHeight="1">${o.head.map((h,c)=>cell(2,c,h,1,'t')).join('')}</row>`;
-  let r=3;o.rows.forEach(row=>{rows+=`<row r="${r}">${row.map((v,c)=>cell(r,c,v,stOf(types[c]),types[c])).join('')}</row>`;r++;});
-  if(o.total){rows+=`<row r="${r}">${o.total.map((v,c)=>cell(r,c,v,stOf(types[c],1),types[c])).join('')}</row>`;r++;}
+  let r=3;o.rows.forEach(row=>{rows+=`<row r="${r}"${o.center?' ht="20" customHeight="1"':''}>${row.map((v,c)=>cell(r,c,v,stOf(types[c]),types[c])).join('')}</row>`;r++;});
+  if(o.total){rows+=`<row r="${r}"${o.center?' ht="20" customHeight="1"':''}>${o.total.map((v,c)=>cell(r,c,v,stOf(types[c],1),types[c])).join('')}</row>`;r++;}
   const last=r-1,cols=(o.widths||[]).map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
   const sheet=`<\?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${col(nc-1)}${last}"/><sheetViews><sheetView workbookViewId="0"><pane xSplit="${o.freezeCol||0}" ySplit="2" topLeftCell="${col(o.freezeCol||0)}3" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16.5"/>${cols?`<cols>${cols}</cols>`:''}<sheetData>${rows}</sheetData><mergeCells count="1"><mergeCell ref="A1:${col(nc-1)}1"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="${o.portrait?'portrait':'landscape'}" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter>&amp;C&amp;P / &amp;N 쪽&amp;R${X(o.stamp||'')}</oddFooter></headerFooter></worksheet>`;
   return {sheet,nc,last,sn:X(String(o.sheet||('Sheet'+(si+1))).replace(/[\\\/?*\[\]:]/g,'').slice(0,31))};});
   const F='<font><sz val="10"/><name val="현대하모니 L"/><family val="2"/></font>',FB='<font><b/><sz val="10"/><name val="현대하모니 L"/><family val="2"/></font>',FT='<font><b/><sz val="14"/><name val="현대하모니 L"/><family val="2"/></font>';
   const B='<border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border>';
-  const styles=`<\?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="3">${F}${FB}${FT}</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF7"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F3F3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${B}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">
+  const styles=`<\?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="3">${F}${FB}${FT}</fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF7"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F3F3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${B}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="14">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
@@ -4082,8 +4082,13 @@ function xlsxBlob(o){const enc=new TextEncoder(),X=v=>String(v==null?'':v).repla
 <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
 <xf numFmtId="164" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
-<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf numFmtId="165" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="164" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf>
+<xf numFmtId="165" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 </cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   const files={'[Content_Types].xml':'<\?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+SH.map((x,si)=>'<Override PartName="/xl/worksheets/sheet'+(si+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     '_rels/.rels':'<\?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
@@ -7398,19 +7403,19 @@ function mProjTable(D,pk){const {rows,xg}=mProjData(D,pk),p=P(pk);
   return h;}
 /* 엑셀: 1번 시트 종합 근무표, 2번부터 공사별 근무표 (현대하모니 L) */
 function expMonthXlsx(){const D=monthData(),X=extShow()?extList(ui.month):null;if(extShow()&&X===undefined){toast('외부 인원을 불러오는 중입니다. 잠시 후 다시 눌러 주세요.');return;}
-  const xg=Array.isArray(X)?extGroup(X):[],dh=D.days.map(ds=>+ds.slice(8)+'('+WEEK[dow(ds)]+')'),aff=w=>w.aff==='협력업체'?(ptnAt(w,mEnd(D.y,D.m))||'협력'):w.aff,typ=w=>w.type==='일용직'?'일용':'상용';
-  const ttl=`${String(D.y).slice(2)}년 ${D.m}월`,base=`주식회사 고센이엔지 · 기준: ${ui.inclPend?'승인+승인대기':'승인 완료분'} · 출력 ${stamp()}`,W=[10,6,10].concat(D.days.map(()=>4.6));
+  const xg=Array.isArray(X)?extGroup(X):[],dh=D.days.map(ds=>+ds.slice(8)+'\n'+(isHoliday(ds)?'휴':WEEK[dow(ds)])),aff=w=>w.aff==='협력업체'?(ptnAt(w,mEnd(D.y,D.m))||'협력'):w.aff,typ=w=>w.type==='일용직'?'일용':'상용';
+  const ttl=`${String(D.y).slice(2)}년 ${D.m}월`,base=`주식회사 고센이엔지 · 기준: ${ui.inclPend?'승인+승인대기':'승인 완료분'} · 출력 ${stamp()}`,W=[11,5,9].concat(D.days.map(()=>4.2));   /* A4 가로 1장 폭에 맞춤 (2026-12-07) */
   const sheets=[];
   {const rows=D.rows.map(({w,cells,tot,cnt,lvd,amt,rt})=>[aff(w),typ(w),w.name].concat(cells.map(c=>!c?'':c.leave?lvShort(c.leave):(c.mn||''))).concat([cnt,lvd||'',tot,rt&&rt.v?rt.v:'',amt||'']));
    xg.forEach(g=>rows.push([g.co||'',`일용`,g.name+' (외부)'].concat(D.days.map(ds=>{const a=g.by[ds];if(!a)return '';const t=a.reduce((s2,x)=>s2+Number(x.gs||0),0);return t>0?t:'불참';})).concat([g.days,'',g.tot,g.rate||'',g.amt||''])));
    const total=['','','일별 인원'].concat(D.days.map((ds,i)=>(D.rows.filter(r=>r.cells[i]&&r.cells[i].mn>0).length+xg.filter(g=>g.by[ds]&&g.by[ds].some(x=>x.gs>0)).length)||'')).concat(['',D.rows.reduce((a,r)=>a+r.lvd,0)||'',Math.round((D.rows.reduce((a,r)=>a+r.tot,0)+xg.reduce((a,g)=>a+g.tot,0))*100)/100,'',D.rows.reduce((a,r)=>a+r.amt,0)+xg.reduce((a,g)=>a+(g.amt||0),0)]);
-   sheets.push({sheet:'종합근무표',title:`${ttl} 출근표 (종합) — ${base}`,head:['소속','형태','이름'].concat(dh).concat(['출근일','휴가(일)','총공수','단가','합계(공수×단가)']),rows,total,types:['t','t','t'].concat(D.days.map(()=>'g')).concat(['g','g','g','n','n']),widths:W.concat([7,7,8,11,14]),freezeCol:3,stamp:stamp()});}
+   sheets.push({sheet:'종합근무표',title:`${ttl} 출근표 (종합) — ${base}`,head:['소속','형태','이름'].concat(dh).concat(['출근일','휴가(일)','총공수','단가','합계(공수×단가)']),rows,total,types:['t','t','t'].concat(D.days.map(()=>'g')).concat(['g','g','g','n','n']),widths:W.concat([6,6,7,9,12]),freezeCol:3,center:1,stamp:stamp()});}
   const used={'종합근무표':1};
   mSheets(D).forEach(x=>{const {rows,xg:pg}=mProjData(D,x.k);let nm=String(x.short||x.code||'공사').replace(/[\\\/?*\[\]:]/g,'').slice(0,28)||'공사';let n=nm,i=2;while(used[n])n=nm.slice(0,26)+'_'+(i++);used[n]=1;
     const R=rows.map(({w,cells,tot,cnt,amt,rt})=>[aff(w),typ(w),w.name].concat(cells.map(c=>c?c.mn:'')).concat([cnt,tot,rt&&rt.v?rt.v:'',amt||'']));
     pg.forEach(g=>R.push([g.co||'','일용',g.name+' (외부)'].concat(D.days.map(ds=>{const a=g.by[ds];const t=a?a.reduce((s2,y)=>s2+Number(y.gs||0),0):0;return t>0?t:'';})).concat([g.days,g.tot,g.rate||'',g.amt||''])));
     const total=['','','일별 인원'].concat(D.days.map((ds,i)=>(rows.filter(r=>r.cells[i]).length+pg.filter(g=>g.by[ds]&&g.by[ds].some(y=>y.gs>0)).length)||'')).concat(['',Math.round((rows.reduce((a,r)=>a+r.tot,0)+pg.reduce((a,g)=>a+g.tot,0))*100)/100,'',rows.reduce((a,r)=>a+r.amt,0)+pg.reduce((a,g)=>a+(g.amt||0),0)]);
-    sheets.push({sheet:n,title:`${ttl} 공사별 근무표 — ${x.nm}`,head:['소속','형태','이름'].concat(dh).concat(['투입일','공수','단가','합계(공수×단가)']),rows:R,total,types:['t','t','t'].concat(D.days.map(()=>'g')).concat(['g','g','n','n']),widths:W.concat([7,8,11,14]),freezeCol:3,stamp:stamp()});});
+    sheets.push({sheet:n,title:`${ttl} 공사별 근무표 — ${x.nm}`,head:['소속','형태','이름'].concat(dh).concat(['투입일','공수','단가','합계(공수×단가)']),rows:R,total,types:['t','t','t'].concat(D.days.map(()=>'g')).concat(['g','g','n','n']),widths:W.concat([6,7,9,12]),freezeCol:3,center:1,stamp:stamp()});});
   const a=document.createElement('a');a.href=URL.createObjectURL(xlsxBlob({sheets}));a.download=`${String(D.y).slice(2)}년${D.m}월_출근부_공사별${ui.mAff?'_'+ui.mAff:''}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
   toast(`엑셀을 만들었습니다 — 종합 1장 + 공사별 ${sheets.length-1}장`);}
 function projTable(D){const ks=Object.keys(D.proj);if(!ks.length)return '<p class="mute">해당 월 기록이 없습니다.</p>';
