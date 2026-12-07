@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.08i-->
+<!DOCTYPE html><!--v:2026.12.08j-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3107,7 +3107,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.08i';
+const APP_VER='2026.12.08j';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -5581,9 +5581,9 @@ function aMtg(){const me=W(ses.uid);if(!mtgOk(me))return '<div class="card"><p c
   if(!L)return h+'<div class="card"><p class="mute">불러오는 중…</p></div>';
   const q=String(ui.mtgQ||'').trim().toLowerCase(),F=q?L.filter(x=>[x.title,x.body,x.att,x.chk,x.date].join(' ').toLowerCase().indexOf(q)>=0):L;
   if(!F.length)return h+`<div class="card"><p class="mute">${q?'찾는 회의록이 없습니다.':'아직 회의록이 없습니다. 「+ 새 회의록」으로 첫 회의를 정리해 보세요.'}</p></div>`;
-  return h+`<div id="mtg_box">${F.map((x,i)=>mtgCard(x,!q&&i===0)).join('')}</div>`;}
+  return h+`<div id="mtg_box">${F.map((x,i)=>mtgCard(x,false,!q&&i===0)).join('')}</div>`;}
 function mtgRefresh(){const q=document.getElementById('mtg_q'),pos=q?q.selectionStart:0;render();const e=document.getElementById('mtg_q');if(e){e.focus();try{e.setSelectionRange(pos,pos);}catch(_){}}}
-function mtgCard(x,open){const me=W(ses.uid);return `<details class="card mtgc" ${open?'open':''}><summary><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="mtgd">${esc(x.date)} (${'일월화수목금토'[new Date(x.date+'T00:00:00').getDay()]})</span><b style="font-size:calc(17px*var(--fs,1))">${esc(x.title)}</b>${open?'<span class="chip st-ok">가장 최근 회의</span>':''}${x.nf?`<span class="chip">자필 사진 ${x.nf}장</span>`:''}</div>${x.att?`<div class="mute" style="margin-top:2px">참석: ${esc(x.att)}</div>`:''}</summary>
+function mtgCard(x,open,latest){const me=W(ses.uid);return `<details class="card mtgc" ${open?'open':''}><summary><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="mtgd">${esc(x.date)} (${'일월화수목금토'[new Date(x.date+'T00:00:00').getDay()]})</span><b style="font-size:calc(17px*var(--fs,1))">${esc(x.title)}</b>${latest?'<span class="chip st-ok">가장 최근 회의</span>':''}${x.nf?`<span class="chip">자필 사진 ${x.nf}장</span>`:''}</div>${x.att?`<div class="mute" style="margin-top:2px">참석: ${esc(x.att)}</div>`:''}</summary>
   ${x.chk?`<div class="mtgchk"><b>지난 회의 이행 확인</b><div>${mtgTxt(x.chk)}</div></div>`:''}
   ${x.body?`<div class="mtgbody">${mtgTxt(x.body)}</div>`:'<p class="mute">정리된 내용 없이 자필 사진만 있습니다.</p>'}
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><span class="mute" style="font-size:calc(12.5px*var(--fs,1))">작성 ${esc(x.by)} ${esc(String(x.at||'').slice(0,16))}${x.upBy?` · 수정 ${esc(x.upBy)} ${esc(String(x.updatedAt||'').slice(0,16))}`:''}</span><span class="sp"></span>${x.nf?`<button class="btn sm" onclick="photoView('자필 회의록 · ${esc(x.date)}','mtg_fileGet',{id:'${x.id}'})">자필 사진 보기</button>`:''}<button class="btn sm" onclick="mtgForm('${x.id}')">수정</button>${x.by===me.name||me.role==='admin'?`<button class="btn sm bad" onclick="mtgDel('${x.id}')">삭제</button>`:''}</div></details>`;}
