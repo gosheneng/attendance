@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.09p-->
+<!DOCTYPE html><!--v:2026.12.09r-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -455,6 +455,7 @@ input[data-ro]:read-only:not(:disabled){background:#fff;color:inherit;cursor:tex
 .mtgc summary{cursor:pointer;list-style:none}.mtgc summary::-webkit-details-marker{display:none}.mtgd{background:#eef3fb;color:#1f4f8f;border-radius:6px;padding:2px 8px;font-weight:700}.mtgbody{white-space:normal;line-height:1.7;margin-top:10px;font-size:calc(15px*var(--fs,1));border-top:1px solid var(--line);padding-top:10px}.mtgchk{margin-top:10px;background:#fff8ec;border:1px solid #e8c48a;border-radius:8px;padding:8px 10px;line-height:1.6}.mtgchk b{color:#8a5300}.mtgprev{background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px}.mtgprev summary{cursor:pointer}
 tr.sfneg>td{background:#fff1f1}.negtag{display:inline-block;color:#fff;background:#d23b3b;border-radius:6px;padding:1px 7px;font-weight:700;font-size:calc(12.5px*var(--fs,1))}td .negtag{margin-top:2px}tr.sfend>td{opacity:.6}.btn.sfendb{border-color:#d23b3b;color:#b42323;background:#fff5f5}tr.ledtot>td{vertical-align:top;padding-top:8px;padding-bottom:8px}tr.ledtot b{font-size:calc(15px*var(--fs,1))}.ltf{font-size:calc(11px*var(--fs,1));color:var(--mute,#6b7280);font-weight:400;margin-top:1px}
 .sffull{background:#eaf7ee;border-radius:10px;border:1px solid #9fd3ae!important;margin:6px 0}.fullchip{background:#1f8a4c!important;color:#fff!important;border-radius:6px;padding:2px 8px;font-weight:700;font-size:calc(12.5px*var(--fs,1))}tr.sffullr>td{background:#eefaf2}
+#modal .bf-bad,#modal .bf-bad:focus{border-color:#c62828!important;box-shadow:0 0 0 3px rgba(198,40,40,.2)!important;background:#fff5f5!important}
 </style>
 </head>
 <body>
@@ -3117,7 +3118,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.09p';
+const APP_VER='2026.12.09r';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -6320,7 +6321,9 @@ function bfCheck(x){const e=[],d=x.doc||{},n=v=>Number(String(v==null?'':v).repl
   if(!String(d.pay1||'').trim())e.push({f:'bf_paysel',m:'대금지불 조건을 고르세요 (또는 직접 입력).'});
   if(d.adv==='1'){if(!vidByName(x.vendor))e.push({f:'bf_vendor',m:'선지급하려면 매입업체 정보에 등록된 거래처 이름을 넣으세요.'});if(!d.advCtr)e.push({f:'bf_advctr',m:'선지급 수주처(돈을 보내는 회사)를 고르세요.'});}
   return e;}
-function bfErr(er){BF._err=er;bfRender(1);}
+function bfErr(er){BF._err=er;bfRender(1);   /* 2026-12-08: 아래쪽 저장 버튼을 눌렀을 때 위쪽 안내가 안 보여 「저장이 안 된다」고 느끼는 문제 → 틀린 칸으로 이동·빨간 테두리 유지·알림 */
+  setTimeout(()=>{(er||[]).forEach(o=>{const e=document.getElementById(o.f);if(e)e.classList.add('bf-bad');});const f=er&&er[0]&&document.getElementById(er[0].f);if(f){f.scrollIntoView({block:'center',behavior:'smooth'});try{f.focus({preventScroll:true});}catch(e){}}
+   toast('저장되지 않았습니다 — '+(er||[]).map(o=>o.m).join(' / '));},60);}
 /* 저장: 성공하면 닫고, 서버가 거절하면 창을 그대로 두고 이유를 위에 표시 */
 async function bfSaveGo(op,p){if(!LIVE){toast('시제품에서는 저장되지 않습니다.');return null;}window.liveBusy(true);
   try{const r=await window.liveCall(op,p);if(r.state)window.liveApply(r.state);BF._err=null;closeModal();render();if(r.msg)toast(r.msg);return r;}
