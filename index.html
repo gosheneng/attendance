@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.08h-->
+<!DOCTYPE html><!--v:2026.12.08i-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3107,7 +3107,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.08h';
+const APP_VER='2026.12.08i';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 (function(){let last=0,shown=false;const chk=()=>{if(shown||Date.now()-last<60000||!/^https?:/.test(location.protocol))return;last=Date.now();
   fetch(location.pathname+'?vchk='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-120'}}).then(r=>r.ok?r.text():'').then(t=>{const m=t&&t.slice(0,400).match(/<!--v:([^-]+?)-->/);if(!m||m[1]===APP_VER)return;shown=true;
@@ -3978,7 +3978,8 @@ function sfMineDash(){const L=(ui.sfMine||[]).filter(x=>x.status!=='확정'&&x.s
 function sfSug(id){const x=(ui._sfx||{})[id];if(!x)return;const v=((document.getElementById('sfc_'+id)||{}).value||'').replace(/[^\d.]/g,''),k=v===''?null:sfCalc(x,v),e=document.getElementById('sfs_'+id),m=document.getElementById('sfm_'+id);if(e)e.innerHTML=sfCalcTxt(x,k);if(m)m.placeholder=k&&k.mr>=0&&k.B?k.sug.toLocaleString('ko-KR'):'원';}
 async function sfIn(id){const x=(ui._sfx||{})[id]||{},c=((document.getElementById('sfc_'+id)||{}).value||'').replace(/[^\d.]/g,''),m=document.getElementById('sfm_'+id),a=((m&&(m.value||m.placeholder))||'').replace(/[^\d]/g,'');
   if(c===''){toast('총공정률(누적 %)을 입력하세요.');return;}const k=sfCalc(x,c);if(k&&k.mr<0){toast('총공정률이 지난번보다 낮습니다. 다시 확인하세요.');return;}if(a===''){toast('금액을 입력하세요. (사용 없으면 0)');return;}
-  window.liveBusy(true);try{const r=await window.liveCall('sf_input',{id,cum:c,rate:k?k.mr:'',amt:a});if(r&&r.error)throw new Error(r.error);ui.sfMine=null;S.sfMine=(r.mine||[]).filter(o=>o.status==='요청'&&!o.open).length;toast(r.msg);render();}catch(e){window.liveFail(e);}finally{window.liveBusy(false);}}
+  window.liveBusy(true);try{const r=await window.liveCall('sf_input',{id,cum:c,rate:k?k.mr:'',amt:a});if(r&&r.error)throw new Error(r.error);{const keep=(ui.sfMine||[]).filter(o=>o.status==='확정'&&!(r.mine||[]).some(n=>n.id===o.id));ui.sfMine=(r.mine||[]).concat(keep);}   /* 2026-12-07: 입력할 때마다 목록 전체를 다시 불러오지 않음 */
+  S.sfMine=(r.mine||[]).filter(o=>o.status==='요청'&&!o.open).length;const y=window.scrollY;toast(r.msg);render();try{window.scrollTo(0,y);}catch(_){}}catch(e){window.liveFail(e);}finally{window.liveBusy(false);}}
 function aSafety(){ledEnsureDemo();const y=ledY(),sdOf=x=>!!(x.p.done||x.s.sfDone),L=sList().sort((a,b)=>((sdOf(a)?1:0)-(sdOf(b)?1:0))||(ledIdx(a.p)-ledIdx(b.p)));
   const tot={D:0,C:0,S:0,E:0,m:MH.map(()=>0)};L.forEach(x=>{tot.D+=x.c.D;tot.C+=Number(x.s.carry)||0;tot.S+=x.c.S;tot.E+=Number(x.c.E)||0;MH.forEach((_,i)=>tot.m[i]+=Number((x.s.m||[])[i])||0);});
   const overN=L.filter(x=>x.c.E!==''&&x.c.E<0).length;
