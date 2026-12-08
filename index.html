@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.10f-->
+<!DOCTYPE html><!--v:2026.12.10g-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3118,7 +3118,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.10f';
+const APP_VER='2026.12.10g';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -9896,10 +9896,11 @@ function busy(on){busyN=Math.max(0,busyN+(on?1:-1));let b=document.getElementByI
       if(bt){BTN_ON=bt;bt.classList.add('is-busy');}b.querySelector('.ovl-t').textContent=lb&&lb.length>1?'「'+lb+'」 처리 중…':'처리 중…';
       b.style.display='flex';}pbar(true);}
   else{clearTimeout(BUSY_T);b.style.display='none';b.classList.remove('ovl-wait');if(BTN_ON){BTN_ON.classList.remove('is-busy');BTN_ON=null;}if(!document.getElementById('snapbar'))pbar(false);}}
+var AS_DONE={forms:1,leaves:1,myVaultN:1,sfMine:1,myCtrN:1,leaveCal:1,gisung:1,safety:1,safeinfo:1,payslips:1,cards:1,extTodo:1,vendors:1,stmts:1,ceo:1,acc:1,prework:1,compdocs:1,buys:1,taxreqs:1};
 function applyState(st){
   try{if(st&&st.__part){if(SNAP)Object.keys(st).forEach(function(k){if(k!=='__part')SNAP[k]=st[k];});}else if(st&&st.me)SNAP=Object.assign({},st);snapPut();}catch(e){}
   if(st&&st.__part){Object.keys(st).forEach(function(k){if(k!=='__part'&&k!=='me'&&k!=='perms'&&k!=='today')S[k]=st[k]||[];});return;}   /* 바뀐 부분만 반영 */
-  if(st.forms)S.forms=st.forms;else if(!st.__part)S.forms=S.forms||[];S.leaves=st.leaves||[];S.myVaultN=st.myVaultN||0;S.sfMine=st.sfMine||0;S.myCtrN=st.myCtrN||0;S.leaveCal=st.leaveCal||[];S.gisung=st.gisung||[];S.safety=st.safety||[];S.workers=st.workers;S.projects=st.projects;S.spots=st.spots;S.records=st.records;S.log=st.log||[];S.settings=st.settings;S.recFrom=st.recFrom;S.rosters=st.rosters||[];S.cars=st.cars||[];if(st.carDisc)S.carDisc=st.carDisc;S.posts=st.posts||[];S.notices=st.notices||[];if(st.safeinfo||!st.__part)S.safeinfo=st.safeinfo||[];S.payslips=st.payslips||[];if(st.cards)S.cards=st.cards;else if(!st.__part)S.cards=[];if(st.extTodo)S.extTodo=st.extTodo;else if(!st.__part)S.extTodo=[];if(st.vendors)S.vendors=st.vendors;else if(!st.__part)S.vendors=[];if(st.stmts)S.stmts=st.stmts;else if(!st.__part)S.stmts=[];if(st.ceo)S.ceo=st.ceo;else if(!st.__part)S.ceo={};if(st.acc)S.acc=st.acc;else if(!st.__part)S.acc={};['preq','vlite','blite','bank','cardnx','todos','todosOut','tcont','notis','sysreq','dashLay','clidocs','extppl','acct','permits'].forEach(function(k){if(st[k])S[k]=st[k];else if(!st.__part)S[k]=[];});S.prework=st.prework||[];S.compdocs=st.compdocs||[];S.buys=st.buys||[];S.taxreqs=st.taxreqs||[];
+  if(st.forms)S.forms=st.forms;else if(!st.__part)S.forms=S.forms||[];S.leaves=st.leaves||[];S.myVaultN=st.myVaultN||0;S.sfMine=st.sfMine||0;S.myCtrN=st.myCtrN||0;S.leaveCal=st.leaveCal||[];S.gisung=st.gisung||[];S.safety=st.safety||[];S.workers=st.workers;S.projects=st.projects;S.spots=st.spots;S.records=st.records;S.log=st.log||[];S.settings=st.settings;S.recFrom=st.recFrom;S.rosters=st.rosters||[];S.cars=st.cars||[];if(st.carDisc)S.carDisc=st.carDisc;S.posts=st.posts||[];S.notices=st.notices||[];if(st.safeinfo||!st.__part)S.safeinfo=st.safeinfo||[];S.payslips=st.payslips||[];if(st.cards)S.cards=st.cards;else if(!st.__part)S.cards=[];if(st.extTodo)S.extTodo=st.extTodo;else if(!st.__part)S.extTodo=[];if(st.vendors)S.vendors=st.vendors;else if(!st.__part)S.vendors=[];if(st.stmts)S.stmts=st.stmts;else if(!st.__part)S.stmts=[];if(st.ceo)S.ceo=st.ceo;else if(!st.__part)S.ceo={};if(st.acc)S.acc=st.acc;else if(!st.__part)S.acc={};['preq','vlite','blite','bank','cardnx','todos','todosOut','tcont','notis','sysreq','dashLay','clidocs','extppl','acct','permits'].forEach(function(k){if(st[k])S[k]=st[k];else if(!st.__part)S[k]=[];});S.prework=st.prework||[];S.compdocs=st.compdocs||[];S.buys=st.buys||[];S.taxreqs=st.taxreqs||[];Object.keys(st).forEach(function(k){if(k.indexOf('__')!==0&&!/^(me|perms|today)$/.test(k)&&st[k]!=null&&!(k in AS_DONE))S[k]=st[k];});   /* 2026-12-08: 위에 따로 적지 않은 항목(프로그램·장비 등)도 처음 불러올 때 반영 — 빠져 있어서 앱을 새로 켜면 프로그램 목록이 비어 보였음 */
   ses.uid=st.me.id;ses.setup=null;ses.setupW=null;
 }
 function failMsg(e){
