@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.10u-->
+<!DOCTYPE html><!--v:2026.12.10v-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3163,7 +3163,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.10u';
+const APP_VER='2026.12.10v';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -3430,7 +3430,7 @@ function vWorker(me){
   let h=`<div class="top"><div class="brand" onclick="goHome(0)" title="처음 화면으로" style="cursor:pointer"><span class="logo" role="img" aria-label="GOSHEN ENG"></span><span class="bt">통합근무시스템</span></div><span class="sp"></span>${helloName(me)}<div class="tbtn">${bellBtn()}${isStaff(me)?'<button class="btn sm sw-adm" onclick="ui.asWorker=false;render()" title="관리자 화면으로 전환">관리자<span class="mhide"> 화면</span></button>':''}<button class="btn sm" onclick="pwDlg()" title="비밀번호 바꾸기 · 모든 기기 로그아웃" aria-label="비밀번호 바꾸기"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z"/><path d="M15 9h.01"/></svg></button><button class="btn sm" onclick="logout()">로그아웃</button></div></div><div class="wrap narrow">
   <div class="mute" style="margin-bottom:8px">${esc(me.name)} 님 · ${esc(affLabel(me))} · ${me.type}</div>`;
   const rej=S.records.filter(r=>r.workerId===me.id&&r.status==='rejected').length;
-  const WL=[['notice','공지',ntMine().filter(n=>!n.read).length||''],['crew','작업 배치'],['today','출퇴근']].concat([['hist','내 근무기록',rej||''],['leave','연차·휴가'],['docs','내 서류',((me.hreq||[]).some(r=>r.status==='반려')?'!':'')||((S.payslips||[]).some(x=>x.wid===me.id&&!x.seen)?'N':'')],['safe','안전정보',(S.safeinfo||[]).filter(x=>!x.read).length||''],['sysreq','건의함',(S.sysreq||[]).filter(x=>x.by===me.id&&x.replies&&x.replies.length&&x.status!=='접수'&&!(ui.srSeen||{})[x.id]).length||''],['help','사용방법']]),WC=(ui.wTab==='past'||ui.wTab==='todo')?'today':ui.wTab;h+=UI_NEW?wIconNav(WL,WC):tabs(WL,WC,'wTab');
+  if(ui.wTab==='sysreq')srMarkSeen();const WL=[['notice','공지',ntMine().filter(n=>!n.read).length||''],['crew','작업 배치'],['today','출퇴근']].concat([['hist','내 근무기록',rej||''],['leave','연차·휴가'],['docs','내 서류',((me.hreq||[]).some(r=>r.status==='반려')?'!':'')||((S.payslips||[]).some(x=>x.wid===me.id&&!x.seen)?'N':'')],['safe','안전정보',(S.safeinfo||[]).filter(x=>!x.read).length||''],['sysreq','건의함',srNewCnt(me)||''],['help','사용방법']]),WC=(ui.wTab==='past'||ui.wTab==='todo')?'today':ui.wTab;h+=UI_NEW?wIconNav(WL,WC):tabs(WL,WC,'wTab');
   if(ui.wTab==='notice')h+=vNoticeW();
   else if(ui.wTab==='today'||ui.wTab==='todo')h+=wGuideCard()+missBanner(me)+safeBanner()+bdayWorker(me)+qualBanner(me)+vDay(true);
   else if(ui.wTab==='crew')h+=vCrew();
@@ -3816,6 +3816,11 @@ function startPref(){try{return localStorage.getItem(startKey())||'';}catch(e){r
 function startSet(v){try{if(v&&v!=='dash')localStorage.setItem(startKey(),v);else localStorage.removeItem(startKey());}catch(e){}toast('첫 화면을 바꿨습니다. 다음 로그인부터 적용됩니다.','ok');}
 function startSel(){const cur=startPref()||'dash',L=(typeof MNU_TL!=='undefined'?MNU_TL:[]);return `<label class="row" style="gap:6px;width:auto;font-size:calc(14px*var(--fs,1))">첫 화면 <select data-noac style="width:auto;max-width:240px;flex:none" onchange="startSet(this.value)"><option value="dash"${cur==='dash'?' selected':''}>주요 이벤트</option><option value="w"${cur==='w'?' selected':''}>근로자 화면 (작업 배치·출퇴근)</option>${L.filter(t=>t[0]!=='dash').map(t=>`<option value="${t[0]}"${cur===t[0]?' selected':''}>${esc(t[1])}</option>`).join('')}</select></label>`;}
 function applyStart(){const me=W(ses.uid);if(!me||!isStaff(me))return;try{if(typeof qr!=='undefined'&&qr&&qr.raw)return;}catch(e){}const k=startPref()||'dash';if(k==='w'){ui.asWorker=true;ui.wTab='crew';}else{ui.asWorker=false;ui.aTab=k;}}
+/* 건의함 숫자 (2026-12-09 고침): 내 건의에 「다른 사람」이 단 답변 중 아직 안 본 것. 본 기록은 이 기기에 저장 — 예전에는 본 표시가 저장되지 않아 숫자가 계속 남았음 */
+function srSeenMap(){try{return JSON.parse(localStorage.getItem('gs_srseen_'+ses.uid)||'{}');}catch(e){return {};}}
+function srLastRe(x,me){return (x.replies||[]).filter(r=>r.by!==me.id).map(r=>String(r.at||'')).sort().pop()||'';}
+function srNewCnt(me){const M=srSeenMap();return (S.sysreq||[]).filter(x=>{if(x.by!==me.id)return false;const t=srLastRe(x,me);return t&&t>(M[x.id]||'');}).length;}
+function srMarkSeen(){const me=W(ses.uid);if(!me)return;const M=srSeenMap();let ch=0;(S.sysreq||[]).forEach(x=>{if(x.by!==me.id)return;const t=srLastRe(x,me);if(t&&t>(M[x.id]||'')){M[x.id]=t;ch=1;}});if(ch)try{localStorage.setItem('gs_srseen_'+ses.uid,JSON.stringify(M));}catch(e){}}
 let SR_UP=[];
 function srForm(id){const x=id?(S.sysreq||[]).find(o=>o.id===id):{area:'',kind:'오류',title:'',body:'',prio:'보통'};if(!x)return;SR_UP=(x.files||[]).map(f=>Object.assign({},f));const mn=(ui._menus||[]).map(m=>m.l.replace(/^/,''));
   openModal(`<div class="mbox" style="max-width:560px"><div class="row"><h3 style="margin:0">건의함${id?' 수정':''}</h3><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
@@ -7392,7 +7397,7 @@ function vAdmin(me){
   MNU_TL=tl.map(t=>{const g=ADMIN_GROUPS.find(x=>x[2].indexOf(t[0])>=0);return [t[0],t[1],g?String(g[1]).replace(/^[^\w가-힣]+\s*/,''):''];});
   if(!tl.find(t=>t[0]===ui.aTab))ui.aTab=tl[0][0];
   /* 메뉴 묶음: 큰 메뉴 → 아래 작은 탭 */
-  notiSeen(ui.aTab);const NC=notiCnts();tl.forEach(t=>{t[3]=NC[t[0]]||0;});
+  notiSeen(ui.aTab);if(ui.aTab==='sysreq')srMarkSeen();const NC=notiCnts();tl.forEach(t=>{t[3]=NC[t[0]]||0;});
   const gl=ADMIN_GROUPS.map(([gk,gl2,subs])=>{const ss=subs.map(k=>tl.find(t=>t[0]===k)).filter(Boolean);return ss.length?[gk,gl2,ss.reduce((a,t)=>a+(Number(t[2])||0)+(t[3]||0),0)||'',ss]:null;}).filter(Boolean);
   const cg=gl.find(g=>g[3].some(t=>t[0]===ui.aTab))||gl[0];
   ui._menus=gl.flatMap(g=>g[3].map(t=>({k:t[0],l:t[1],g:g[1],c:t[2]||'',n:t[3]||0})));
