@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.10e-->
+<!DOCTYPE html><!--v:2026.12.10f-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3118,7 +3118,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.10e';
+const APP_VER='2026.12.10f';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -7138,7 +7138,7 @@ function swForm(id){SW_PICK=[];const o=id?(S.softs||[]).find(x=>x.id===id):{licT
   <label class="f"><span>만료·갱신일 (영구면 비움)</span><input id="sw_exp" type="date" value="${v('expireTo')}"></label><label class="f"><span>구입일</span><input id="sw_bd" type="date" value="${v('buyDate')}"></label>
   <label class="f"><span>구입금액 (원)</span><input id="sw_ba" inputmode="numeric" value="${o.buyAmt?won(o.buyAmt):''}"></label><label class="f"><span>구입처</span><input id="sw_bf" value="${v('buyFrom')}"></label>
   <label class="f"><span>제품번호 <span class="mute" style="${sm}">(시리얼·제품 ID)</span></span><input id="sw_serial" value="${v('serial')}" placeholder="예: PW-2025-00123"></label>
-  <label class="f"><span>인증코드 <span class="mute" style="${sm}">(라이선스 키 · 암호화 저장)</span></span><div class="row" style="gap:4px;flex-wrap:nowrap"><input id="sw_acode" type="password" autocomplete="new-password" style="flex:1" placeholder="${o.acodeSet?'저장됨 — 바꿀 때만 새로 입력':'예: XXXX-XXXX-XXXX'}">${o.acodeSet?`<button type="button" class="btn sm" id="sw_acb" onclick="swCodeShow('${id}')">보기</button>`:''}</div></label></div>
+  <label class="f"><span>인증코드 <span class="mute" style="${sm}">(라이선스 키 · 암호화 저장)</span></span><div class="row" style="gap:4px;flex-wrap:nowrap"><input id="sw_acode" type="text" autocomplete="off" spellcheck="false" style="flex:1;font-family:monospace" placeholder="${o.acodeSet?'저장됨 — 바꿀 때만 새로 입력':'예: XXXX-XXXX-XXXX'}">${o.acodeSet?`<button type="button" class="btn sm" id="sw_acb" onclick="swCodeShow('${id}')">보기</button>`:''}</div></label></div>
   <label class="f"><span>메모 <span class="mute" style="${sm}">(라이선스 키는 메모가 아니라 「인증코드」 칸에)</span></span><textarea id="sw_memo" rows="2">${v('memo')}</textarea></label>
   <div id="sw_drop" ondragover="event.preventDefault();this.style.background='#eef4ff'" ondragleave="this.style.background=''" ondrop="event.preventDefault();this.style.background='';swPick(event.dataTransfer)" style="border:2px dashed var(--line);border-radius:10px;padding:10px;margin:6px 0 2px;text-align:center">
    <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center"><label class="btn sm" style="cursor:pointer">증서·계약서·견적서 고르기 (PDF·사진, 여러 개)<input type="file" id="sw_files" accept="application/pdf,image/*" multiple style="display:none" onchange="swPick(this);this.value=''"></label><span class="mute" style="${sm}">또는 파일을 여기로 끌어다 놓으세요</span></div>
