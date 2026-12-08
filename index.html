@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.10h-->
+<!DOCTYPE html><!--v:2026.12.10i-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3118,7 +3118,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.10h';
+const APP_VER='2026.12.10i';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -7136,7 +7136,7 @@ function swForm(id){SW_PICK=[];const o=id?(S.softs||[]).find(x=>x.id===id):{licT
   <label class="f" style="grid-column:1/-1"><span>제품명 <span class="mute" style="${sm}">(에디션·모듈까지, 견적서·증서에 적힌 그대로)</span></span><input id="sw_product" value="${v('product')}" placeholder="예: PolyWorks|Inspector Premium (Node-Locked)"></label>
   <label class="f"><span>라이선스 형태</span><select id="sw_lic">${SW_LIC.map(c=>`<option ${c===o.licType?'selected':''}>${c}</option>`).join('')}</select></label><label class="f"><span>수량 (사용 가능한 PC·사용자 수)</span><input id="sw_seats" inputmode="numeric" value="${v('seats')}"></label>
   <label class="f"><span>만료·갱신일 (영구면 비움)</span><input id="sw_exp" type="date" value="${v('expireTo')}"></label><label class="f"><span>구입일</span><input id="sw_bd" type="date" value="${v('buyDate')}"></label>
-  <label class="f"><span>구입금액 (원, <b>VAT 별도</b>)</span><input id="sw_ba" inputmode="numeric" placeholder="부가세 빼고 공급가로" oninput="const n=Number(this.value.replace(/[^\d]/g,''));this.value=n?won(n):'';const t=document.getElementById('sw_bav');if(t)t.textContent=n?'VAT 포함 '+won(Math.round(n*1.1))+'원':''" value="${o.buyAmt?won(o.buyAmt):''}"><span id="sw_bav" class="mute" style="${sm}">${o.buyAmt?'VAT 포함 '+won(Math.round(Number(o.buyAmt)*1.1))+'원':''}</span></label><label class="f"><span>구입처</span><input id="sw_bf" value="${v('buyFrom')}"></label>
+  <label class="f"><span>구입금액 (원, <b>VAT 별도</b>)</span><input id="sw_ba" inputmode="numeric" placeholder="부가세 빼고 공급가로" oninput="swAmtIn(this)" value="${o.buyAmt?won(o.buyAmt):''}"><span id="sw_bav" class="mute" style="${sm}">${o.buyAmt?'VAT 포함 '+won(Math.round(Number(o.buyAmt)*1.1))+'원':''}</span></label><label class="f"><span>구입처</span><input id="sw_bf" value="${v('buyFrom')}"></label>
   <label class="f"><span>제품번호 <span class="mute" style="${sm}">(시리얼·제품 ID)</span></span><input id="sw_serial" value="${v('serial')}" placeholder="예: PW-2025-00123"></label>
   <label class="f"><span>인증코드 <span class="mute" style="${sm}">(라이선스 키 · 암호화 저장)</span></span><div class="row" style="gap:4px;flex-wrap:nowrap"><input id="sw_acode" type="text" autocomplete="off" spellcheck="false" style="flex:1;font-family:monospace" placeholder="${o.acodeSet?'저장됨 — 바꿀 때만 새로 입력':'예: XXXX-XXXX-XXXX'}">${o.acodeSet?`<button type="button" class="btn sm" id="sw_acb" onclick="swCodeShow('${id}')">보기</button>`:''}</div></label></div>
   <label class="f"><span>메모 <span class="mute" style="${sm}">(라이선스 키는 메모가 아니라 「인증코드」 칸에)</span></span><textarea id="sw_memo" rows="2">${v('memo')}</textarea></label>
@@ -7152,6 +7152,7 @@ let SW_PICK=[];function swOkFile(f){if(!/pdf$|^image\//i.test(f.type||'')&&!/\.(
 function swPick(src){[...((src&&src.files)||[])].filter(swOkFile).forEach(f=>{if(!SW_PICK.some(x=>x.name===f.name&&x.size===f.size))SW_PICK.push(f);});swPickShow();}   /* 여러 번 고르거나 끌어다 놓으면 계속 더해짐 */
 function swPickDel(i){SW_PICK.splice(i,1);swPickShow();}
 function swPickShow(){const e=document.getElementById('sw_fnames');if(e)e.innerHTML=SW_PICK.length?`<b>${SW_PICK.length}개</b> — 저장하면 함께 올라갑니다<br>`+SW_PICK.map((f,i)=>`<span class="chip" style="margin:2px">${esc(f.name)} <a href="javascript:void 0" onclick="swPickDel(${i})" style="margin-left:4px">✕</a></span>`).join(''):'선택한 파일 없음';}
+function swAmtIn(e){const n=Number(String(e.value).replace(/[^0-9]/g,''));e.value=n?won(n):'';const t=document.getElementById('sw_bav');if(t)t.textContent=n?'VAT 포함 '+won(Math.round(n*1.1))+'원':'';}   /* 구입금액(VAT 별도) 입력 시 콤마·VAT 포함 금액 표시 */
 async function swSave(id){const g=k=>{const e=document.getElementById(k);return e?e.value:'';};const d={name:g('sw_name'),maker:g('sw_maker'),licType:g('sw_lic'),seats:g('sw_seats'),expireTo:g('sw_exp'),renewAmt:(((S.softs||[]).find(x=>x.id===id)||{}).renewAmt)||'',buyDate:g('sw_bd'),buyAmt:g('sw_ba'),buyFrom:g('sw_bf'),memo:g('sw_memo'),serial:g('sw_serial'),product:g('sw_product'),acode:g('sw_acode'),active:document.getElementById('sw_act')?document.getElementById('sw_act').checked:true};
   if(!d.name.trim()){toast('프로그램명을 넣으세요.');return;}const fs=SW_PICK.slice();SW_PICK=[];const r=await window.liveRun('sw_save',{id,data:d});const sid=(r&&r.id)||id;if(!r||!sid)return;
   if(fs.length){try{const o=(S.softs||[]).find(x=>x.id===sid);let e=((o&&o.hist)||[]).filter(x=>x.type==='구입').sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))[0];
