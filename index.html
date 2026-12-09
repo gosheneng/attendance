@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.12e-->
+<!DOCTYPE html><!--v:2026.12.12f-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3170,7 +3170,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.12e';
+const APP_VER='2026.12.12f';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -8155,7 +8155,7 @@ function aSysSt(){if(!LIVE)return `<div class="card"><h3 style="margin:0">시스
   const chk=!c?'<p class="mute">점검 중…</p>':c.err?`<div class="badbox">점검하지 못했습니다: ${esc(c.err)}</div>`:`<table style="width:100%;table-layout:fixed"><col style="width:42%"><col>
     <tr><td>서버 연결</td><td>${ok(true)} <span class="mute">(응답 ${(c.ms/1000).toFixed(1)}초)</span></td></tr>
     <tr><td>근로자 시트 머리행(열 순서)</td><td>${ok(c.headerOk)}</td></tr>
-    <tr><td>근로자 상태 값</td><td>${ok(c.statusOk)}</td></tr>
+    <tr><td>근로자 상태 값</td><td>${ok(c.statusOk)}${!c.statusOk&&c.statusBad&&c.statusBad.length?`<div class="mute" style="font-size:calc(12px*var(--fs,1))">예상 밖 값: ${c.statusBad.map(v=>'「'+esc(v)+'」').join(' ')}</div>`:''}</td></tr>
     <tr><td>매일 자동 점검<br><small class="mute">새벽 3시 백업 때 실행, 문제가 있으면 알림</small></td><td>${c.health?(/이상 없음/.test(c.health)?`<span style="color:var(--ok,#2f7d32)">✓ ${esc(c.health)}</span>`:`<b style="color:var(--bad)">${esc(c.health)}</b>`):'<span class="mute">아직 실행 전 (내일 새벽부터)</span>'}</td></tr>
     <tr><td>전체 시트 머리행</td><td>${c.hdrBad&&c.hdrBad.length?`<b style="color:var(--bad)">✕ ${esc(c.hdrBad.join(', '))}</b>`:ok(true)}</td></tr>
     <tr><td>최근 백업</td><td>${c.cmp&&c.cmp.backup?esc(c.cmp.backup)+(c.cmp.lost&&(c.cmp.lost.rank+c.cmp.lost.lang+c.cmp.lost.leave)?` <b style="color:var(--warn)">— 백업보다 빈 칸 ${c.cmp.lost.rank+c.cmp.lost.lang+c.cmp.lost.leave}개</b>`:' <span class="mute">(백업과 비교 이상 없음)</span>'):c.cmp&&c.cmp.err?'<span style="color:var(--bad)">'+esc(c.cmp.err)+'</span>':'<span class="mute">백업 폴더 없음</span>'}</td></tr>
