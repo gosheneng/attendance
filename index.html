@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.13l-->
+<!DOCTYPE html><!--v:2026.12.13m-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3159,7 +3159,8 @@ try{document.addEventListener('compositionstart',e=>{_imeEl=e.target;_imeEl._ime
 let RV_K='';
 function render(){
   if(_imeEl&&_imeEl.isConnected&&document.activeElement===_imeEl&&document.getElementById('app').contains(_imeEl)){_imeP=1;clearTimeout(_imeT);_imeT=setTimeout(_imeFlush,700);return;}
-  const app=document.getElementById('app');document.body.classList.remove('adminView');document.body.classList.toggle('thn',UI_NEW);document.body.classList.toggle('mac',UI_MAC);if(UI_NEW)uiNewLoad();
+  const app=document.getElementById('app'),y0=window.scrollY||0;app.style.minHeight='';   /* 아래 여백은 매번 지우고 필요할 때만 다시 둠 (로그아웃 뒤 로그인 화면에 여백이 남지 않게, 2026-12-11 점검) */
+  document.body.classList.remove('adminView');document.body.classList.toggle('thn',UI_NEW);document.body.classList.toggle('mac',UI_MAC);if(UI_NEW)uiNewLoad();
   let h=LIVE?'':`<div class="demo-banner"><b>시제품(데모)</b> · 데이터는 이 브라우저에만 임시 저장됩니다 · <button class="linkbtn" onclick="resetDemo()">데모 데이터 초기화</button></div>`;
   if(qr&&qr.bad){app.innerHTML=h+`<div class="wrap narrow"><div class="card" style="margin-top:20px"><h2>사용할 수 없는 QR 코드입니다</h2><div class="badbox">재발급되었거나 사용 중지된 QR 코드입니다. 휴게쉼터에 새로 붙은 QR을 촬영하거나 관리자에게 문의하세요.</div><button class="btn" onclick="qr=null;history.replaceState(null,'',location.pathname+location.search);render()">처음 화면으로</button></div></div>`;return;}
   if(!ses.uid&&ses.signup){app.innerHTML=h+vSignup();return;}
@@ -3174,7 +3175,7 @@ function render(){
   document.body.classList.toggle('thn',UI_NEW);document.body.classList.toggle('mac',UI_MAC);if(UI_NEW)uiNewLoad();
   try{document.documentElement.lang=(LANG==='ko'||(av&&!(LANG==='en'&&LANG_SAVED)))?'ko':LANG;}catch(e){}
   /* 2026-12-11 요청(시스템 전체): 같은 메뉴 안에서 버튼을 누르거나 자동으로 다시 그릴 때 화면이 위로 올라가지 않게 — 보던 위치를 기억했다가 그대로 두고, 내용이 짧아져 그 위치가 없어지면 아래에 여백을 두어 유지 (메뉴를 바꿀 때는 적용 안 함) */
-  const vk=(av?'a:'+ui.aTab:'w:'+ui.wTab),y0=window.scrollY||0,keepY=RV_K===vk&&y0>0;RV_K=vk;app.style.minHeight='';
+  const vk=(av?'a:'+ui.aTab:'w:'+ui.wTab),keepY=RV_K===vk&&y0>0;RV_K=vk;
   app.innerHTML=h+(av?vAdmin(me):vWorker(me));
   navKeep(NAVSEL,sv);
   if(keepY)try{try{if(typeof langSel==='function')langSel();}catch(e){}   /* 위쪽 버튼 줄(언어·글자 크기·새로고침·도움)을 먼저 붙인 뒤 높이를 잼 — 나중에 붙으면 휴대폰에서 한 줄만큼 밀림 */
@@ -3185,7 +3186,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.13l';
+const APP_VER='2026.12.13m';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
