@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.12r-->
+<!DOCTYPE html><!--v:2026.12.12s-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3169,17 +3169,18 @@ function render(){
   if(!me.consent){app.innerHTML=h+vConsent(me);return;}
   if(qr&&qr.spot){app.innerHTML=h+vQR(me);return;}
   const av=isStaff(me)&&!ui.asWorker;document.body.classList.toggle('adminView',av);document.title=av?'고센이엔지 통합업무시스템':'고센이엔지 통합근무시스템';
-  const NAVSEL='.snav,.gnav,.subtabs,.tabs,.msheets',sv=[...document.querySelectorAll(NAVSEL)].map(e=>[e.scrollTop,e.scrollLeft]);   /* 메뉴 목록 스크롤 위치 기억 → 메뉴를 눌러도 목록이 맨 위로 튀지 않게 */
+  const NAVSEL='.snav,.gnav,.subtabs,.tabs,.msheets,.rtabs',sv=[...document.querySelectorAll(NAVSEL)].map(e=>[e.scrollTop,e.scrollLeft]);   /* 메뉴 목록 스크롤 위치 기억 → 메뉴를 눌러도 목록이 맨 위로 튀지 않게 */
   document.body.classList.toggle('thn',UI_NEW);document.body.classList.toggle('mac',UI_MAC);if(UI_NEW)uiNewLoad();
   try{document.documentElement.lang=(LANG==='ko'||(av&&!(LANG==='en'&&LANG_SAVED)))?'ko':LANG;}catch(e){}
   app.innerHTML=h+(av?vAdmin(me):vWorker(me));
   navKeep(NAVSEL,sv);
+  if(av)try{const ct=document.querySelector('.rtabs [aria-current=page]');if(ct)ct.scrollIntoView({inline:'nearest',block:'nearest'});}catch(e){}   /* 휴대폰: 지금 탭이 탭 줄 밖에 있으면 보이게 */
   setTimeout(ntUrgentPop,0);
   navTrack();if(av&&(ui.aTab==='gisung'||ui.aTab==='safety'))requestAnimationFrame(ledFreeze);
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.12r';
+const APP_VER='2026.12.12s';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -3957,7 +3958,7 @@ function hgRes(){const box=document.getElementById('hgR');if(!box)return;const q
   if(R.d.length)h+=`<div style="font-weight:700;margin:10px 0 2px">${esc(hgT('man'))}</div>`+R.d.map(x=>{const mm=hgMenuOf(x.ko||x.t);return `<div class="card" style="margin:6px 0;padding:10px 12px"><div class="mute" style="font-size:.85em">${esc(x.sec)}</div><div style="margin-top:2px">${esc(x.t)}</div>${mm?`<button class="btn sm pri" style="margin-top:6px" onclick="hgGoMenu('${esc(mm.k)}')">${esc(mm.lb)} — ${esc(G)}</button>`:''}</div>`;}).join('');
   if(!h)h=`<div class="mute" style="margin:6px 0">${esc(hgT('none'))}</div><div>${hgMenus().map(mBtn).join('')}</div>`;
   box.innerHTML=h;}
-function aTab(k){ui.aTab=k;const g=ADMIN_GROUPS.find(x=>x[2].indexOf(k)>=0);if(g){ui.gLast=ui.gLast||{};ui.gLast[g[0]]=k;}render();}
+function aTab(k){if(ui.rtSc&&ui.aTab!==k)ui.rtSc[ui.aTab]=window.scrollY||0;ui.aTab=k;const g=ADMIN_GROUPS.find(x=>x[2].indexOf(k)>=0);if(g){ui.gLast=ui.gLast||{};ui.gLast[g[0]]=k;}render();}
 /* 발주 › 사업자등록증·통장사본: 매입업체 정보에 첨부된 거래처 서류를 바로 찾아 보기 (2026-12-02 요청) */
 /* 건의함 (2026-12-02 요청: 시스템 안정화를 위해 맨 위에 눈에 띄게) */
 const SR_ST={'접수':'st-pend','검토중':'st-draft','반영완료':'st-ok','보류':''};
@@ -7800,12 +7801,12 @@ function rtBar(tl){const L=rtLoad(),ok=k=>tl.some(t=>t[0]===k);let ch=false;
   while(L.length>RT_MAX){let j=-1;L.forEach((x,i)=>{if(x.k!==cur&&(j<0||(x.t||0)<(L[j].t||0)))j=i;});if(j<0)break;L.splice(j,1);ch=true;}   /* 가장 오래전에 본 탭부터 빠짐 */
   if(ch)rtSave();
   const lb=k=>{const t=tl.find(x=>x[0]===k);return t?t[1]:k;};
-  return `<div class="rtabs" role="tablist" aria-label="최근 연 메뉴" style="display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding:2px 0 4px;-webkit-overflow-scrolling:touch">${L.map(x=>{const on=x.k===cur;
-    return `<span role="tab" aria-selected="${on}" style="display:inline-flex;flex:0 0 auto;align-items:stretch;border:1.5px solid ${on?'var(--pri,#1f5fa8)':'var(--line,#d6dae1)'};border-radius:10px;background:${on?'var(--pri,#1f5fa8)':'#fff'};overflow:hidden">
-      <button type="button" title="${esc(lb(x.k))} 열기" onclick="rtGo('${x.k}')" style="border:0;background:transparent;color:${on?'#fff':'inherit'};font-weight:${on?700:500};padding:7px 10px 7px 12px;font-size:calc(14px*var(--fs,1));cursor:pointer;white-space:nowrap">${esc(lb(x.k))}</button><button type="button" title="이 탭 닫기" aria-label="${esc(lb(x.k))} 탭 닫기" onclick="rtClose('${x.k}')" style="border:0;border-left:1px solid ${on?'rgba(255,255,255,.35)':'var(--line,#d6dae1)'};background:transparent;color:${on?'#fff':'#888'};padding:0 9px;font-size:calc(15px*var(--fs,1));cursor:pointer">✕</button></span>`;}).join('')}</div>`;}
-function rtGo(k){if(k===ui.aTab)return;rtLoad();ui.rtSc[ui.aTab]=window.scrollY||0;aTab(k);const y=ui.rtSc[k]||0;setTimeout(()=>{try{window.scrollTo(0,y);}catch(e){}},30);}
-function rtClose(k){const L=rtLoad(),i=L.findIndex(x=>x.k===k);if(i<0)return;L.splice(i,1);rtSave();delete ui.rtSc[k];
-  if(k===ui.aTab){const nx=L.slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];if(nx){rtGo(nx.k);return;}aTab('dash');return;}render();}
+  return `<nav class="rtabs" aria-label="최근 연 메뉴" style="display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding:2px 0 4px;-webkit-overflow-scrolling:touch">${L.map(x=>{const on=x.k===cur;
+    return `<span style="display:inline-flex;flex:0 0 auto;align-items:stretch;border:1.5px solid ${on?'var(--pri,#1f5fa8)':'var(--line,#d6dae1)'};border-radius:10px;background:${on?'var(--pri,#1f5fa8)':'#fff'};overflow:hidden">
+      <button type="button" title="${esc(lb(x.k))} 열기" ${on?'aria-current="page" ':''}onclick="rtGo('${x.k}')" style="border:0;background:transparent;color:${on?'#fff':'inherit'};font-weight:${on?700:500};padding:7px 10px 7px 12px;font-size:calc(14px*var(--fs,1));cursor:pointer;white-space:nowrap">${esc(lb(x.k))}</button><button type="button" title="이 탭 닫기" aria-label="${esc(lb(x.k))} 탭 닫기" onclick="rtClose('${x.k}')" style="border:0;border-left:1px solid ${on?'rgba(255,255,255,.35)':'var(--line,#d6dae1)'};background:transparent;color:${on?'#fff':'#888'};padding:0 12px;min-width:44px;min-height:44px;font-size:calc(15px*var(--fs,1));cursor:pointer">✕</button></span>`;}).join('')}</nav>`;}
+function rtGo(k){if(k===ui.aTab)return;rtLoad();aTab(k);const y=ui.rtSc[k]||0;setTimeout(()=>{try{window.scrollTo(0,y);}catch(e){}},30);}
+function rtClose(k){const L=rtLoad(),i=L.findIndex(x=>x.k===k);if(i<0)return;L.splice(i,1);rtSave();
+  if(k===ui.aTab){const nx=L.slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];if(nx)rtGo(nx.k);else aTab('dash');}else render();delete ui.rtSc[k];}
 function vAdmin(me){
   const pend=S.records.filter(r=>r.status==='pending').length;
   let h=`<div class="top"><div class="brand" onclick="goHome(1)" title="오늘 업무로" style="cursor:pointer"><span class="logo" role="img" aria-label="GOSHEN ENG"></span><span class="bt">통합업무시스템 · ${me.role==='admin'?'관리자':'메뉴 담당'}</span></div><span class="sp"></span><div class="mnuq"><input id="mnuQ" type="search" autocomplete="off" placeholder="메뉴 찾기 (예: 연차, ㅇㅊ)" oninput="mnuSearch(this.value)" onkeydown="mnuKey(event)" onfocus="mnuSearch(this.value)" onblur="setTimeout(mnuClose,200)" aria-label="메뉴 찾기"><div id="mnuR" class="mnur" style="display:none"></div></div><span class="sp"></span>${helloName(me)}<div class="tbtn">${bellBtn()}<button class="btn sm sw-wk" onclick="ui.asWorker=true;ui.wTab='today';render()" title="근로자 화면으로 전환">근로자<span class="mhide"> 화면</span></button><button class="btn sm" onclick="pwDlg()" title="비밀번호 바꾸기 · 모든 기기 로그아웃" aria-label="비밀번호 바꾸기"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z"/><path d="M15 9h.01"/></svg></button><button class="btn sm" onclick="logout()" title="로그아웃">로그아웃</button></div></div><div class="wrap">`;
