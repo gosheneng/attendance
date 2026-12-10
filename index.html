@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.13g-->
+<!DOCTYPE html><!--v:2026.12.13h-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3180,7 +3180,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.13g';
+const APP_VER='2026.12.13h';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -7013,7 +7013,7 @@ async function coGet(id,act){if(!LIVE){toast('시제품에서는 볼 수 없습�
   openModal(`<div class="mbox" style="max-width:900px"><div class="row"><h3 style="margin:0">${esc(r.name)}</h3><span class="sp"></span><button class="btn sm" onclick="coGet('${id}','share')">공유</button><a class="btn sm" href="${url}" download="${esc(fname)}">내려받기</a><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>${/^image/.test(r.mime)?`<img src="${url}" style="width:100%;margin-top:8px;border:1px solid #ddd;border-radius:8px">`:`<iframe src="${url}" style="width:100%;height:70vh;border:1px solid #ddd;border-radius:8px;margin-top:8px"></iframe>`}</div>`);}
 /* ---------- 선작업 및 미수금 (발주 전 돌발공사·선작업·자재 선구입) ---------- */
 const PRE_ST={작업완료:'st-ok',납품완료:'st-ok'},PRE_K=['선작업(돌발)','자재 선구입','돌발공사','선작업'],prePaid=x=>!!x.payDate,preOpen=x=>!prePaid(x)&&!String(x.po||'').trim(),preUnpaid=x=>!prePaid(x)&&!!String(x.po||'').trim(),preStage=x=>prePaid(x)?3:preUnpaid(x)?2:1;
-function preAge(x){if(!preOpen(x)||!x.date)return '';const n=-ddays(x.date);return n>=30?`<span class="chip st-bad">${n}일 경과</span>`:n>=14?`<span class="chip st-pend">${n}일 경과</span>`:`<span class="mute">${n}일</span>`;}
+function preAge(x){if(!preOpen(x)||!x.date)return '';const n=-ddays(x.date);if(!isFinite(n))return '';   /* 날짜 칸이 깨져 있으면 표시하지 않음 (2026-12-10 점검) */return n>=30?`<span class="chip st-bad">${n}일 경과</span>`:n>=14?`<span class="chip st-pend">${n}일 경과</span>`:`<span class="mute">${n}일</span>`;}
 function preDashCard(){const A=S.prework||[],L=A.filter(preOpen),U=A.filter(preUnpaid);if(!L.length&&!U.length)return '';const old=L.filter(x=>-ddays(x.date)>=30).length,sum=A.filter(x=>!prePaid(x)).reduce((a,x)=>a+(Number(x.amount)||0),0);
   return `<div class="card click" onclick="aTab('pre')" style="border-left:4px solid var(--warn)"><b>선작업 및 미수금</b> · 발주대기 <b>${L.length}</b>건${old?` (<b style="color:var(--bad)">30일 넘음 ${old}건</b>)`:''} · 입금대기 <b>${U.length}</b>건<span class="mute"> · 미수금 합계 ${won(sum)||0}원</span></div>`;}
 /* ---------- 세금계산서 발행요청: 담당자 요청 → 경리(기성준공 권한) 발행 후 「발행완료」 → 기성준공 대장에 직접 입력 ---------- */
@@ -7497,7 +7497,7 @@ function aPre(){const all=(S.prework||[]).slice().sort((a,b)=>preStage(a)-preSta
   ${tabs([['open','발주대기',W0.length||''],['unpaid','입금대기',U0.length||''],['paid','입금완료'],['all','전체']],f,'preTab')}
   <div class="tbl-wrap"><table class="nw"><tr><th>발생일</th><th>구분</th><th>발주처·공장</th><th>내용</th><th>요청자</th><th>우리측 PM</th><th style="text-align:right">예상금액</th><th style="text-align:right">선투입비용</th><th>상태</th><th>발주번호</th><th>입금</th><th>경과</th></tr>`;
   if(!L.length)h+=`<tr><td colspan="12" class="mute">해당 항목이 없습니다.</td></tr>`;
-  L.forEach(x=>{h+=`<tr class="click${prePaid(x)?' isdone':''}" onclick="pwForm('${x.id}')"><td>${esc(x.date||'')}</td><td>${esc(x.kind||'')}</td><td>${esc([x.client,x.plant].filter(Boolean).join(' · '))}</td><td style="max-width:260px;white-space:normal"><b>${esc(x.title)}</b>${(()=>{const t=preTmpOf(x.id);if(t){const n=(S.rosters||[]).filter(r=>r.projectId===t.id).length;return ` <span class="chip" style="background:#fff4e0" title="작업 배치에 임시 공사로 투입 · 실제 공사를 연결하면 자동 이관">임시 공사 투입 ${n}건</span>`;}return (S.projects||[]).some(p=>p.preId===x.id&&p.preTo)?' <span class="chip st-ok">이관 완료</span>':'';})()}</td><td>${esc(x.reqBy||'')}</td><td>${x.pm?'<b>'+esc((W(x.pm)||{}).name||'?')+'</b>':'<span class="mute">-</span>'}</td><td style="text-align:right">${won(x.amount)}</td><td style="text-align:right">${won(x.cost)}</td><td><span class="chip ${PRE_ST[x.status]||''}">${esc(x.status)}</span></td><td>${x.po?esc(x.po):'<span class="chip st-pend">발주대기</span>'}</td><td>${prePaid(x)?`<span class="chip st-ok">입금완료</span> <span class="mute">${esc(x.payDate)}${x.payAmt!==''&&x.payAmt!=null&&Number(x.payAmt)!==Number(x.amount)?' · '+won(x.payAmt)+'원':''}</span>`:x.po?'<span class="chip st-bad">입금대기</span>':'<span class="mute">-</span>'}</td><td>${preAge(x)}</td></tr>`;});
+  L.forEach(x=>{h+=`<tr class="click${prePaid(x)?' isdone':''}" onclick="pwForm('${x.id}')"><td>${esc(x.date||'')}</td><td>${esc(x.kind||'')}</td><td>${esc([x.client,x.plant].filter(Boolean).join(' · '))}</td><td style="max-width:260px;white-space:normal"><b>${esc(x.title)}</b>${(()=>{const t=preTmpOf(x.id);if(t){const n=(S.rosters||[]).filter(r=>r.projectId===t.id).length;return ` <span class="chip" style="background:#fff4e0" title="작업 배치에 임시 공사로 투입 · 실제 공사를 연결하면 자동 이관">임시 공사 투입 ${n}건</span>`;}return (S.projects||[]).some(p=>p.preId===x.id&&p.preTo)?' <span class="chip st-ok">이관 완료</span>':'';})()}</td><td>${esc(x.reqBy||'')}</td><td>${x.pm?'<b>'+esc((W(x.pm)||{}).name||'?')+'</b>':'<span class="mute">-</span>'}</td><td style="text-align:right">${won(x.amount)}</td><td style="text-align:right">${won(x.cost)}</td><td><span class="chip ${PRE_ST[x.status]||''}">${esc(x.status)}</span></td><td>${x.po?esc(x.po):'<span class="chip st-pend">발주대기</span>'}</td><td>${prePaid(x)?`<span class="chip st-ok">입금완료</span> <span class="mute">${esc(x.payDate)}${x.payAmt!==''&&x.payAmt!=null&&(Number(x.payAmt)||0)!==(Number(x.amount)||0)?' · '+won(x.payAmt)+'원':''}</span>`:x.po?'<span class="chip st-bad">입금대기</span>':'<span class="mute">-</span>'}</td><td>${preAge(x)}</td></tr>`;});
   return h+'</table></div></div>';}
 function preTab(k){ui.preF=k;render();}
 /* 선작업·자재 선구입: 발주처·공장(부서)·요청자(직책)·연락처를 「발주처 담당자」에서 골라 한 번에 채움 (2026-11-30 요청 — 등록 안 된 사람은 못 적음) */
