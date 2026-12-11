@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.13t-->
+<!DOCTYPE html><!--v:2026.12.13u-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3186,7 +3186,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.13t';
+const APP_VER='2026.12.13u';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -4965,10 +4965,13 @@ async function rDocGo(){const o=ui._rd;if(!o)return;const K=rdocSel();if(!K.leng
   <iframe id="rd_pv" title="서류 미리보기" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#eee"></iframe></div>`);
   const f=document.getElementById('rd_pv');if(f)f.srcdoc=r.html;}
 function rDocPrint(){const o=ui._rdH;if(!o)return;const win=window.open('','_blank');if(!win){toast('팝업이 막혀 있습니다. 브라우저에서 팝업을 허용해 주세요.');return;}win.document.write(o.html);win.document.close();setTimeout(()=>{try{win.focus();win.print();}catch(e){}},700);}
-const RDOC_NEW=['chk','edu','edud','ctr','hvy'];
+const RDOC_NEW=['chk','edu','edud','ctr','hvy'],RD_TD=`.d-rd{font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif}.d-rd table{border-collapse:collapse;table-layout:fixed}.d-rd td{font-size:11pt;line-height:1.18;padding:0 3px;overflow:hidden;vertical-align:bottom;white-space:pre-wrap;word-break:break-all}
+.d-rd table.sj{width:100%;table-layout:fixed}.d-rd table.sj td{border:1px solid #000;font-size:12pt;height:26px;line-height:1;padding:0 4px;vertical-align:middle;white-space:nowrap;overflow:hidden}.d-rd table.sj td.n{width:32px;text-align:center;padding:0}.d-rd table.sj td.o{width:38px;text-align:center;font-weight:700;padding:0}.d-rd table.sj td.s{letter-spacing:-.5px}`;
 function rDocPart(kind,ids,subj,opt){opt=opt||{};const T=RDOC_T[kind],PW=704,PH=1040,pages=[],notes=[];   /* 2026-12-11: 오른쪽이 잘리지 않게 종이 안쪽으로 여유(양옆 약 4mm)를 두고 가운데에 놓음 */subj=[0];   /* 교육 과목은 자필 (2026-12-11) — 양식에 원래 있는 「공통」 ○만 */
   const mk=i=>{const d=document.createElement('div');d.innerHTML=T.pages[i].html;return d;},set=(d,a,v,html)=>{const e=d.querySelector('td[a="'+a+'"]');if(e){if(html)e.innerHTML=v;else e.textContent=v;}return e;};
-  const put=(d,i,flow)=>{const p=T.pages[i],z=flow?PW/p.w:Math.min(PW/p.w,PH/p.h,1.4);pages.push(`<section class="${flow?'rpf':'rp'}"><div style="zoom:${z.toFixed(4)};width:${p.w+4}px;margin:0 auto;padding:1px 2px">${d.innerHTML}</div></section>`);};
+  /* 실제로 그려 본 높이로 배율을 정함 — 글이 줄바꿈되어 양식보다 길어진 쪽도 한 장 안에 들어가게 (2026-12-11) */
+  const meas=d=>{try{const h=document.createElement('div');h.className='d-rd d-'+kind;h.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden';h.innerHTML='<style>'+RD_TD+rdScope(T.css,'.d-'+kind)+'</style>';h.appendChild(d);document.body.appendChild(h);const t=d.querySelector('table'),r=t?[t.offsetWidth,t.offsetHeight]:null;h.remove();return r;}catch(e){return null;}};
+  const put=(d,i,flow)=>{const p0=T.pages[i],m=meas(d),p={w:Math.max(p0.w,(m&&m[0])||0),h:Math.max(p0.h,(m&&m[1])||0)},z=flow?PW/p.w:Math.min(PW/p.w,PH/p.h,1.4);pages.push(`<section class="${flow?'rpf':'rp'}"><div style="zoom:${z.toFixed(4)};width:${p.w+4}px;margin:0 auto;padding:1px 2px">${d.innerHTML}</div></section>`);};
   const kd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?`${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일`:'';};
   ids.forEach(id=>{const r=(S.rosters||[]).find(x=>x.id===id);if(!r)return;const p=P(r.projectId)||{},pn=p.name||'',co='㈜고센이엔지';
     const M=(r.members||[]).map(m=>{const w=m.wid?W(m.wid):null;return {name:(w&&w.name)||m.name||'',w,ext:!!m.ext||!!(w&&w.aff==='협력업체'),role:[m.role,m.also].filter(Boolean).join('·')};}).filter(x=>x.name);
@@ -5000,11 +5003,9 @@ function rDocHtml(kinds,ids,subj,pre,notes,opt){kinds=Array.isArray(kinds)?kinds
     parts.push(`<div class="part d-${k}${RDOC_NEW.indexOf(k)>=0?' d-rd':''}">${p.html}</div>`);css+=p.css;n+=p.n;sum.push(nm+' '+p.n+'장');});
   const base=`@page{size:210mm 297mm;margin:8mm}@page pcert{size:210mm 297mm;margin:0}@page pppe{size:210mm 297mm;margin:12mm 4mm 10mm 4mm}@page prd{size:210mm 297mm;margin:8mm}
 *{box-sizing:border-box}html,body{margin:0;background:#eee;color:#000}.part{break-after:page;page-break-after:always}.part:last-child{break-after:auto;page-break-after:auto}.d-cert{page:pcert}.d-ppe{page:pppe}.d-rd{page:prd}
-.d-rd{font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif}
+${RD_TD}
 .d-rd .rp,.d-rd .rpf{width:194mm;margin:8px auto;background:#fff;overflow:hidden;page-break-after:always;break-after:page}.d-rd .rp{height:281mm}
-.d-rd table{border-collapse:collapse;table-layout:fixed}.d-rd td{font-size:11pt;line-height:1.18;padding:0 3px;overflow:hidden;vertical-align:bottom;white-space:pre-wrap;word-break:break-all}
 .d-rd .rpf tr{page-break-inside:avoid;break-inside:avoid}
-.d-rd table.sj{width:100%;table-layout:fixed}.d-rd table.sj td{border:1px solid #000;font-size:12pt;height:26px;line-height:1;padding:0 4px;vertical-align:middle;white-space:nowrap;overflow:hidden}.d-rd table.sj td.n{width:32px;text-align:center;padding:0}.d-rd table.sj td.o{width:38px;text-align:center;font-weight:700;padding:0}.d-rd table.sj td.s{letter-spacing:-.5px}
 @media screen{.d-cert .cpg{background:#fff;margin:8px auto}}@media print{html,body{background:#fff}.d-rd .rp,.d-rd .rpf{margin:0}}`;
   return {n,kinds:parts.length,sum:sum.join(' · '),msg:[...new Set(notes)].join(' / '),html:`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>작업 배치 서류</title><style>${base}${css}</style></head><body>${parts.join('')}</body></html>`};}
 /* ---------- 근로자: 투입현황 ---------- */
