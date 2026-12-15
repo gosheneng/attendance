@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.19d-->
+<!DOCTYPE html><!--v:2026.12.19e-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3246,7 +3246,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.19d';
+const APP_VER='2026.12.19e';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
