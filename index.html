@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.19f-->
+<!DOCTYPE html><!--v:2026.12.19g-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3246,7 +3246,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.19f';
+const APP_VER='2026.12.19g';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -6138,7 +6138,8 @@ function bkCtrCard(banks,I,stOf,from,f,canEdit,cOf){const C={};banks.filter(b=>S
   ${un.length?`<div class="infobox" style="border-color:var(--warn);margin-top:6px"><b>어느 회사 통장인지 정해지지 않은 통장</b> — 정하면 그 회사 매입하고만 맞춰 봅니다.${un.map(a=>`<div class="row" style="gap:6px;margin-top:4px"><span>${esc(a)}</span>${canEdit?`<select style="width:auto" onchange="bkSetCtr(${JSON.stringify(a).replace(/"/g,'&quot;')},this.value)"><option value="">— 회사 고르기 —</option>${CTR_BASE.map(c=>`<option>${c}</option>`).join('')}</select>`:''}</div>`).join('')}</div>`:''}</div>`;}
 /* 통장 자동 연결 제안 (2026-12-11 개선안 7): 연결 안 된 출금 가운데 금액이 같고 업체 이름이 맞는 지급 건이 딱 하나면 위에 모아 보여 주고 「맞음」 한 번으로 연결 */
 /* 2026-12-15 요청: 같은 거래가 통장내역에 여러 줄 올라가 있으면 제안이 2~3개씩 뜸 → 같은 거래는 한 줄만 제안하고 중복 줄 수를 알려 줌 */
-const bkSameKey=b=>[String(b.acct||''),String(b.dt||'').slice(0,19),Number(b.out)||0,Number(b.inn)||0,(b.bal===''||b.bal==null?'':Number(b.bal))].join('|');
+/* 통장 이름은 빼고 봄 (서버 중복 판정과 같은 기준) — 같은 거래가 통장 이름만 다르게 올라가 있어도 한 건으로 묶이게 */
+const bkSameKey=b=>[String(b.dt||'').slice(0,19),Number(b.out)||0,Number(b.inn)||0,(b.bal===''||b.bal==null?'':Number(b.bal))].join('|');
 function bkDupMap(){const M={};(S.bank||[]).forEach(b=>{if(!(Number(b.out)>0))return;const k=bkSameKey(b);(M[k]=M[k]||[]).push(b);});return M;}
 function bkSuggest(){const no=ui._bkNo||{},out=[],M=bkDupMap(),seen={};(S.bank||[]).forEach(b=>{if(b.match||!(b.out>0)||no[b.id])return;
   const k=bkSameKey(b),G=M[k]||[b];if(G.some(x=>x.match))return;   /* 같은 거래가 이미 다른 줄로 연결됐으면 제안에서 뺌 */
