@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.19z-->
+<!DOCTYPE html><!--v:2026.12.20a-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3258,7 +3258,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.19z';
+const APP_VER='2026.12.20a';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -6069,8 +6069,8 @@ function bkCands(b,stmts){if(!(b.out>0))return [];const G=payGroups(stmts),C=[];
   return C.filter(c=>!b.ctr||!c.ctr||c.ctr===b.ctr).sort((a,b)=>(b.nm-a.nm)||(a.paid-b.paid));}   /* 통장 회사와 매입 회사가 같은 것만 */
 function bkInfo(banks,stmts){const mIds={};banks.forEach(b=>{if(b.match&&b.match.indexOf('etc:')<0)b.match.split(',').forEach(i=>(mIds[i]=mIds[i]||[]).push(b.id));});
   const outs=banks.filter(b=>b.out>0),R={};
-  outs.forEach(b=>{const o=R[b.id]={c:[],dup:[]};if(!b.match){o.c=bkCands(b,stmts).filter(c=>!c.ids.some(i=>(mIds[i]||[]).length));const used=bkCands(b,stmts).filter(c=>c.nm&&c.ids.some(i=>(mIds[i]||[]).length));if(used.length)o.dup.push('같은 매입 건이 이미 다른 출금과 연결됨 ('+used[0].label+')');}
-    if(bkIsFixed(b)){o.fx=1;return;}   /* 2026-12-15: 「매달 나가는 돈」으로 등록한 거래는 이중이체 의심에서 뺌 */
+  outs.forEach(b=>{const o=R[b.id]={c:[],dup:[]},fx0=bkIsFixed(b);if(!b.match){o.c=bkCands(b,stmts).filter(c=>!c.ids.some(i=>(mIds[i]||[]).length));const used=bkCands(b,stmts).filter(c=>c.nm&&c.ids.some(i=>(mIds[i]||[]).length));if(used.length&&!fx0)o.dup.push('같은 매입 건이 이미 다른 출금과 연결됨 ('+used[0].label+')');}
+    if(fx0){o.fx=1;return;}   /* 2026-12-15: 「매달 나가는 돈」으로 등록한 거래는 이중이체 의심에서 뺌. 2026-12-17 오류 수정: 매달 같은 금액이라 다른 달 계산서(이미 다른 출금과 연결됨)와 금액이 같아 생기는 의심도 함께 뺌 — 등록해도 의심이 안 사라지고 다시 누르면 「이미 등록되어 있습니다」만 뜨던 문제 */
     const t=Date.parse(String(b.dt).slice(0,10));outs.forEach(x=>{if(x.id===b.id||x.out!==b.out||(b.match&&x.match&&b.match!==x.match))return;const d=Math.abs(Date.parse(String(x.dt).slice(0,10))-t)/864e5;if(d<=45&&(nmN(x.desc)===nmN(b.desc)||nmSim(x.desc,b.desc)))o.dup.push(`${String(x.dt).slice(5,16)} 같은 곳에 같은 금액 출금`);});});
   return {R,mIds};}
 /* 이체 전 경고: 같은 거래처로 같은 금액이 이미 통장에서 나갔는지 */
