@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.20p-->
+<!DOCTYPE html><!--v:2026.12.20q-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3281,7 +3281,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.20p';
+const APP_VER='2026.12.20q';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -4697,7 +4697,7 @@ const isMobileDev=()=>{const ua=navigator.userAgent||'';return /Android|iPhone|i
 function pushCard(adm){if(!LIVE||!isMobileDev())return '';   /* 휴대폰 알림 카드는 휴대폰에서만 */if(!ui.pushChk){ui.pushChk=1;setTimeout(pushRefresh,0);}
   const st=ui.pushSt||'',E=pushEnv(),what=adm?'승인 요청·세금계산서·결재 요청·연차 신청 등':'반려·승인·작업 배치·연차 결과 등';
   const btn=st==='on'?`<span class="chip st-ok">켜짐</span> <button class="btn sm" onclick="pushTest()">테스트</button> <button class="btn sm" onclick="pushOff()">끄기</button>`
-    :st==='denied'?`<span class="chip st-bad">차단됨</span> <button class="btn sm" onclick="pushHelp('denied')">푸는 방법</button>`
+    :st==='denied'?`<span class="chip st-bad">차단됨</span> <button class="btn sm" title="휴대폰 설정에서 차단된 알림을 다시 켜는 방법을 보여 줍니다" onclick="pushHelp('denied')">푸는 방법</button>`
     :st==='nosup'?`<button class="btn sm pri" onclick="pushHelp()">알림 켜는 방법</button>`:`<button class="btn sm pri" onclick="pushOn()">알림 켜기</button>`;
   const chip=st==='on'?'<span class="chip st-ok">켜짐</span>':st==='denied'?'<span class="chip st-bad">차단됨</span>':'<span class="chip">꺼짐</span>';
   return `<details class="card" style="padding:12px 16px" ${foldOpen('push')?'open':''} ontoggle="foldSet('push',this.open)"><summary style="display:flex;gap:6px;align-items:center;font-weight:700"><span>휴대폰 알림</span>${chip}<span class="sp"></span></summary><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${btn}</div><div class="mute" style="font-size:calc(12px*var(--fs,1));margin-top:6px">${what}을 휴대폰 알림으로 받습니다.${E.ios&&!E.sa?' (아이폰은 홈 화면에 추가한 앱에서만)':''}</div>${st==='on'||st==='off'?`<div style="font-size:calc(12.5px*var(--fs,1));margin-top:6px;padding:6px 10px;border-radius:8px;background:#f3f6fb;border:1px solid #d6e0ee">${ui.pushMoved&&st==='off'?'다른 앱에서 알림을 켜서 여기 알림은 꺼졌습니다.<br>':''}${st==='on'?'알림을 누르면 <b>'+esc(pushWhere())+'</b>(으)로 열립니다.':'여기서 켜면 알림을 누를 때 <b>'+esc(pushWhere())+'</b>(으)로 열립니다.'} <a href="javascript:void 0" onclick="pushMove()" style="white-space:nowrap">다른 앱으로 옮기기</a></div>`:''}</details>`;}
@@ -9323,7 +9323,7 @@ function wGuideCard(){const e=brEnv(),L=LANG==='vi'?'vi':LANG==='en'?'en':'ko',T
   const pst=!mob?'':st==='on'?`<span class="chip st-ok">${T({ko:'알림 켜짐',vi:'Đã bật',en:'Alerts on'})}</span>`:st==='denied'?`<span class="chip st-bad">${T({ko:'알림 차단됨',vi:'Bị chặn',en:'Blocked'})}</span>`:`<span class="chip st-pend">${T({ko:'알림 꺼짐',vi:'Chưa bật',en:'Alerts off'})}</span>`;
   const btn=!LIVE||!mob?`<div class="mute" style="font-size:calc(12.5px*var(--fs,1))">${T({ko:'휴대폰 알림은 휴대폰에서 켤 수 있습니다.',vi:'Bật thông báo trên điện thoại.',en:'Turn on alerts on your phone.'})}</div>`
     :st==='on'?`<button class="btn sm" onclick="pushTest()">${T({ko:'테스트',vi:'Thử',en:'Test'})}</button> <button class="btn sm" onclick="pushOff()">${T({ko:'끄기',vi:'Tắt',en:'Turn off'})}</button>`
-    :st==='denied'?`<button class="btn sm" onclick="pushHelp('denied')">${T({ko:'푸는 방법',vi:'Cách mở chặn',en:'How to unblock'})}</button>`
+    :st==='denied'?`<button class="btn sm" title="휴대폰 설정에서 차단된 알림을 다시 켜는 방법을 보여 줍니다" onclick="pushHelp('denied')">${T({ko:'푸는 방법',vi:'Cách mở chặn',en:'How to unblock'})}</button>`
     :st==='nosup'?`<button class="btn sm pri" onclick="pushHelp()">${T({ko:'알림 켜는 방법',vi:'Cách bật',en:'How to enable'})}</button>`:`<button class="btn sm pri" onclick="pushOn()">${T({ko:'알림 켜기',vi:'Bật thông báo',en:'Turn on alerts'})}</button>`;
   return warn+`<details class="card" style="padding:10px 14px;border-left:4px solid var(--pri2)" ${ui.agOpen?'open':''} ontoggle="ui.agOpen=this.open"><summary style="cursor:pointer;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap" data-notr="1">${T({ko:'앱 설치 · 휴대폰 알림 방법',vi:'Cài ứng dụng · bật thông báo',en:'Install app · phone alerts'})} ${e.sa?`<span class="chip st-ok">${T({ko:'앱 설치됨',vi:'Đã cài',en:'Installed'})}</span>`:''}${pst}<span class="sp"></span></summary>
   <div style="margin-top:8px;line-height:1.6" data-notr="1"><b>① ${T({ko:'앱으로 설치 (처음 한 번)',vi:'Cài như ứng dụng (một lần)',en:'Install as an app (once)'})}</b>${agSteps(e)}
