@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.20w-->
+<!DOCTYPE html><!--v:2026.12.20x-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3286,7 +3286,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.20w';
+const APP_VER='2026.12.20x';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -8579,7 +8579,9 @@ async function eqRawDel(id,fid){const o=(S.equips||[]).find(x=>x.id===id),f=o&&(
 async function eqDocDel(id,fid){if(!(await confirmBox('이 매뉴얼 파일을 뺄까요?','빼기')))return;await window.liveRun('eq_docDel',{id,fid},'',true);eqForm(id);}
 /* 실물 라이선스 키 (2026-12-09 요청): USB 동글 등 — 키 번호·연결 프로그램·보관 위치·현재 소지자 */
 const HK_TYPE=['USB 동글','하드웨어 키','라이선스 카드·증서','기타'];
-function hkSw(o){const N=(o.swIds||[]).map(id=>((S.softs||[]).find(x=>x.id===id)||{}).name).filter(Boolean);if(o.swText)N.push(o.swText);return N.join(', ');}
+/* 연결 프로그램 ID 목록 (2026-12-29 오류 수정): 시트에는 쉼표로 이어진 글자로 저장되어 서버가 글자로 돌려줌 → 어디서나 목록으로 바꿔 씀. 전에는 연결 프로그램을 체크해 저장하면 키 목록 화면이 멈췄음 */
+function hkIds(o){const v=o&&o.swIds;return (Array.isArray(v)?v:String(v==null?'':v).split(',')).map(x=>String(x).trim()).filter(Boolean);}
+function hkSw(o){const N=hkIds(o).map(id=>((S.softs||[]).find(x=>x.id===id)||{}).name).filter(Boolean);if(o.swText)N.push(o.swText);return N.join(', ');}
 function aHwKey(){const f=ui.hkF||{q:'',st:'act'},sm='font-size:calc(12.5px*var(--fs,1))',q=(f.q||'').toLowerCase();
   const L=(S.hwkeys||[]).filter(o=>(f.st==='all'||(f.st==='act'?o.active!==false:o.active===false))&&(!q||[o.name,o.serial,o.loc,o.holder,hkSw(o),o.note].join(' ').toLowerCase().indexOf(q)>=0)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
   const set=(k,v)=>`ui.hkF=Object.assign({q:'',st:'act'},ui.hkF||{},{${k}:${v}});render()`;
@@ -8591,13 +8593,13 @@ function aHwKey(){const f=ui.hkF||{q:'',st:'act'},sm='font-size:calc(12.5px*var(
   L.forEach(o=>{h+=`<tr class="click" onclick="hkForm('${o.id}')"${o.active===false?' style="opacity:.55"':''}><td><b>${esc(o.name)}</b>${(o.files||[]).length?` <span class="chip" style="${sm}">사진 ${(o.files||[]).length}</span>`:''}${o.note?`<br><span class="mute" style="${sm}">${esc(String(o.note).split('\n')[0].slice(0,40))}</span>`:''}</td><td style="${sm}">${esc(o.keyType||'')}</td><td>${esc(o.serial||'')}</td><td style="${sm};white-space:normal;max-width:240px">${esc(hkSw(o))}</td><td>${esc(o.loc||'')}</td><td>${esc(o.holder||'')}</td></tr>`;});
   return h+`</table></div></div>`;}
 function hkForm(id){HK_PICK=[];const o=id?(S.hwkeys||[]).find(x=>x.id===id):{keyType:'USB 동글',swIds:[],active:true,files:[]};if(!o)return;const F=o.files||[];const sm='font-size:calc(12.5px*var(--fs,1))';
-  const SW=(S.softs||[]).filter(x=>x.active!==false||(o.swIds||[]).indexOf(x.id)>=0).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
+  const IDS=hkIds(o),SW=(S.softs||[]).filter(x=>x.active!==false||IDS.indexOf(x.id)>=0).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko'));
   openModal(`<div class="mbox" style="max-width:620px"><div class="row"><h2 style="margin:0">${id?'라이선스 키':'라이선스 키 등록'}</h2><span class="sp"></span><button class="btn sm" onclick="closeModal()">닫기 ✕</button></div>
   <div class="grid2" style="margin-top:10px"><label>키 이름 *<input id="hk_name" value="${esc(o.name||'')}" placeholder="예: PolyWorks 동글 1번"></label><label>종류<select id="hk_type">${HK_TYPE.map(t=>`<option ${t===(o.keyType||'USB 동글')?'selected':''}>${t}</option>`).join('')}</select></label>
   <label>키 번호 (동글에 적힌 번호)<input id="hk_serial" value="${esc(o.serial||'')}"></label><label>보관 위치<input id="hk_loc" value="${esc(o.loc||'')}" placeholder="예: 사무실 금고, 측정팀 노트북"></label>
   <label>현재 소지자<input id="hk_holder" list="hk_wl" value="${esc(o.holder||'')}" placeholder="이름 (비우면 보관 중)"><datalist id="hk_wl">${(S.workers||[]).filter(w=>w.status==='재직').map(w=>`<option value="${esc(w.name)}">`).join('')}</datalist></label>
   <label>상태<select id="hk_act"><option value="1" ${o.active!==false?'selected':''}>사용 중</option><option value="0" ${o.active===false?'selected':''}>사용 안 함 (분실·반납 등)</option></select></label></div>
-  <div style="margin-top:10px"><b>연결 프로그램</b> <span class="mute" style="${sm}">(장비이력관리 › 프로그램에 등록된 것)</span><div class="grid2" style="margin-top:4px;max-height:180px;overflow:auto">${SW.length?SW.map(x=>`<label class="row" style="gap:6px"><input type="checkbox" class="hk_sw" value="${x.id}" style="width:auto" ${(o.swIds||[]).indexOf(x.id)>=0?'checked':''}> ${esc(x.name)}${x.product?` <span class="mute" style="${sm}">${esc(x.product)}</span>`:''}</label>`).join(''):'<span class="mute">등록된 프로그램이 없습니다.</span>'}</div>
+  <div style="margin-top:10px"><b>연결 프로그램</b> <span class="mute" style="${sm}">(장비이력관리 › 프로그램에 등록된 것)</span><div class="grid2" style="margin-top:4px;max-height:180px;overflow:auto">${SW.length?SW.map(x=>`<label class="row" style="gap:6px"><input type="checkbox" class="hk_sw" value="${x.id}" style="width:auto" ${IDS.indexOf(x.id)>=0?'checked':''}> ${esc(x.name)}${x.product?` <span class="mute" style="${sm}">${esc(x.product)}</span>`:''}</label>`).join(''):'<span class="mute">등록된 프로그램이 없습니다.</span>'}</div>
   <label style="margin-top:6px">목록에 없는 프로그램 (직접 입력)<input id="hk_swt" value="${esc(o.swText||'')}"></label></div>
   <label style="margin-top:6px">메모<textarea id="hk_note" rows="3">${esc(o.note||'')}</textarea></label>
   <div style="margin-top:10px"><b>사진</b> <span class="mute" style="${sm}">(키 모양·라벨·보관함 사진, PDF 증서도 됨)</span>
