@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--v:2026.12.20y-->
+<!DOCTYPE html><!--v:2026.12.20z-->
 <html lang="ko" translate="no" class="notranslate">
 <head>
 <script>try{var _f=localStorage.getItem('gs_fsz');if(_f==='n'||_f==='l'||_f==='xl')document.documentElement.setAttribute('data-fs',_f);}catch(e){}</script>
@@ -3286,7 +3286,7 @@ function render(){
 }
 async function resetDemo(){if(await confirmBox('데모 데이터를 처음 상태로 되돌릴까요?\n입력한 내용은 모두 지워집니다.','초기화')){S=seed();save();ses.uid=null;ui.asWorker=false;render();toast('초기화했습니다');}}
 
-const APP_VER='2026.12.20y';
+const APP_VER='2026.12.20z';
 /* 새 버전 자동 확인: 화면을 다시 볼 때·10분마다 서버의 화면 파일 버전을 보고 다르면 새로고침 안내 */
 /* 2026-12-08: 크롬 앱(바탕화면 설치)에서 최신화가 늦던 문제 — 브라우저가 화면 파일을 10분간 보관해 그냥 새로고침하면 옛 화면이 다시 뜸.
    → 새 버전으로 열 때는 항상 주소에 ?v=버전을 붙여 새 파일을 받음. 앱을 켠 직후·다시 볼 때 입력 중이 아니면 자동으로 새 버전으로 바꿈 */
@@ -4345,7 +4345,8 @@ const won=v=>(v===''||v==null||!isFinite(Number(v)))?'':Number(v).toLocaleString
 function wonK(v){v=Math.round(Number(v)||0);const neg=v<0;v=Math.abs(v);const e=Math.floor(v/1e8),m=Math.round((v%1e8)/1e4);let t;
   if(e)t=`${e.toLocaleString('ko-KR')}<small>억</small>${m?` ${m.toLocaleString('ko-KR')}<small>만</small>`:''}`;else if(m)t=`${m.toLocaleString('ko-KR')}<small>만</small>`;else t=v.toLocaleString('ko-KR');
   return (neg?'−':'')+t+'<small>원</small>';}
-const kWon=(v,c)=>`<b${c?` style="color:${c}"`:''}>${wonK(v)}</b><div class="kfull">${won(Math.round(Number(v)||0))||0}원</div>`;
+/* 2026-12-30 수정: 금액이 두 줄로 겹쳐 나오던 것 — 뒤쪽(경영 현황)의 wonK가 전체 금액 줄을 이미 붙이므로 여기서는 한 번 더 붙이지 않음 */
+const kWon=(v,c)=>`<b${c?` style="color:${c}"`:''}>${wonK(v)}</b>`;
 const pctS=v=>(v===''||v==null||!isFinite(v))?'':(Math.round(v*1000)/10)+'%';
 const msum=a=>(a||[]).reduce((t,v)=>t+(Number(v)||0),0);
 function numIn(v){const d=String(v==null?'':v).replace(/[^0-9-]/g,'');return (d===''||d==='-')?'':Number(d);}
